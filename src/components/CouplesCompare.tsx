@@ -4,6 +4,7 @@
  * Data: KV pair (/couples/:pairId/) or stateless (?a=s-…&b=s-…).
  */
 import { LazyMotion, MotionConfig, domAnimation, m, useReducedMotion } from 'motion/react';
+import { u, absUrl } from '../lib/url';
 import { useEffect, useState } from 'react';
 import { LANGUAGES, LANGUAGE_IDS, type LanguageId } from '../data/languages';
 import { compare, decodeResult, type Result } from '../lib/scoring';
@@ -47,7 +48,7 @@ export default function CouplesCompare() {
       <div className="card mx-auto max-w-xl p-8 text-center">
         <h2 className="font-display text-h3">This couples link isn’t available</h2>
         <p className="mt-3 text-[var(--muted)]">It may be mistyped or expired (links last 90 days). You can start a new one from your result page.</p>
-        <a href="/test/" className="btn btn-primary mt-6">Take the test</a>
+        <a href={u("/test/")} className="btn btn-primary mt-6">Take the test</a>
       </div>
     );
   if (state.kind === 'waiting') return <Waiting pairId={state.pairId} mine={state.mine} />;
@@ -62,7 +63,7 @@ export default function CouplesCompare() {
 }
 
 function Waiting({ pairId, mine }: { pairId: string; mine: boolean }) {
-  const url = `${location.origin}/couples/${pairId}/`;
+  const url = absUrl(`/couples/${pairId}/`);
   const [copied, setCopied] = useState(false);
   if (!mine)
     return (
@@ -70,7 +71,7 @@ function Waiting({ pairId, mine }: { pairId: string; mine: boolean }) {
         <p className="eyebrow">You’ve been invited</p>
         <h2 className="mt-3 font-display text-h2">Your partner wants to compare love languages</h2>
         <p className="mx-auto mt-4 max-w-md text-[var(--muted)]">Take the free 3-minute test. When you finish, you’ll both see where you overlap and where you differ. No sign-up, no names.</p>
-        <a href={`/test/?pair=${pairId}`} className="btn btn-primary mt-8 !min-h-14 !px-8 text-lg">Start the test →</a>
+        <a href={u(`/test/?pair=${pairId}`)} className="btn btn-primary mt-8 !min-h-14 !px-8 text-lg">Start the test →</a>
       </div>
     );
   return (
@@ -113,8 +114,8 @@ function Ready({ a, b, side }: { a: Result; b: Result; side: 'a' | 'b' | null })
       <div className="mt-8 grid gap-8 md:grid-cols-3">
         <section className="card p-6">
           <h2 className="font-display text-xl">Top languages</h2>
-          <p className="mt-3"><strong>{nameA}:</strong> <a className="link" href={`/${la.slug}/`}>{la.name}</a></p>
-          <p className="mt-1"><strong>{nameB}:</strong> <a className="link" href={`/${lb.slug}/`}>{lb.name}</a></p>
+          <p className="mt-3"><strong>{nameA}:</strong> <a className="link" href={u(`/${la.slug}/`)}>{la.name}</a></p>
+          <p className="mt-1"><strong>{nameB}:</strong> <a className="link" href={u(`/${lb.slug}/`)}>{lb.name}</a></p>
         </section>
         <section className="card p-6">
           <h2 className="font-display text-xl">Where you match</h2>
@@ -152,7 +153,7 @@ function Ready({ a, b, side }: { a: Result; b: Result; side: 'a' | 'b' | null })
 
       <p className="mt-8 text-sm text-[var(--muted)]">
         How each of you <em>gives</em> love lines up with how the other likes to <em>receive</em> it: {nameA} → {nameB}: {c.fit.aToB}/100, {nameB} → {nameA}: {c.fit.bToA}/100.
-        This is a rough pattern match to talk about — not a compatibility score. <a className="link" href="/science/">Why we don’t grade couples</a>.
+        This is a rough pattern match to talk about — not a compatibility score. <a className="link" href={u("/science/")}>Why we don’t grade couples</a>.
       </p>
     </div>
   );

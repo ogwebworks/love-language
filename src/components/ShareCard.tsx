@@ -8,6 +8,7 @@ import { LANGUAGES } from '../data/languages';
 import type { Result } from '../lib/scoring';
 import { track } from '../lib/analytics';
 import { createPair } from '../lib/api';
+import { absUrl, isPreview } from '../lib/url';
 
 const SPRING = { type: 'spring', stiffness: 260, damping: 24 } as const;
 
@@ -20,9 +21,9 @@ export default function ShareCard({ id, result, stateless }: { id: string; resul
   const [invite, setInvite] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const l = LANGUAGES[result.top];
-  const shareUrl = stateless ? `${location.origin}/result/?id=${id}` : `${location.origin}/result/${id}/`;
+  const shareUrl = absUrl(stateless ? `/result/?id=${id}` : `/result/${id}/`);
   const ogSrc = `/og/result/${id}.png`;
-  const [ogOk, setOgOk] = useState(true);
+  const [ogOk, setOgOk] = useState(!isPreview());
 
   const flash = (k: 'link' | 'invite') => { setCopied(k); setTimeout(() => setCopied(null), 2200); };
 

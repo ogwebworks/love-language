@@ -3,11 +3,13 @@
  * Every call has a stateless fallback (scores encoded in the URL) so the site
  * still works on plain static hosting or in `astro dev`.
  */
+import { absUrl, isPreview } from './url';
 import { decodeResult, encodeResult, sanitizeScores, type Answers, type Result, score } from './scoring';
 
 const json = { 'content-type': 'application/json' };
 
 async function req<T>(url: string, init?: RequestInit): Promise<T> {
+  if (isPreview()) throw new Error('static preview: no API');
   const res = await fetch(url, { ...init, headers: { ...json, ...(init?.headers ?? {}) } });
   if (!res.ok) throw new Error(`${res.status}`);
   return (await res.json()) as T;
@@ -49,10 +51,10 @@ export async function createPair(resultId: string): Promise<{ id: string; url: s
     if (resultId.startsWith('s-')) throw new Error('stateless');
     const { id } = await req<{ id: string }>('/api/pairs', { method: 'POST', body: JSON.stringify({ resultId }) });
     rememberSide(id, 'a');
-    return { id, url: `${location.origin}/couples/${id}/` };
+    return { id, url: absUrl(`/couples/${id}/`) };
   } catch {
     // Stateless invite: partner A's scores travel in the link itself.
-    return { id: resultId, url: `${location.origin}/test/?a=${resultId}` };
+    return { id: resultId, url: absUrl(`/test/?a=${resultId}`) };
   }
 }
 

@@ -12,7 +12,7 @@ export default defineConfig({
   output: 'static',
   devToolbar: { enabled: false },
   trailingSlash: 'always',
-  build: { format: 'directory', inlineStylesheets: 'always' },
+  build: { format: 'directory', inlineStylesheets: 'always', ...(process.env.PREVIEW ? { assets: 'assets' } : {}) },
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
   integrations: [
     react(),
@@ -28,6 +28,7 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
-    build: { cssMinify: 'lightningcss' },
+    // PREVIEW=1 (static preview build): no absolute-path modulepreload lists, so relative hosting works.
+    build: { cssMinify: 'lightningcss', ...(process.env.PREVIEW ? { modulePreload: false } : {}) },
   },
 });

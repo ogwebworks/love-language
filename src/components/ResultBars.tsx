@@ -3,6 +3,7 @@
  * card flips to reveal its title. Respects reduced motion (simple fades).
  */
 import { m, useReducedMotion } from 'motion/react';
+import { u } from '../lib/url';
 import { useEffect, useState } from 'react';
 import { LANGUAGES, ICONS, type LanguageId } from '../data/languages';
 import type { Result } from '../lib/scoring';
@@ -99,7 +100,7 @@ export function TopCard({ result }: { result: Result }) {
           <p className="mt-4 font-display text-xl italic" style={{ color: `var(--color-${l.id}-ink)` }}>{l.tagline}</p>
           <p className="mt-3 leading-relaxed text-[var(--muted)]">{l.summary}</p>
           <p className="mt-5 text-sm">
-            Runner-up: <a className="link font-semibold" href={`/${r.slug}/`}>{r.name}</a> ({result.overall[r.id]})
+            Runner-up: <a className="link font-semibold" href={u(`/${r.slug}/`)}>{r.name}</a> ({result.overall[r.id]})
           </p>
         </div>
       </m.div>

@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ITEMS, SCALE, isComplete, type Answer, type Answers, type QuizItem } from '../lib/scoring';
 import { joinPair, resultUrl, saveResult } from '../lib/api';
 import { track } from '../lib/analytics';
+import { u } from '../lib/url';
 
 const STORE = 'lll-quiz-v1';
 const SPRING = { type: 'spring', stiffness: 260, damping: 24 } as const;
@@ -73,15 +74,15 @@ export default function Quiz() {
       if (pairId && !saved.stateless) {
         try {
           await joinPair(pairId, saved.id);
-          location.assign(`/couples/${pairId}/`);
+          location.assign(u(`/couples/${pairId}/`));
           return;
         } catch { /* fall through to the personal result */ }
       }
       if (statelessPartner) {
-        location.assign(`/couples/pair/?a=${encodeURIComponent(statelessPartner)}&b=${encodeURIComponent(saved.id)}`);
+        location.assign(u(`/couples/pair/?a=${encodeURIComponent(statelessPartner)}&b=${encodeURIComponent(saved.id)}`));
         return;
       }
-      location.assign(resultUrl(saved));
+      location.assign(u(resultUrl(saved)));
     } catch {
       setStatus('error');
     }

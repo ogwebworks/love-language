@@ -2,6 +2,7 @@
  * Result page island (client-only; the page itself is noindex).
  */
 import { LazyMotion, MotionConfig, domAnimation, m } from 'motion/react';
+import { u } from '../lib/url';
 import { useEffect, useState } from 'react';
 import { LANGUAGES } from '../data/languages';
 import type { Result } from '../lib/scoring';
@@ -32,7 +33,7 @@ export default function ResultView() {
       <div className="card mx-auto max-w-xl p-8 text-center">
         <h2 className="font-display text-h3">We couldn’t find that result</h2>
         <p className="mt-3 text-[var(--muted)]">The link may be mistyped or the result may have expired.</p>
-        <a href="/test/" className="btn btn-primary mt-6">Take the test</a>
+        <a href={u("/test/")} className="btn btn-primary mt-6">Take the test</a>
       </div>
     );
 
@@ -77,18 +78,18 @@ export default function ResultView() {
             <div className="card p-6">
               <p className="font-display text-xl">Go deeper</p>
               <ul className="mt-3 space-y-2">
-                <li><a className="link" href={`/${top.slug}/`}>The complete guide to {top.name}</a></li>
-                <li><a className="link" href="/science/">What the science says about love languages</a></li>
-                <li><a className="link" href="/couples/">How couples mode works</a></li>
+                <li><a className="link" href={u(`/${top.slug}/`)}>The complete guide to {top.name}</a></li>
+                <li><a className="link" href={u("/science/")}>What the science says about love languages</a></li>
+                <li><a className="link" href={u("/couples/")}>How couples mode works</a></li>
               </ul>
-              {!isOwn && <a href="/test/" className="btn btn-primary mt-5">Take the test yourself</a>}
+              {!isOwn && <a href={u("/test/")} className="btn btn-primary mt-5">Take the test yourself</a>}
             </div>
             {isOwn && <EmailBox resultId={id} />}
           </div>
         </div>
 
         <p className="mt-10 text-sm text-[var(--muted)]">
-          Results are a conversation starter, not a diagnosis. Research suggests most people value all five ways of showing love — <a className="link" href="/science/">read why</a>.
+          Results are a conversation starter, not a diagnosis. Research suggests most people value all five ways of showing love — <a className="link" href={u("/science/")}>read why</a>.
         </p>
       </MotionConfig>
     </LazyMotion>

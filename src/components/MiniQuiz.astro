@@ -34,7 +34,7 @@ const names = Object.fromEntries(LANGUAGE_LIST.map((l) => [l.id, { name: l.name,
     form.addEventListener('change', (e) => {
       const n = names[e.target.value];
       if (!n || !out) return;
-      out.innerHTML = 'You might lean toward <a class="link" href="/' + n.slug + '/">' + n.name + '</a> — but most people value several. The full test scores all five, giving and receiving.';
+      out.innerHTML = 'You might lean toward <a class="link" href="' + (document.documentElement.dataset.base !== undefined ? document.documentElement.dataset.base + n.slug + '/index.html' : '/' + n.slug + '/') + '">' + n.name + '</a> — but most people value several. The full test scores all five, giving and receiving.';
     });
   });
 </script>
