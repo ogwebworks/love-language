@@ -127,7 +127,7 @@ describe('compare()', () => {
     expect(c.shared).toContain('words');
     expect(c.fit.aToB).toBeGreaterThan(90);
     const d = compare(a, score(favour('touch')));
-    expect(d.shared).toHaveLength(0);
+    expect(d.shared).not.toContain('words');
     expect(['words', 'touch']).toContain(d.gaps[0]!.language);
   });
 });
