@@ -1,0 +1,11 @@
+# Cloudflare Pages project config (used by `wrangler pages dev` and `wrangler pages deploy`).
+name = "love-language-lab"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Create with:  npx wrangler kv namespace create LLL_KV
+# then paste the returned id here (and the preview id for preview deployments).
+[[kv_namespaces]]
+binding = "LLL_KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
