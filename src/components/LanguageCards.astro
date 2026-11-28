@@ -27,7 +27,7 @@ const img: Record<string, ImageName> = {
         {LANGUAGE_LIST.map((l) => (
           <li class="lang-card-wrap">
             <a href={`/${l.slug}/`} class="lang-card card group" data-tilt style={`--c:${l.color};--soft:${l.soft};--ink-l:${l.ink}`}>
-              <div class="relative aspect-[4/5] overflow-hidden rounded-[calc(var(--radius-card)-6px)]">
+              <div class="relative aspect-[4/5] lg:aspect-[4/3] overflow-hidden rounded-[calc(var(--radius-card)-6px)]">
                 <Picture name={img[l.id]!} sizes="(min-width: 1024px) 26rem, 80vw" class="block h-full" imgClass="transition-transform duration-700 group-hover:scale-105" />
                 <span class="absolute left-4 top-4 grid size-12 place-items-center rounded-full bg-[var(--soft)] text-[var(--ink-l)] shadow-sm"><Icon id={l.id} size={24} /></span>
               </div>
@@ -63,7 +63,11 @@ const img: Record<string, ImageName> = {
   .lang-card:hover::after { opacity: 1; }
 
   @media (min-width: 1024px) {
-    .lang-section { --card-w: 24rem; --gap: 1.5rem; }
+    .lang-section { --card-w: min(24rem, 30vw); --gap: 1.5rem; }
+  }
+  /* Desktop without motion (reduced motion / no JS): a plain grid. */
+  @media (min-width: 1024px) {
+    :global(html:not(.motion-ok)) .lang-track { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; max-width: 76rem; margin-inline: auto; }
   }
   /* Desktop + motion: pinned horizontal scroll. Height reserved up-front (no CLS). */
   @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
@@ -71,7 +75,7 @@ const img: Record<string, ImageName> = {
       --track: calc(6 * var(--card-w) + 5 * var(--gap) + 2 * var(--pad));
       height: max(100vh, calc(100vh + var(--track) - 100vw)); padding-block: 0;
     }
-    :global(.motion-ok) .lang-pin { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; overflow: hidden; }
+    :global(.motion-ok) .lang-pin { position: sticky; top: 4rem; height: calc(100vh - 4rem); display: flex; align-items: center; overflow: hidden; }
     :global(.motion-ok) .lang-track { overflow: visible; scroll-snap-type: none; will-change: transform; padding-block: 2rem; }
     :global(.motion-ok) .lang-hint { display: block; }
   }

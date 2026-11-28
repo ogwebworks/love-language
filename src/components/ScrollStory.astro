@@ -24,7 +24,7 @@ const steps = [
           {steps.map((s) => (
             <li data-step class="relative">
               <span data-dot data-color={s.color} class="relative z-10 block size-[23px] rounded-full border-4 border-[var(--bg)]" style={`background:${s.color}`} aria-hidden="true"></span>
-              <p class="mt-6 font-display text-5xl text-[var(--muted)] opacity-40">{s.n}</p>
+              <p class="mt-6 font-display text-5xl text-[var(--muted)]" aria-hidden="true">{s.n}</p>
               <h3 class="mt-2 text-h3">{s.title}</h3>
               <p class="mt-3 max-w-sm leading-relaxed text-[var(--muted)]">{s.text}</p>
             </li>
@@ -39,6 +39,6 @@ const steps = [
   .scroll-story { padding-block: 6rem; }
   @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
     :global(.motion-ok) .scroll-story { height: 260vh; padding-block: 0; }
-    :global(.motion-ok) .scroll-story__pin { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; }
+    :global(.motion-ok) .scroll-story__pin { position: sticky; top: 4rem; height: calc(100vh - 4rem); display: flex; align-items: center; }
   }
 </style>

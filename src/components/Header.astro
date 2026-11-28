@@ -8,7 +8,7 @@ const path = Astro.url.pathname;
   <div class="container-page flex h-16 items-center justify-between gap-4">
     <a href="/" class="flex items-center gap-2 font-display text-lg font-semibold no-underline" aria-label="Love Language Lab — home">
       <Logo />
-      <span>Love Language Lab</span>
+      <span class="whitespace-nowrap max-[380px]:sr-only">Love Language Lab</span>
     </a>
     <nav aria-label="Main" class="hidden md:block">
       <ul class="flex items-center gap-6 text-[0.95rem]">
@@ -21,7 +21,7 @@ const path = Astro.url.pathname;
       <button type="button" data-theme-toggle class="grid size-10 place-items-center rounded-full text-[var(--muted)] hover:text-[var(--ink)]" aria-label="Toggle dark theme" aria-pressed="false">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
       </button>
-      <a href="/test/" class="btn btn-primary !min-h-10 !px-4 text-sm">Take the test</a>
+      <a href="/test/" class="btn btn-primary !min-h-10 !px-4 text-sm whitespace-nowrap max-sm:hidden">Take the test</a>
     </div>
   </div>
   <nav aria-label="Main (mobile)" class="md:hidden border-t border-[var(--line)]">

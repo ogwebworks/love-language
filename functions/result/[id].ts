@@ -20,7 +20,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ params, env, request })
   const title = `My love language: ${LANGUAGES[r.top].name} | Love Language Lab`;
   const desc = `Top: ${LANGUAGES[r.top].name}. Runner-up: ${LANGUAGES[r.runnerUp].name}. Take the free 3-minute test and compare.`;
   const img = `${url.origin}/og/result/${id}.png`;
-  const set = (v: string) => ({ element: (el: Element) => el.setAttribute('content', v) });
+  const set = (v: string) => ({ element: (el: Element) => { el.setAttribute('content', v); } });
 
   return new HTMLRewriter()
     .on('meta[property="og:image"]', set(img))

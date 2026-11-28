@@ -29,7 +29,7 @@ export function init(lenis: Lenis) {
 
       const tl = gsap.timeline({
         defaults: { ease: 'expo.out' },
-        scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.6 },
+        scrollTrigger: { trigger: root, start: 'top 64px', end: 'bottom bottom', scrub: 0.6 },
       });
       steps.forEach((step, i) => {
         const at = i * 1;
@@ -50,7 +50,7 @@ export function init(lenis: Lenis) {
       gsap.to(track, {
         x: () => -distance(),
         ease: 'none',
-        scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true },
+        scrollTrigger: { trigger: root, start: 'top 64px', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true },
       });
     });
   });

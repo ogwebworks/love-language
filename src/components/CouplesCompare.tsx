@@ -188,7 +188,7 @@ function Radar({ a, b, nameA, nameB }: { a: Result; b: Result; nameA: string; na
   const poly = (r: Result) => LANGUAGE_IDS.map((l, i) => pt(i, r.overall[l]).join(',')).join(' ');
   return (
     <figure className="mt-4">
-      <svg viewBox={`0 0 ${size} ${size}`} className="mx-auto w-full max-w-sm" role="img" aria-label={`Radar chart comparing ${nameA} and ${nameB} across five love languages`}>
+      <svg viewBox={`-40 -10 ${size + 80} ${size + 20}`} className="mx-auto w-full max-w-sm" role="img" aria-label={`Radar chart comparing ${nameA} and ${nameB} across five love languages`}>
         {[25, 50, 75, 100].map((r) => (
           <polygon key={r} points={LANGUAGE_IDS.map((_, i) => pt(i, r).join(',')).join(' ')} fill="none" stroke="var(--line)" />
         ))}

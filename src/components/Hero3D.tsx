@@ -182,7 +182,9 @@ function Knot({ host, fixedU }: { host: HTMLElement; fixedU?: number }) {
     }
     const g = group.current;
     if (!g) return;
-    const spin = fixedU !== undefined ? 0 : state.clock.elapsedTime * 0.25 * (1 - u);
+    // gentle sway (never edge-on, so the heart stays readable); unwinds into a slow drift as it untwists
+    const t = state.clock.elapsedTime;
+    const spin = fixedU !== undefined ? 0 : Math.sin(t * 0.45) * 0.45 * (1 - u) + Math.sin(t * 0.2) * 0.15 * u;
     g.rotation.y = THREE.MathUtils.damp(g.rotation.y, spin + pointer.current.x * 0.35, 3, dt);
     g.rotation.x = THREE.MathUtils.damp(g.rotation.x, pointer.current.y * 0.2, 3, dt);
     g.scale.setScalar(1 - u * 0.12);

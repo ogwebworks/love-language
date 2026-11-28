@@ -125,9 +125,8 @@ export function GivingReceiving({ result }: { result: Result }) {
                     className="w-5 rounded-t-lg sm:w-7"
                     style={{ height: `${Math.max(4, result[k][id])}%`, originY: 1, background: k === 'receiving' ? l.color : 'transparent', border: `2.5px solid ${l.color}` }}
                     initial={reduce ? { opacity: 0 } : { scaleY: 0 }}
-                    whileInView={{ scaleY: 1, opacity: 1 }}
-                    viewport={{ once: true, amount: 0.6 }}
-                    transition={{ duration: 0.8, delay: i * 0.08 + (k === 'giving' ? 0.1 : 0), ease: EXPO }}
+                    animate={{ scaleY: 1, opacity: 1 }}
+                    transition={{ duration: 0.8, delay: 1.2 + i * 0.08 + (k === 'giving' ? 0.1 : 0), ease: EXPO }}
                   />
                 ))}
               </div>

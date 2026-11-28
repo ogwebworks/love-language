@@ -11,7 +11,7 @@ export default function EmailBox({ resultId }: { resultId: string }) {
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
   if (!ENDPOINT) return null;
 
-  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const submit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     if (!fd.get('consent')) return;

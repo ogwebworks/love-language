@@ -19,7 +19,7 @@ await page.waitForFunction(() => window.__ready === true, null, { timeout: 12000
 const png = await page.screenshot({ omitBackground: true, clip: { x: 0, y: 0, width: 1200, height: 1200 }, timeout: 180000, animations: 'allow' });
 await browser.close();
 
-for (const w of [480, 800, 1200]) {
+for (const w of [480, 640, 800, 1200]) {
   const img = sharp(png).resize({ width: w });
   await img.clone().avif({ quality: 55, effort: 6 }).toFile(`public/images/hero-poster-${w}.avif`);
   await img.clone().webp({ quality: 80, alphaQuality: 90 }).toFile(`public/images/hero-poster-${w}.webp`);

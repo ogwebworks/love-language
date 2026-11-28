@@ -163,7 +163,7 @@ export default function Quiz() {
           </div>
 
           {/* Question */}
-          <div className="relative mt-10 min-h-[26rem] sm:min-h-[24rem]">
+          <div className="relative mt-6 min-h-[26rem] sm:mt-10 sm:min-h-[24rem]">
             <AnimatePresence mode="wait" custom={dir} initial={false}>
               <m.div
                 key={item.id}

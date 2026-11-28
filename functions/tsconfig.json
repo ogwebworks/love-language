@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "resolveJsonModule": true,
     "target": "ES2022",
     "module": "ES2022",
     "moduleResolution": "Bundler",
@@ -9,5 +10,5 @@
     "jsx": "react-jsx",
     "skipLibCheck": true
   },
-  "include": ["./**/*.ts", "../src/lib/**/*.ts"]
+  "include": ["./**/*.ts", "../src/lib/scoring.ts", "../src/data/*.ts"]
 }
