@@ -47,8 +47,8 @@ const others = LANGUAGE_LIST.filter((l) => l.id !== language);
       <div class="mt-8 grid items-end gap-10 lg:grid-cols-[1.15fr_1fr]">
         <div>
           {lang && (
-            <p class="eyebrow flex items-center gap-2" style={`color:${lang.ink}`}>
-              <span class="grid size-9 place-items-center rounded-full" style={`background:${lang.soft};color:${lang.ink}`}><Icon id={lang.id} size={20} /></span>
+            <p class="eyebrow flex items-center gap-2" style={`color:var(--color-${lang.id}-ink)`}>
+              <span class="grid size-9 place-items-center rounded-full" style={`background:var(--color-${lang.id}-soft);color:var(--color-${lang.id}-ink)`}><Icon id={lang.id} size={20} /></span>
               Love language guide
             </p>
           )}
@@ -99,7 +99,7 @@ const others = LANGUAGE_LIST.filter((l) => l.id !== language);
         {others.slice(0, 4).map((l) => (
           <li>
             <a href={`/${l.slug}/`} class="card group flex h-full flex-col gap-3 p-5 no-underline transition-transform duration-300 hover:-translate-y-1">
-              <span class="grid size-10 place-items-center rounded-full" style={`background:${l.soft};color:${l.ink}`}><Icon id={l.id} size={22} /></span>
+              <span class="grid size-10 place-items-center rounded-full" style={`background:var(--color-${l.id}-soft);color:var(--color-${l.id}-ink)`}><Icon id={l.id} size={22} /></span>
               <span class="font-display text-lg">{l.name}</span>
               <span class="text-sm text-[var(--muted)]">{l.tagline}</span>
             </a>

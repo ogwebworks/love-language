@@ -166,7 +166,7 @@ function tryThisWeek(a: Result, b: Result, shared: LanguageId[]): string[] {
 }
 
 function Dot({ id }: { id: LanguageId }) {
-  return <span className="grid size-6 place-items-center rounded-full" style={{ background: LANGUAGES[id].soft, color: LANGUAGES[id].ink }}><LangIcon id={id} size={14} /></span>;
+  return <span className="grid size-6 place-items-center rounded-full" style={{ background: `var(--color-${id}-soft)`, color: `var(--color-${id}-ink)` }}><LangIcon id={id} size={14} /></span>;
 }
 
 function Legend({ nameA, nameB }: { nameA: string; nameB: string }) {

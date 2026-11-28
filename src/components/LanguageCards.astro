@@ -26,7 +26,7 @@ const img: Record<string, ImageName> = {
       <ul class="contents" role="list">
         {LANGUAGE_LIST.map((l) => (
           <li class="lang-card-wrap">
-            <a href={`/${l.slug}/`} class="lang-card card group" data-tilt style={`--c:${l.color};--soft:${l.soft};--ink-l:${l.ink}`}>
+            <a href={`/${l.slug}/`} class="lang-card card group" data-tilt style={`--c:${l.color};--soft:var(--color-${l.id}-soft);--ink-l:var(--color-${l.id}-ink)`}>
               <div class="relative aspect-[4/5] lg:aspect-[4/3] overflow-hidden rounded-[calc(var(--radius-card)-6px)]">
                 <Picture name={img[l.id]!} sizes="(min-width: 1024px) 26rem, 80vw" class="block h-full" imgClass="transition-transform duration-700 group-hover:scale-105" />
                 <span class="absolute left-4 top-4 grid size-12 place-items-center rounded-full bg-[var(--soft)] text-[var(--ink-l)] shadow-sm"><Icon id={l.id} size={24} /></span>

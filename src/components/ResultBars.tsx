@@ -29,7 +29,7 @@ export function ScoreBars({ result }: { result: Result }) {
           <li key={id}>
             <div className="flex items-baseline justify-between gap-4">
               <span className="flex items-center gap-2 font-medium">
-                <span className="grid size-7 place-items-center rounded-full" style={{ background: l.soft, color: l.ink }}><LangIcon id={id} size={16} /></span>
+                <span className="grid size-7 place-items-center rounded-full" style={{ background: `var(--color-${id}-soft)`, color: `var(--color-${id}-ink)` }}><LangIcon id={id} size={16} /></span>
                 {l.name}
               </span>
               <span className="tabular-nums font-semibold">{v}<span className="sr-only"> out of 100</span></span>
@@ -53,6 +53,7 @@ export function ScoreBars({ result }: { result: Result }) {
 export function TopCard({ result }: { result: Result }) {
   const reduce = useReducedMotion();
   const [flipped, setFlipped] = useState(!!reduce);
+  const [backGone, setBackGone] = useState(!!reduce);
   const l = LANGUAGES[result.top];
   const r = LANGUAGES[result.runnerUp];
   // Flip once the bars have finished growing.
@@ -69,9 +70,10 @@ export function TopCard({ result }: { result: Result }) {
         initial={false}
         animate={reduce ? {} : { rotateY: flipped ? 180 : 0 }}
         transition={SPRING}
+        onAnimationComplete={() => flipped && setBackGone(true)}
       >
-        {/* back (pre-flip) */}
-        <div
+        {/* back (pre-flip) — removed once the card has flipped */}
+        {!backGone && <div
           className="col-start-1 row-start-1 grid min-h-72 place-items-center rounded-[var(--radius-xl)] bg-[var(--color-plum)] p-8 text-center text-[var(--color-cream)] [backface-visibility:hidden]"
           aria-hidden={flipped}
           style={reduce ? { display: 'none' } : undefined}
@@ -80,21 +82,21 @@ export function TopCard({ result }: { result: Result }) {
             <p className="eyebrow !text-[var(--color-plum-300)]">Your top love language is…</p>
             <div className="mx-auto mt-6 size-16 animate-pulse rounded-full" style={{ background: l.color }} />
           </div>
-        </div>
+        </div>}
         {/* front (revealed) */}
         <div
           className="col-start-1 row-start-1 min-h-72 rounded-[var(--radius-xl)] p-8 [backface-visibility:hidden]"
-          style={{ background: l.soft, transform: reduce ? undefined : 'rotateY(180deg)' }}
+          style={{ background: `var(--color-${l.id}-soft)`, transform: reduce ? undefined : 'rotateY(180deg)' }}
           aria-hidden={!flipped}
         >
-          <p className="eyebrow" style={{ color: l.ink }}>{result.blended ? 'Your top two are a close blend' : 'Your top love language'}</p>
+          <p className="eyebrow" style={{ color: `var(--color-${l.id}-ink)` }}>{result.blended ? 'Your top two are a close blend' : 'Your top love language'}</p>
           <div className="mt-4 flex items-center gap-4">
             <span className="vt-blob grid size-16 shrink-0 place-items-center rounded-full text-[var(--color-plum)]" style={{ background: l.color }}>
               <LangIcon id={l.id} size={30} />
             </span>
             <h2 className="font-display text-h2 leading-tight">{l.name}</h2>
           </div>
-          <p className="mt-4 font-display text-xl italic" style={{ color: l.ink }}>{l.tagline}</p>
+          <p className="mt-4 font-display text-xl italic" style={{ color: `var(--color-${l.id}-ink)` }}>{l.tagline}</p>
           <p className="mt-3 leading-relaxed text-[var(--muted)]">{l.summary}</p>
           <p className="mt-5 text-sm">
             Runner-up: <a className="link font-semibold" href={`/${r.slug}/`}>{r.name}</a> ({result.overall[r.id]})
