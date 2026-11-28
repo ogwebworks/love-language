@@ -7,7 +7,8 @@ import Quiz from '../../components/Quiz.tsx';
   description="Answer 30 quick, original questions to discover your love language — giving and receiving. Free, private, no sign-up. Takes about 3 minutes."
   noindex
 >
-  <section class="container-page py-6 sm:py-14" aria-labelledby="test-h">
+  <div class="quiz-stage" aria-hidden="true"><span class="s1"></span><span class="s2"></span><span class="s3"></span></div>
+  <section class="container-page relative py-6 sm:py-14" aria-labelledby="test-h">
     <div class="mx-auto max-w-2xl text-center">
       <span class="vt-blob mx-auto block size-9 sm:size-14 rounded-full bg-[radial-gradient(circle_at_30%_30%,#FF6B5B,#E58FA6_45%,#B6A4E0)]" aria-hidden="true"></span>
       <h1 id="test-h" class="mt-3 text-h3 sm:mt-5 sm:text-h2">The love language test</h1>
@@ -21,3 +22,18 @@ import Quiz from '../../components/Quiz.tsx';
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .quiz-stage { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; filter: blur(80px); opacity: 0.75; }
+  .quiz-stage span { position: absolute; border-radius: 50%; width: 55vmax; height: 55vmax; mix-blend-mode: multiply; transition: transform 1.2s var(--ease-out-expo); }
+  :global([data-theme='dark']) .quiz-stage span { mix-blend-mode: screen; opacity: 0.35; }
+  /* colours drift around the wheel as you progress (--quiz-p: 0 → 1) */
+  .quiz-stage .s1 { left: -20vmax; top: -25vmax; background: radial-gradient(circle, rgb(255 107 91 / 0.35), transparent 60%); transform: translate(calc(var(--quiz-p, 0) * 30vw), calc(var(--quiz-p, 0) * 20vh)); }
+  .quiz-stage .s2 { right: -25vmax; top: 10vh; background: radial-gradient(circle, rgb(182 164 224 / 0.45), transparent 60%); transform: translate(calc(var(--quiz-p, 0) * -25vw), calc(var(--quiz-p, 0) * 30vh)); }
+  .quiz-stage .s3 { left: 20vw; bottom: -35vmax; background: radial-gradient(circle, rgb(233 184 114 / 0.4), transparent 60%); transform: translate(calc(var(--quiz-p, 0) * 20vw), calc(var(--quiz-p, 0) * -40vh)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .quiz-stage { animation: hue 24s linear infinite; }
+  }
+  @keyframes hue { to { filter: blur(80px) hue-rotate(40deg); } }
+  :global(.ghost-num) { font-size: clamp(6rem, 4rem + 8vw, 11rem); color: transparent; -webkit-text-stroke: 1.5px var(--line); }
+</style>

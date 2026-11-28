@@ -34,6 +34,15 @@ const PLAUSIBLE_SRC = import.meta.env.PUBLIC_PLAUSIBLE_SRC || 'https://plausible
         try { var t = localStorage.getItem('lll-theme'); if (t === 'dark' || t === 'light') d.dataset.theme = t; } catch (e) {}
         d.classList.add('js');
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion-ok');
+        // Circular page transition that grows from the point you clicked.
+        try {
+          var o = JSON.parse(sessionStorage.getItem('lll-vt') || 'null');
+          if (o && Date.now() - o.t < 4000) { d.style.setProperty('--vt-x', o.x + 'px'); d.style.setProperty('--vt-y', o.y + 'px'); }
+          sessionStorage.removeItem('lll-vt');
+        } catch (e) {}
+        addEventListener('click', function (e) {
+          try { sessionStorage.setItem('lll-vt', JSON.stringify({ x: e.clientX, y: e.clientY, t: Date.now() })); } catch (err) {}
+        }, true);
       })();
     </script>
     <link rel="preload" href="/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
@@ -53,6 +62,7 @@ const PLAUSIBLE_SRC = import.meta.env.PUBLIC_PLAUSIBLE_SRC || 'https://plausible
     {PLAUSIBLE && <script is:inline>window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };</script>}
   </head>
   <body class={bodyClass}>
+    <div class="scroll-progress" aria-hidden="true"></div>
     <Header />
     <main id="main">
       <slot />

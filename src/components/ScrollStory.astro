@@ -1,44 +1,170 @@
 ---
 /**
- * "How it works" — pinned scroll story. CSS `position: sticky` provides the pin
- * (height reserved from first paint → no CLS); GSAP ScrollTrigger scrubs the
- * step reveals and the progress line (see scripts/scroll-motion.ts).
- * Without JS or with reduced motion, it's a normal 3-column section.
+ * "How it works" — pinned scroll story with a live phone mockup.
+ * Desktop + motion: the section pins (CSS sticky, height reserved up front → no
+ * CLS) and GSAP ScrollTrigger scrubs through 3 steps; the phone swaps screens,
+ * tilts, and a progress line draws. Mobile: the phone cycles screens on its own.
+ * Without JS / reduced motion: a normal list with a static phone.
  */
+import { LANGUAGE_LIST } from '../data/languages';
 const steps = [
-  { n: '01', title: 'Answer', color: '#FF6B5B', text: '30 quick questions — some “this or that”, some “how much is this you”. One per screen, about three minutes. Nothing to sign up for.' },
-  { n: '02', title: 'Discover', color: '#E9B872', text: 'See scores for all five love languages, your top one and runner-up, and how the way you give love compares to how you like to receive it.' },
-  { n: '03', title: 'Compare with your partner', color: '#B6A4E0', text: 'Send a private link. When they finish, you both see where you overlap, where you differ, and three small things to try this week.' },
+  { title: 'Answer', color: '#FF6B5B', text: '30 quick questions — some “this or that”, some “how much is this you”. One per screen, about three minutes. Nothing to sign up for.' },
+  { title: 'Discover', color: '#E9B872', text: 'Your love style, a one-of-a-kind Love Signature, all five scores, and how the way you give love compares with how you like to receive it.' },
+  { title: 'Compare', color: '#B6A4E0', text: 'Send a private link. When your partner finishes, you both see where you overlap, where you differ, and three small things to try this week.' },
 ];
+const bars = [92, 74, 61, 48, 33];
+const pt = (i: number, v: number) => {
+  const a = -Math.PI / 2 + (i / 5) * Math.PI * 2;
+  return `${(60 + Math.cos(a) * 50 * v).toFixed(1)},${(60 + Math.sin(a) * 50 * v).toFixed(1)}`;
+};
+const polyA = [0.9, 0.55, 0.4, 0.7, 0.95].map((v, i) => pt(i, v)).join(' ');
+const polyB = [0.5, 0.95, 0.6, 0.45, 0.7].map((v, i) => pt(i, v)).join(' ');
 ---
-<section class="scroll-story" data-scroll-story aria-labelledby="how-h">
-  <div class="scroll-story__pin">
-    <div class="container-page w-full">
-      <p class="eyebrow">How it works</p>
-      <h2 id="how-h" class="mt-3 max-w-2xl text-h2">Three minutes to a better conversation</h2>
-      <div class="relative mt-14">
-        <div class="absolute left-0 right-0 top-[11px] hidden h-px bg-[var(--line)] md:block" aria-hidden="true">
-          <div data-progress class="h-full w-full origin-left bg-[linear-gradient(90deg,#FF6B5B,#E9B872,#B6A4E0)]"></div>
-        </div>
-        <ol class="grid gap-10 md:grid-cols-3 md:gap-8">
-          {steps.map((s) => (
-            <li data-step class="relative">
-              <span data-dot data-color={s.color} class="relative z-10 block size-[23px] rounded-full border-4 border-[var(--bg)]" style={`background:${s.color}`} aria-hidden="true"></span>
-              <p class="mt-6 font-display text-5xl text-[var(--muted)]" aria-hidden="true">{s.n}</p>
-              <h3 class="mt-2 text-h3">{s.title}</h3>
-              <p class="mt-3 max-w-sm leading-relaxed text-[var(--muted)]">{s.text}</p>
+<section id="how" class="story" data-scroll-story aria-labelledby="how-h">
+  <div class="story-pin">
+    <div class="container-page grid w-full items-center gap-12 md:grid-cols-[1fr_auto] lg:gap-20">
+      <div>
+        <p class="eyebrow">How it works</p>
+        <h2 id="how-h" class="mt-3 max-w-xl text-h2" data-split>Three minutes to a better conversation</h2>
+        <ol class="relative mt-12 space-y-8 pl-10">
+          <span class="absolute left-[11px] top-2 bottom-2 w-px bg-[var(--line)]" aria-hidden="true">
+            <span data-progress class="block h-full w-full origin-top bg-[linear-gradient(#FF6B5B,#E9B872,#B6A4E0)]"></span>
+          </span>
+          {steps.map((s, i) => (
+            <li data-step class="step relative" style={`--c:${s.color}`}>
+              <span data-dot class="absolute -left-10 top-1 grid size-[23px] place-items-center rounded-full border-4 border-[var(--bg)] text-[10px] font-bold text-[var(--color-plum)]" style={`background:${s.color}`} aria-hidden="true">{i + 1}</span>
+              <h3 class="text-h3">{s.title}</h3>
+              <p class="mt-2 max-w-md leading-relaxed text-[var(--muted)]">{s.text}</p>
             </li>
           ))}
         </ol>
+        <a href="/test/" class="btn btn-primary mt-12" data-magnetic data-cursor="Start">Start the test</a>
       </div>
-      <a href="/test/" class="btn btn-primary mt-14">Start the test</a>
+
+      <!-- Phone mockup -->
+      <div class="phone-wrap" aria-hidden="true">
+        <div class="phone" data-phone>
+          <div class="phone-notch"></div>
+          <div class="screen" data-screen="0">
+            <div class="h-1.5 w-full rounded-full bg-[var(--line)]"><div class="h-full w-[37%] rounded-full bg-[linear-gradient(90deg,#FF6B5B,#E9B872,#E58FA6)]"></div></div>
+            <p class="mt-5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">How much is this you?</p>
+            <p class="mt-2 font-display text-[19px] leading-snug">“A sincere compliment can lift my mood all day.”</p>
+            <div class="mt-5 space-y-2">
+              {['Not me at all', 'Rarely me', 'Sometimes', 'Often me', 'Exactly me'].map((o, i) => (
+                <div class:list={['opt', i === 3 && 'opt-pick']}><span>{i + 1}</span>{o}</div>
+              ))}
+            </div>
+          </div>
+          <div class="screen" data-screen="1">
+            <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">Your love style</p>
+            <p class="mt-1 font-display text-[22px] leading-tight">The Deep Talker</p>
+            <div class="sig mx-auto mt-3" >
+              {LANGUAGE_LIST.map((l, i) => (
+                <span class="petal" style={`--r:${i * 72}deg;--s:${(bars[i] ?? 0) / 100};background:${l.color}`}></span>
+              ))}
+              <span class="sig-core"></span>
+            </div>
+            <div class="mt-3 space-y-2">
+              {LANGUAGE_LIST.map((l, i) => (
+                <div class="text-[10px]">
+                  <div class="flex justify-between"><span>{l.name}</span><span>{bars[i]}</span></div>
+                  <div class="mt-1 h-1.5 rounded-full bg-[var(--line)]"><div class="bar h-full rounded-full" style={`--w:${bars[i]}%;background:${l.color};--d:${i * 90}ms`}></div></div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div class="screen" data-screen="2">
+            <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">Couples mode</p>
+            <p class="mt-1 font-display text-[20px] leading-tight">Side by side</p>
+            <svg viewBox="0 0 120 120" class="radar mx-auto mt-3 w-[85%]">
+              {[1, 0.66, 0.33].map((r) => <polygon points={[0, 1, 2, 3, 4].map((i) => pt(i, r)).join(' ')} fill="none" stroke="var(--line)" />)}
+              <polygon class="ra" points={polyA} fill="#FF6B5B" fill-opacity="0.25" stroke="#FF6B5B" stroke-width="2" />
+              <polygon class="rb" points={polyB} fill="#6A55A8" fill-opacity="0.2" stroke="#6A55A8" stroke-width="2" />
+            </svg>
+            <div class="mt-3 rounded-xl bg-[var(--color-plum)] p-3 text-[10px] leading-snug text-[var(--color-cream)]">
+              <p class="font-display text-[13px] text-[var(--color-gold)]">Try this week</p>
+              <p class="mt-1">A six-second hug at hello and goodbye.</p>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
+
 <style>
-  .scroll-story { padding-block: 6rem; }
+  .story { padding-block: 6rem; }
+  .step { transition: opacity 400ms; }
   @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-    :global(.motion-ok) .scroll-story { height: 260vh; padding-block: 0; }
-    :global(.motion-ok) .scroll-story__pin { position: sticky; top: 4rem; height: calc(100vh - 4rem); display: flex; align-items: center; }
+    :global(.motion-ok) .story { height: 330vh; padding-block: 0; }
+    :global(.motion-ok) .story-pin { position: sticky; top: 4rem; height: calc(100vh - 4rem); display: flex; align-items: center; }
+  }
+
+  .phone-wrap { perspective: 1400px; display: flex; justify-content: center; }
+  .phone {
+    position: relative; width: 270px; height: 560px; border-radius: 44px; padding: 14px;
+    background: var(--color-plum); box-shadow: 0 50px 100px -40px rgb(43 27 61 / 0.6), inset 0 0 0 2px rgb(255 255 255 / 0.08);
+    transform-style: preserve-3d;
+  }
+  .phone-notch { position: absolute; top: 22px; left: 50%; translate: -50% 0; width: 86px; height: 24px; border-radius: 99px; background: #120a1a; z-index: 3; }
+  .screen {
+    position: absolute; inset: 14px; border-radius: 32px; padding: 56px 18px 18px; background: var(--bg); color: var(--ink); overflow: hidden;
+    opacity: 0; transform: translateY(24px) scale(0.98); transition: opacity 500ms var(--ease-out-expo), transform 700ms var(--ease-out-expo);
+  }
+  .screen[data-screen='1'] { opacity: 1; transform: none; } /* default static view */
+  :global(.js) .phone[data-active] .screen { opacity: 0; transform: translateY(24px) scale(0.98); }
+  :global(.js) .phone[data-active='0'] .screen[data-screen='0'],
+  :global(.js) .phone[data-active='1'] .screen[data-screen='1'],
+  :global(.js) .phone[data-active='2'] .screen[data-screen='2'] { opacity: 1; transform: none; }
+
+  .opt { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 12px; border: 1.5px solid var(--line); font-size: 11px; font-weight: 500; background: var(--surface); }
+  .opt span { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--bg-alt); font-size: 9px; }
+  .opt-pick { border-color: #ff6b5b; background: var(--bg-alt); }
+  .opt-pick span { background: #ff6b5b; color: #2b1b3d; }
+  @media (prefers-reduced-motion: no-preference) {
+    .phone[data-active='0'] .opt-pick { animation: tap 2.4s ease-in-out infinite; }
+  }
+  @keyframes tap { 0%, 60%, 100% { transform: none; } 70% { transform: scale(0.95); } 80% { transform: scale(1.03); } }
+
+  .bar { width: var(--w); transform-origin: left; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .phone .bar { transform: scaleX(0); transition: transform 900ms var(--ease-out-expo) var(--d); }
+    :global(.js) .phone[data-active='1'] .bar { transform: none; }
+  }
+
+  .sig { position: relative; width: 104px; height: 104px; }
+  .petal { position: absolute; left: 50%; top: 50%; width: 26px; height: 50px; margin: -50px 0 0 -13px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; transform-origin: 50% 100%; transform: rotate(var(--r)) scaleY(var(--s)); opacity: 0.8; mix-blend-mode: multiply; }
+  .sig-core { position: absolute; inset: 40%; border-radius: 50%; background: var(--bg); box-shadow: 0 0 0 3px #ff6b5b; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sig { animation: spin-slow 30s linear infinite; }
+    :global(.js) .phone .petal { transform: rotate(var(--r)) scaleY(0); transition: transform 1s var(--ease-spring); }
+    :global(.js) .phone[data-active='1'] .petal { transform: rotate(var(--r)) scaleY(var(--s)); }
+  }
+
+  .radar .ra, .radar .rb { transform-origin: 60px 60px; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .phone .ra, :global(.js) .phone .rb { transform: scale(0); transition: transform 900ms var(--ease-out-expo); }
+    :global(.js) .phone .rb { transition-delay: 200ms; }
+    :global(.js) .phone[data-active='2'] .ra, :global(.js) .phone[data-active='2'] .rb { transform: none; }
   }
 </style>
+
+<script>
+  // Mobile / no-pin: cycle the phone screens on a timer while visible.
+  const phone = document.querySelector<HTMLElement>('[data-phone]');
+  if (phone) {
+    phone.dataset.active = '1';
+    const pinned = () => matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)').matches;
+    if (!pinned() && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let i = 0, timer = 0;
+      const io = new IntersectionObserver(([e]) => {
+        clearInterval(timer);
+        if (e?.isIntersecting) {
+          phone.dataset.active = String(i);
+          timer = window.setInterval(() => { i = (i + 1) % 3; phone.dataset.active = String(i); }, 2600);
+        }
+      });
+      io.observe(phone);
+    }
+  }
+</script>

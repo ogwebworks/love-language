@@ -1,0 +1,41 @@
+---
+/**
+ * Big statement whose words light up one by one as you scroll (GSAP scrub).
+ * Without JS / with reduced motion the text is simply fully visible.
+ */
+const text = [
+  ['Most', 'people', 'don’t', 'speak', 'just', 'one', 'language', 'of', 'love.'],
+  ['We', 'all', 'need', 'a', 'little'],
+  ['{words}', '{time}', '{gifts}', '{acts}', '{touch}'],
+  ['in', 'different', 'amounts,', 'at', 'different', 'moments.', 'This', 'test', 'shows', 'you', 'your', 'mix.'],
+];
+const map: Record<string, { label: string; c: string }> = {
+  '{words}': { label: 'words,', c: 'words' },
+  '{time}': { label: 'time,', c: 'time' },
+  '{gifts}': { label: 'gifts,', c: 'gifts' },
+  '{acts}': { label: 'help', c: 'acts' },
+  '{touch}': { label: 'and touch —', c: 'touch' },
+};
+---
+<section class="manifesto container-page" data-manifesto aria-label="Our approach">
+  <p class="eyebrow">Why a mix, not a label</p>
+  <p class="manifesto-text mt-6">
+    {text.flat().map((w) => {
+      const hit = map[w];
+      return hit ? (
+        <><span class="mw mw-hl" style={`--c:var(--color-${hit.c});--ink:var(--color-${hit.c}-ink)`}>{hit.label}</span>{' '}</>
+      ) : (
+        <><span class="mw">{w}</span>{' '}</>
+      );
+    })}
+  </p>
+  <a href="/science/" class="link mt-8 inline-block" data-cursor="Read">What the research says →</a>
+</section>
+<style>
+  .manifesto { padding-block: clamp(5rem, 12vw, 10rem); }
+  .manifesto-text { font-family: var(--font-serif); font-size: clamp(2rem, 1.2rem + 3.4vw, 4.4rem); line-height: 1.12; letter-spacing: -0.025em; max-width: 22ch; text-wrap: balance; font-weight: 500; }
+  @media (min-width: 1024px) { .manifesto-text { max-width: 24ch; } }
+  .mw { --lit: 1; color: color-mix(in oklab, var(--ink) calc(var(--lit) * 100%), var(--muted)); transition: color 200ms; }
+  .mw-hl { position: relative; font-style: italic; white-space: nowrap; }
+  .mw-hl::after { content: ''; position: absolute; left: 0; right: 0.3em; bottom: 0.06em; height: 0.12em; border-radius: 1em; background: var(--c); opacity: 0.35; transform-origin: left; transform: scaleX(var(--u, 1)); }
+</style>

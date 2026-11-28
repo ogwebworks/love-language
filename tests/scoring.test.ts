@@ -137,3 +137,26 @@ describe('randomId()', () => {
     for (let i = 0; i < 50; i++) expect(randomId()).toMatch(ID_PATTERN);
   });
 });
+
+import { insights, weekPlan } from '../src/lib/report';
+import { archetype } from '../src/data/report';
+
+describe('report', () => {
+  it('has an archetype for every pair of languages', () => {
+    for (const x of LANGUAGE_IDS) for (const y of LANGUAGE_IDS) if (x !== y) expect(archetype(x, y).name).toBeTruthy();
+  });
+  it('builds a 7-day plan using every language', () => {
+    const plan = weekPlan(score(favour('acts')));
+    expect(plan).toHaveLength(7);
+    expect(new Set(plan).size).toBe(5);
+    expect(plan[0]).toBe('acts');
+  });
+  it('detects a giving/receiving blind spot', () => {
+    const a: Answers = {};
+    for (const i of likert) a[i.id] = i.direction === 'giving' && i.language === 'acts' ? 5 : i.direction === 'receiving' && i.language === 'touch' ? 5 : 1;
+    for (const p of pairs) a[p.id] = p.b.language === 'touch' ? 'b' : 'a';
+    const ins = insights(score(a));
+    expect(ins.find((i) => i.kind === 'blindspot')?.language).toBe('acts');
+    expect(ins.find((i) => i.kind === 'unspoken')?.language).toBe('touch');
+  });
+});

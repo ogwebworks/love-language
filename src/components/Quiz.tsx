@@ -10,6 +10,12 @@ import { track } from '../lib/analytics';
 import { u } from '../lib/url';
 
 const STORE = 'lll-quiz-v1';
+const MILESTONES: Record<number, string> = {
+  10: 'A third done — nice rhythm.',
+  20: 'Two thirds there. Keep going!',
+  29: 'Last one. Make it count ✨',
+};
+const BURST_COLORS = ['#FF6B5B', '#E9B872', '#E58FA6', '#8FB39A', '#B6A4E0'];
 const SPRING = { type: 'spring', stiffness: 260, damping: 24 } as const;
 const EXPO = [0.16, 1, 0.3, 1] as const;
 
@@ -30,6 +36,8 @@ export default function Quiz() {
   const [dir, setDir] = useState(1);
   const [status, setStatus] = useState<'idle' | 'saving' | 'error'>('idle');
   const [hydrated, setHydrated] = useState(false);
+  const [burst, setBurst] = useState<{ id: number; x: number; y: number } | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
   const started = useRef(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const advanceTimer = useRef<number>(0);
@@ -63,6 +71,7 @@ export default function Quiz() {
   const item = ITEMS[index]!;
   const answered = Object.keys(answers).filter((k) => ITEMS.some((i) => i.id === k)).length;
   const progress = answered / ITEMS.length;
+  useEffect(() => { document.documentElement.style.setProperty('--quiz-p', String(progress)); }, [progress]);
 
   const finish = useCallback(async (final: Answers) => {
     if (!isComplete(final)) return;
@@ -92,6 +101,13 @@ export default function Quiz() {
     if (!started.current) { started.current = true; track('test_start'); }
     const next = { ...answers, [item.id]: value };
     setAnswers(next);
+    // celebratory burst from the chosen button + milestone toasts
+    const btn = document.activeElement as HTMLElement | null;
+    const r = btn?.closest('button')?.getBoundingClientRect();
+    if (!reduce) setBurst({ id: Date.now(), x: r ? r.left + r.width / 2 : innerWidth / 2, y: r ? r.top + r.height / 2 : innerHeight / 2 });
+    const n = Object.keys(next).length;
+    const msg = MILESTONES[n];
+    if (msg && !answers[item.id]) { setToast(msg); window.setTimeout(() => setToast(null), 2200); }
     window.clearTimeout(advanceTimer.current);
     advanceTimer.current = window.setTimeout(() => {
       if (index < ITEMS.length - 1) { setDir(1); setIndex(index + 1); }
@@ -165,6 +181,19 @@ export default function Quiz() {
 
           {/* Question */}
           <div className="relative mt-6 min-h-[26rem] sm:mt-10 sm:min-h-[24rem]">
+            <AnimatePresence initial={false}>
+              <m.span
+                key={index}
+                aria-hidden="true"
+                className="ghost-num pointer-events-none absolute -top-10 right-0 select-none font-display leading-none"
+                initial={{ opacity: 0, y: 40, rotate: -6 }}
+                animate={{ opacity: 1, y: 0, rotate: 0 }}
+                exit={{ opacity: 0, y: -40 }}
+                transition={{ duration: 0.7, ease: EXPO }}
+              >
+                {String(index + 1).padStart(2, '0')}
+              </m.span>
+            </AnimatePresence>
             <AnimatePresence mode="wait" custom={dir} initial={false}>
               <m.div
                 key={item.id}
@@ -194,6 +223,21 @@ export default function Quiz() {
           </p>
         </div>
       </MotionConfig>
+      {burst && <Burst key={burst.id} x={burst.x} y={burst.y} />}
+      <AnimatePresence>
+        {toast && (
+          <m.div
+            role="status"
+            className="fixed bottom-8 left-1/2 z-[90] -translate-x-1/2 rounded-full bg-[var(--color-plum)] px-6 py-3 font-medium text-[var(--color-cream)] shadow-[var(--shadow-lift)]"
+            initial={{ opacity: 0, y: 30, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.95 }}
+            transition={SPRING}
+          >
+            {toast}
+          </m.div>
+        )}
+      </AnimatePresence>
     </LazyMotion>
   );
 }
@@ -267,5 +311,28 @@ function ChoiceButton({ selected, onClick, label, children, large, role }: {
       </span>
       <span className={large ? '' : 'text-[0.95rem] font-medium'}>{children}</span>
     </m.button>
+  );
+}
+
+/** A small confetti-free "spark" burst: 14 dots in the five language colours. */
+function Burst({ x, y }: { x: number; y: number }) {
+  return (
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[95]">
+      {Array.from({ length: 14 }, (_, i) => {
+        const a = (i / 14) * Math.PI * 2 + Math.random() * 0.4;
+        const d = 50 + Math.random() * 60;
+        const size = 5 + Math.random() * 7;
+        return (
+          <m.span
+            key={i}
+            className="absolute rounded-full"
+            style={{ left: x, top: y, width: size, height: size, marginLeft: -size / 2, marginTop: -size / 2, background: BURST_COLORS[i % 5] }}
+            initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
+            animate={{ x: Math.cos(a) * d, y: Math.sin(a) * d, opacity: 0, scale: 0.3 }}
+            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          />
+        );
+      })}
+    </div>
   );
 }

@@ -31,7 +31,7 @@ function initTheme() {
 function initMagnetic() {
   if (reduce.matches || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
-    const strength = 0.28;
+    const strength = Number(el.dataset.magnetic) || 0.35;
     let raf = 0;
     el.style.transition = 'transform 300ms cubic-bezier(0.16,1,0.3,1)';
     el.addEventListener('pointermove', (e) => {
@@ -81,7 +81,7 @@ function initCountUp() {
 /* ---------- Smooth scroll + scroll storytelling (lazy) ---------- */
 async function initMotion() {
   if (reduce.matches) return;
-  const needsGsap = document.querySelector('[data-scroll-story], [data-hscroll], .parallax');
+  const needsGsap = document.querySelector('[data-scroll-story], [data-hscroll], .parallax, [data-split], [data-wordmark], [data-manifesto]');
   const [{ default: Lenis }, gsapMod] = await Promise.all([
     import('lenis'),
     needsGsap ? import('./scroll-motion') : Promise.resolve(null),
@@ -95,8 +95,45 @@ async function initMotion() {
   }
 }
 
+/* ---------- Scroll progress fallback (no CSS scroll timelines) ---------- */
+function initProgress() {
+  if (CSS.supports('animation-timeline: scroll()')) return;
+  const bar = document.querySelector<HTMLElement>('.scroll-progress');
+  if (!bar) return;
+  let raf = 0;
+  const update = () => {
+    raf = 0;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.setProperty('--progress', String(max > 0 ? scrollY / max : 0));
+  };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+  update();
+}
+
+/* ---------- Hero / global pointer parallax variables ---------- */
+function initPointerVars() {
+  if (reduce.matches || !matchMedia('(hover: hover)').matches) return;
+  const root = document.documentElement;
+  let raf = 0, x = 0, y = 0;
+  addEventListener('pointermove', (e) => {
+    x = e.clientX / innerWidth - 0.5;
+    y = e.clientY / innerHeight - 0.5;
+    if (!raf) raf = requestAnimationFrame(() => {
+      raf = 0;
+      root.style.setProperty('--mx', x.toFixed(3));
+      root.style.setProperty('--my', y.toFixed(3));
+    });
+  }, { passive: true });
+}
+
 initTheme();
+initProgress();
+initPointerVars();
 initMagnetic();
 initCountUp();
-if (document.readyState === 'complete') idle(initMotion);
-else addEventListener('load', () => idle(initMotion), { once: true });
+const boot = () => {
+  idle(initMotion);
+  idle(() => import('./cursor').then((m) => m.initCursor()));
+};
+if (document.readyState === 'complete') boot();
+else addEventListener('load', boot, { once: true });

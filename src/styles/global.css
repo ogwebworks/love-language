@@ -50,7 +50,7 @@
 }
 
 /* ---------- Brand tokens (static) ---------- */
-@theme {
+@theme static {
   --font-serif: 'Fraunces', 'Fraunces Fallback', Georgia, serif;
   --font-sans: 'Inter', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
 
@@ -468,4 +468,184 @@ html.lenis body {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* ==========================================================================
+   Custom cursor (fine pointers only; added by scripts/cursor.ts)
+   ========================================================================== */
+.has-cursor,
+.has-cursor * {
+  cursor: none !important;
+}
+.has-cursor input[type='text'],
+.has-cursor input[type='email'],
+.has-cursor textarea {
+  cursor: text !important;
+}
+.cursor-dot,
+.cursor-ring,
+.cursor-trail {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: 100;
+}
+.cursor-trail {
+  width: 100vw;
+  height: 100vh;
+  z-index: 99;
+}
+.cursor-dot {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: 0;
+  transition: opacity 200ms, width 200ms, height 200ms, margin 200ms;
+}
+.cursor-ring {
+  --cursor-c: var(--color-coral);
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in oklab, var(--ink) 55%, transparent);
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition:
+    width 400ms var(--ease-out-expo),
+    height 400ms var(--ease-out-expo),
+    margin 400ms var(--ease-out-expo),
+    background-color 300ms,
+    border-color 300ms,
+    opacity 300ms;
+}
+.cursor-visible .cursor-dot,
+.cursor-visible .cursor-ring {
+  opacity: 1;
+}
+.cursor-hover .cursor-ring {
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  background: color-mix(in oklab, var(--cursor-c, var(--color-coral)) 22%, transparent);
+  border-color: var(--cursor-c, var(--color-coral));
+}
+.cursor-hover .cursor-dot {
+  width: 0;
+  height: 0;
+  margin: 0;
+}
+.cursor-label-on .cursor-ring {
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+  background: var(--cursor-c, var(--color-coral));
+  border-color: transparent;
+}
+.cursor-label-on .cursor-dot {
+  opacity: 0;
+}
+.cursor-label {
+  font: 600 0.8rem/1 var(--font-sans);
+  letter-spacing: 0.04em;
+  color: var(--color-plum);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 250ms, transform 400ms var(--ease-out-expo);
+}
+.cursor-label-on .cursor-label {
+  opacity: 1;
+  transform: none;
+}
+.cursor-down .cursor-ring {
+  transform-origin: center;
+  scale: 0.85;
+}
+.cursor-text .cursor-ring,
+.cursor-text .cursor-dot {
+  opacity: 0 !important;
+}
+
+/* ==========================================================================
+   Scroll progress bar (CSS scroll timeline; JS fallback in site.ts)
+   ========================================================================== */
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 80;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--progress, 0));
+  background: linear-gradient(90deg, #ff6b5b, #e9b872, #e58fa6, #8fb39a, #b6a4e0);
+  pointer-events: none;
+}
+@keyframes progress-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: progress-grow linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+/* ==========================================================================
+   Page transitions: circular reveal from where you clicked
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: none;
+  }
+  ::view-transition-new(root) {
+    animation: vt-circle 750ms cubic-bezier(0.83, 0, 0.17, 1) both;
+  }
+}
+@keyframes vt-circle {
+  from { clip-path: circle(0% at var(--vt-x, 50%) var(--vt-y, 50%)); }
+  to { clip-path: circle(150% at var(--vt-x, 50%) var(--vt-y, 50%)); }
+}
+
+/* ==========================================================================
+   Shared motion utilities
+   ========================================================================== */
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px currentColor;
+}
+@keyframes marquee-x {
+  to { transform: translateX(-50%); }
+}
+@keyframes float-y {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -14px; }
+}
+@keyframes aurora {
+  0% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(8%, -6%) scale(1.12); }
+  66% { transform: translate(-6%, 8%) scale(0.94); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+@keyframes spin-slow {
+  to { rotate: 360deg; }
+}
+
+/* Split-heading masks (scroll-motion.ts) */
+.split-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.split-w > span { display: inline-block; }
+.wm-ch { display: inline-block; }
+.lang-card-wrap.is-active .lang-card { box-shadow: var(--shadow-lift); }
+
+/* Result report hero aurora (colours from the top two languages) */
+.report-aurora { position: absolute; inset: 0; pointer-events: none; filter: blur(70px); opacity: 0.5; }
+.report-aurora span { position: absolute; width: 60%; aspect-ratio: 1; border-radius: 50%; }
+.report-aurora span:first-child { right: -10%; top: -20%; background: radial-gradient(circle, var(--c1), transparent 65%); }
+.report-aurora span:last-child { left: 20%; bottom: -40%; background: radial-gradient(circle, var(--c2), transparent 65%); }
+@media (prefers-reduced-motion: no-preference) {
+  .report-aurora span:first-child { animation: aurora 16s ease-in-out infinite; }
+  .report-aurora span:last-child { animation: aurora 20s ease-in-out -6s infinite reverse; }
 }

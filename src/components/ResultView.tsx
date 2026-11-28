@@ -1,31 +1,55 @@
 /**
- * Result page island (client-only; the page itself is noindex).
+ * Result report island (client-only; the page itself is noindex).
+ * Sequence: cinematic intro (first view only) → archetype hero with the
+ * generative Love Signature → scores → giving/receiving mirror → insights →
+ * deep dives → 7-day plan → tips → share.
  */
-import { LazyMotion, MotionConfig, domAnimation, m } from 'motion/react';
-import { u } from '../lib/url';
-import { useEffect, useState } from 'react';
+import { AnimatePresence, LazyMotion, MotionConfig, domMax, m, useReducedMotion } from 'motion/react';
+import { useCallback, useEffect, useState } from 'react';
 import { LANGUAGES } from '../data/languages';
+import { archetype } from '../data/report';
 import type { Result } from '../lib/scoring';
 import { loadResult } from '../lib/api';
-import { ScoreBars, TopCard, GivingReceiving } from './ResultBars';
+import { u } from '../lib/url';
+import { ScoreBars, TopCard, LangIcon } from './ResultBars';
+import LoveSignature from './LoveSignature';
 import ShareCard from './ShareCard';
 import EmailBox from './EmailBox';
+import { DeepDives, Insights, Mirror, ReportIntro, Section, SelfRadar, WeekPlan } from './ReportSections';
+
+const EXPO = [0.16, 1, 0.3, 1] as const;
 
 function readId(): string | null {
   const q = new URLSearchParams(location.search).get('id');
   if (q) return q;
-  const m = location.pathname.match(/^\/result\/([^/]+)\/?$/);
-  return m ? decodeURIComponent(m[1]!) : null;
+  const match = location.pathname.match(/^\/result\/([^/]+)\/?$/);
+  return match ? decodeURIComponent(match[1]!) : null;
 }
 
+const NAV = [
+  ['scores', 'Scores'], ['mirror', 'Give vs receive'], ['insights', 'Insights'], ['deep', 'Deep dive'], ['plan', '7-day plan'], ['tips', 'Tips'], ['share', 'Share'],
+] as const;
+
 export default function ResultView() {
+  const reduce = useReducedMotion();
   const [state, setState] = useState<{ id: string; result: Result } | 'loading' | 'missing'>('loading');
+  const [intro, setIntro] = useState(false);
 
   useEffect(() => {
     const id = readId();
     if (!id) return setState('missing');
-    loadResult(id).then((r) => setState(r ? { id, result: r } : 'missing'));
+    loadResult(id).then((r) => {
+      if (!r) return setState('missing');
+      setState({ id, result: r });
+      let fresh = false;
+      try {
+        fresh = sessionStorage.getItem('lll-last-result') === id && !sessionStorage.getItem(`lll-intro-${id}`);
+        sessionStorage.setItem(`lll-intro-${id}`, '1');
+      } catch {}
+      if (fresh && !matchMedia('(prefers-reduced-motion: reduce)').matches) setIntro(true);
+    });
   }, []);
+  const endIntro = useCallback(() => setIntro(false), []);
 
   if (state === 'loading') return <Skeleton />;
   if (state === 'missing')
@@ -33,66 +57,139 @@ export default function ResultView() {
       <div className="card mx-auto max-w-xl p-8 text-center">
         <h2 className="font-display text-h3">We couldn’t find that result</h2>
         <p className="mt-3 text-[var(--muted)]">The link may be mistyped or the result may have expired.</p>
-        <a href={u("/test/")} className="btn btn-primary mt-6">Take the test</a>
+        <a href={u('/test/')} className="btn btn-primary mt-6">Take the test</a>
       </div>
     );
 
   const { id, result } = state;
   const top = LANGUAGES[result.top];
+  const runner = LANGUAGES[result.runnerUp];
+  const arch = archetype(result.top, result.runnerUp);
   const stateless = id.startsWith('s-');
   const isOwn = (() => { try { return sessionStorage.getItem('lll-last-result') === id; } catch { return false; } })();
 
   return (
-    <LazyMotion features={domAnimation} strict>
+    <LazyMotion features={domMax} strict>
       <MotionConfig reducedMotion="user">
-        <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr]">
-          <TopCard result={result} />
-          <section className="card p-6 sm:p-8" aria-labelledby="scores-h">
-            <h2 id="scores-h" className="font-display text-h3">All five scores</h2>
-            <p className="mt-1 mb-6 text-sm text-[var(--muted)]">0–100. Most people score fairly high on several — that’s normal.</p>
-            <ScoreBars result={result} />
-          </section>
-        </div>
+        <AnimatePresence>{intro && <ReportIntro top={result.top} onDone={endIntro} />}</AnimatePresence>
 
-        {result.blended && (
-          <m.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 }} className="mt-6 rounded-2xl bg-[var(--bg-alt)] p-4 text-[var(--muted)]">
-            <strong className="text-[var(--ink)]">A close blend.</strong> Your top two languages are within a few points of each other, so treat them as joint favorites.
-          </m.p>
-        )}
-
-        <section className="card mt-8 p-6 sm:p-8" aria-labelledby="gr-h">
-          <h2 id="gr-h" className="font-display text-h3">Giving vs receiving</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">How you like to feel loved can differ from how you naturally show it.</p>
-          <div className="mt-6"><GivingReceiving result={result} /></div>
-          <GivingNote result={result} />
+        {/* ---------- Report hero ---------- */}
+        <section className="report-hero relative overflow-hidden rounded-[2rem] border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-10 lg:p-14" aria-labelledby="arch-h"
+          style={{ ['--c1' as string]: top.color, ['--c2' as string]: runner.color }}>
+          <div className="report-aurora" aria-hidden="true"><span /><span /></div>
+          <div className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
+            <div>
+              <m.p className="eyebrow" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: intro ? 3 : 0.1 }}>Your love style · just for fun</m.p>
+              <h2 id="arch-h" className="mt-3 font-display text-[clamp(2.6rem,1.6rem+4vw,5rem)] leading-[1.02] tracking-[-0.03em]">
+                {arch.name.split(' ').map((w, i) => (
+                  <m.span key={i} className="mr-[0.25em] inline-block" initial={reduce ? false : { opacity: 0, y: '0.6em', rotateX: -70, filter: 'blur(10px)' }}
+                    animate={{ opacity: 1, y: 0, rotateX: 0, filter: 'blur(0px)' }} transition={{ duration: 1, ease: EXPO, delay: (intro ? 3 : 0.2) + i * 0.1 }}>{w}</m.span>
+                ))}
+              </h2>
+              <m.p className="mt-3 font-display text-2xl italic" style={{ color: `var(--color-${top.id}-ink)` }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: intro ? 3.5 : 0.6 }}>{arch.line}</m.p>
+              <m.p className="mt-5 max-w-xl text-lead text-[var(--muted)]" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: intro ? 3.6 : 0.7, duration: 0.8, ease: EXPO }}>{arch.description}</m.p>
+              <m.div className="mt-7 flex flex-wrap gap-3" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: intro ? 3.8 : 0.9, duration: 0.8, ease: EXPO }}>
+                {[top, runner].map((L, i) => (
+                  <a key={L.id} href={u(`/${L.slug}/`)} className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--bg)] py-1.5 pl-1.5 pr-4 text-sm font-semibold no-underline transition-transform hover:-translate-y-0.5" data-cursor-color={L.color}>
+                    <span className="grid size-8 place-items-center rounded-full text-[var(--color-plum)]" style={{ background: L.color }}><LangIcon id={L.id} size={16} /></span>
+                    {i === 0 ? 'Top' : 'Runner-up'}: {L.name} · {result.overall[L.id]}
+                  </a>
+                ))}
+              </m.div>
+              {result.blended && <p className="mt-4 text-sm text-[var(--muted)]"><strong className="text-[var(--ink)]">A close blend:</strong> your top two are within a few points — treat them as joint favorites.</p>}
+            </div>
+            <div className="text-[var(--ink)]">
+              {!intro && <LoveSignature result={result} />}
+              {intro && <div className="aspect-square w-full" />}
+            </div>
+          </div>
         </section>
 
-        <div className="mt-8 grid gap-8 md:grid-cols-2">
-          <Tips title="3 tips for you" items={top.tipsForYou} color={top.color} />
-          <Tips title="3 tips for your partner" items={top.tipsForPartner} color={top.color} />
-        </div>
+        {/* ---------- Sticky section nav ---------- */}
+        <SectionNav />
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-[1.2fr_1fr]">
-          <ShareCard id={id} result={result} stateless={stateless} />
-          <div className="space-y-8">
-            <div className="card p-6">
-              <p className="font-display text-xl">Go deeper</p>
-              <ul className="mt-3 space-y-2">
-                <li><a className="link" href={u(`/${top.slug}/`)}>The complete guide to {top.name}</a></li>
-                <li><a className="link" href={u("/science/")}>What the science says about love languages</a></li>
-                <li><a className="link" href={u("/couples/")}>How couples mode works</a></li>
-              </ul>
-              {!isOwn && <a href={u("/test/")} className="btn btn-primary mt-5">Take the test yourself</a>}
+        <div className="mt-6 space-y-24">
+          <Section id="scores" eyebrow="All five" title="Your scores, ranked" intro="0–100. Most people score fairly high on several — that’s normal, and it’s why we show the whole mix.">
+            <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr]">
+              <TopCard result={result} />
+              <div className="card p-6 sm:p-8"><ScoreBars result={result} /></div>
             </div>
-            {isOwn && <EmailBox resultId={id} />}
-          </div>
+          </Section>
+
+          <Section id="mirror" eyebrow="Give vs receive" title="How you give vs how you like to receive" intro="These often differ — and that difference is where a lot of “but I do so much for you!” moments come from.">
+            <div className="grid items-start gap-8 lg:grid-cols-[1.4fr_1fr]">
+              <Mirror result={result} />
+              <SelfRadar result={result} />
+            </div>
+            <GivingNote result={result} />
+          </Section>
+
+          <Section id="insights" eyebrow="What it means" title="Personal insights">
+            <Insights result={result} />
+          </Section>
+
+          <Section id="deep" eyebrow="Deep dive" title="Each language, for you" intro="What fills your cup and what drains it — in the order that matters most to you.">
+            <DeepDives result={result} />
+          </Section>
+
+          <Section id="plan" eyebrow="Try this" title="Your 7-day love plan">
+            <WeekPlan result={result} />
+          </Section>
+
+          <Section id="tips" eyebrow="Tips" title="For you, and for your partner">
+            <div className="grid gap-8 md:grid-cols-2">
+              <Tips title="3 tips for you" items={top.tipsForYou} color={top.color} />
+              <Tips title="3 tips for your partner" items={top.tipsForPartner} color={top.color} />
+            </div>
+          </Section>
+
+          <Section id="share" eyebrow="Share" title="Share it, or compare with your partner">
+            <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
+              <ShareCard id={id} result={result} stateless={stateless} />
+              <div className="space-y-8">
+                <div className="card p-6">
+                  <p className="font-display text-xl">Go deeper</p>
+                  <ul className="mt-3 space-y-2">
+                    <li><a className="link" href={u(`/${top.slug}/`)}>The complete guide to {top.name}</a></li>
+                    <li><a className="link" href={u('/science/')}>What the science says about love languages</a></li>
+                    <li><a className="link" href={u('/couples/')}>How couples mode works</a></li>
+                  </ul>
+                  {!isOwn && <a href={u('/test/')} className="btn btn-primary mt-5">Take the test yourself</a>}
+                </div>
+                {isOwn && <EmailBox resultId={id} />}
+              </div>
+            </div>
+          </Section>
         </div>
 
-        <p className="mt-10 text-sm text-[var(--muted)]">
-          Results are a conversation starter, not a diagnosis. Research suggests most people value all five ways of showing love — <a className="link" href={u("/science/")}>read why</a>.
+        <p className="mt-16 text-sm text-[var(--muted)]">
+          Results are a conversation starter, not a diagnosis. “Love style” names are playful labels, not scientific types. Research suggests most people value all five ways of showing love — <a className="link" href={u('/science/')}>read why</a>.
         </p>
       </MotionConfig>
     </LazyMotion>
+  );
+}
+
+function SectionNav() {
+  const [active, setActive] = useState<string>('scores');
+  useEffect(() => {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    NAV.forEach(([id]) => { const el = document.getElementById(id); if (el) io.observe(el); });
+    return () => io.disconnect();
+  }, []);
+  return (
+    <nav aria-label="Report sections" className="sticky top-[4.25rem] z-30 mt-8">
+      <ul className="mx-auto flex w-max max-w-full gap-1 overflow-x-auto rounded-full border border-[var(--line)] bg-[color-mix(in_oklab,var(--surface)_85%,transparent)] p-1 shadow-[var(--shadow-card)] backdrop-blur-md [scrollbar-width:none]">
+        {NAV.map(([id, label]) => (
+          <li key={id} className="relative">
+            {active === id && <m.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-[var(--color-plum)]" transition={{ type: 'spring', stiffness: 400, damping: 34 }} />}
+            <a href={`#${id}`} className={`relative block whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium no-underline transition-colors ${active === id ? 'text-[var(--color-cream)]' : 'text-[var(--muted)] hover:text-[var(--ink)]'}`}>{label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 
