@@ -11,8 +11,8 @@ export interface Language {
   name: string;
   short: string;
   slug: string;
-  color: string; // fill colour
-  ink: string; // AA text colour on cream
+  color: string; // fill color
+  ink: string; // AA text color on cream
   soft: string; // tint
   tagline: string;
   summary: string;
@@ -96,7 +96,7 @@ export const LANGUAGES: Record<LanguageId, Language> = {
       'Celebrate small gestures out loud; it teaches what lands.',
     ],
     tipsForPartner: [
-      'Small and specific wins: their favourite snack, a postcard from your trip, a flower from the walk home.',
+      'Small and specific wins: their favorite snack, a postcard from your trip, a flower from the walk home.',
       'Remember the dates that matter. Forgetting a birthday hurts more than you might expect.',
       'Wrap it, even simply. The ritual of opening is part of the gift.',
     ],

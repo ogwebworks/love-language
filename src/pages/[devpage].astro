@@ -1,0 +1,25 @@
+---
+/**
+ * Dev-only utility pages (not built for production).
+ *  /__poster/  → renders the hero knot once on a transparent canvas so
+ *                `npm run poster` can capture the static AVIF/WebP poster.
+ */
+export function getStaticPaths() {
+  return import.meta.env.DEV ? [{ params: { devpage: '__poster' } }] : [];
+}
+import DevReactPreamble from '../components/DevReactPreamble.astro';
+---
+<html lang="en">
+  <head><meta charset="utf-8" /><meta name="robots" content="noindex" /><title>poster</title><DevReactPreamble />
+    <style>html,body{margin:0;background:transparent}#h{width:1200px;height:1200px}</style></head>
+  <body>
+    <div id="h"></div>
+    <script>
+      import { createRoot } from 'react-dom/client';
+      import { createElement } from 'react';
+      import Hero3D from '../components/Hero3D';
+      const h = document.getElementById('h')!;
+      createRoot(h).render(createElement(Hero3D, { host: h, fixedU: 0, onReady: () => setTimeout(() => ((window as any).__ready = true), 1500) }));
+    </script>
+  </body>
+</html>

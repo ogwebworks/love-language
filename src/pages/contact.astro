@@ -1,0 +1,14 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { SITE } from '../lib/site';
+---
+<PageLayout title="Contact Love Language Lab" description="Get in touch with Love Language Lab: questions about the test, corrections to our guides, press, partnerships or requests to delete a result link." h1="Contact" lead="We read every message." crumb="Contact">
+  <p>Email us at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. We usually reply within a few working days.</p>
+  <h2>Helpful details to include</h2>
+  <ul>
+    <li><strong>Corrections:</strong> the page URL and what looks wrong.</li>
+    <li><strong>Deleting a result or couples link:</strong> paste the link.</li>
+    <li><strong>Press &amp; partnerships:</strong> a short note about you and the idea.</li>
+  </ul>
+  <p>Please don’t send sensitive personal information. If you’re in a relationship where you feel unsafe, please contact a local support service or emergency services.</p>
+</PageLayout>

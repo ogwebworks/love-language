@@ -1,0 +1,22 @@
+---
+import { abs } from '../lib/site';
+export interface Props { items: { name: string; href: string }[] }
+const { items } = Astro.props;
+const all = [{ name: 'Home', href: '/' }, ...items];
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: all.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: abs(c.href) })),
+};
+---
+<nav aria-label="Breadcrumb" class="text-sm text-[var(--muted)]">
+  <ol class="flex flex-wrap items-center gap-1.5">
+    {all.map((c, i) => (
+      <li class="flex items-center gap-1.5">
+        {i > 0 && <span aria-hidden="true">/</span>}
+        {i === all.length - 1 ? <span aria-current="page" class="text-[var(--ink)]">{c.name}</span> : <a href={c.href} class="no-underline hover:underline">{c.name}</a>}
+      </li>
+    ))}
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />

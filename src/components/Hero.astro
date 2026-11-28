@@ -1,0 +1,99 @@
+---
+/**
+ * Hero. The LCP element is a static AVIF poster of the 3D "heart knot". The
+ * real-time WebGL scene (Hero3D.tsx) is lazy-mounted on idle after first paint,
+ * and only on capable devices — never with reduced motion or Save-Data.
+ */
+const h1a = 'Free Love Language Test';
+const h1b = '— No Email, Results in 3 Minutes';
+const words = (s: string) => s.split(' ');
+let i = 0;
+const poster = (ext: string) => [480, 800, 1200].map((w) => `/images/hero-poster-${w}.${ext} ${w}w`).join(', ');
+const sizes = '(min-width: 1024px) 560px, 88vw';
+---
+<section class="hero relative overflow-hidden" aria-labelledby="hero-h">
+  <div aria-hidden="true" class="pointer-events-none absolute -left-40 -top-40 size-[36rem] rounded-full bg-[var(--color-blush)] opacity-60 blur-3xl"></div>
+  <div class="container-page relative grid items-center gap-6 pb-10 pt-8 sm:pt-14 lg:min-h-[min(88vh,52rem)] lg:grid-cols-[1.05fr_1fr] lg:gap-4 lg:pb-16">
+    <div class="relative z-10 max-w-2xl">
+      <p class="eyebrow">Love Language Lab</p>
+      <h1 id="hero-h" class="mt-4 text-display word-rise">
+        {words(h1a).map((w) => <><span class="w" style={`--i:${i++}`}>{w}</span>{' '}</>)}
+        <span class="mt-2 block text-[0.48em] leading-[1.15] text-[var(--muted)]">
+          {words(h1b).map((w) => <><span class="w" style={`--i:${i++}`}>{w}</span>{' '}</>)}
+        </span>
+      </h1>
+      <p class="mt-6 max-w-lg text-lead text-[var(--muted)]">
+        Find out how you most like to give and receive love — then compare with your partner. 30 original questions,
+        honest about the science.
+      </p>
+      <div class="mt-8 flex flex-wrap items-center gap-4">
+        <a href="/test/" class="btn btn-primary !min-h-14 !px-8 text-lg" data-magnetic>Start the test <span aria-hidden="true">→</span></a>
+        <a href="/what-is-my-love-language/" class="btn btn-ghost">What is a love language?</a>
+      </div>
+      <p class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--muted)]">
+        <span>No sign-up</span><span aria-hidden="true">·</span><span>Private</span><span aria-hidden="true">·</span><span>30 questions</span>
+      </p>
+    </div>
+
+    <div class="relative mx-auto aspect-square w-full max-w-[560px]" data-hero3d>
+      <picture>
+        <source type="image/avif" srcset={poster('avif')} sizes={sizes} />
+        <source type="image/webp" srcset={poster('webp')} sizes={sizes} />
+        <img
+          src="/images/hero-poster-800.webp"
+          width="1200"
+          height="1200"
+          alt="A glossy, glass-like knot of five intertwined ribbons in coral, gold, rose, sage and lavender — one for each love language."
+          fetchpriority="high"
+          decoding="async"
+          class="hero-poster h-full w-full object-contain"
+        />
+      </picture>
+      <div class="hero-canvas absolute inset-0" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-canvas { opacity: 0; transition: opacity 900ms var(--ease-out-expo); }
+  .hero-canvas[data-ready] { opacity: 1; }
+  [data-hero3d]:has(.hero-canvas[data-ready]) .hero-poster { opacity: 0; transition: opacity 900ms var(--ease-out-expo) 200ms; }
+</style>
+
+<script>
+  const host = document.querySelector<HTMLElement>('[data-hero3d]');
+  const canvasHost = host?.querySelector<HTMLElement>('.hero-canvas');
+
+  function capable() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string }; deviceMemory?: number };
+    if (nav.connection?.saveData) return false;
+    if (nav.connection?.effectiveType && /(^|-)2g$|^3g$/.test(nav.connection.effectiveType)) return false;
+    if (nav.deviceMemory !== undefined && nav.deviceMemory < 4) return false;
+    if (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4) return false;
+    try {
+      const c = document.createElement('canvas');
+      if (!(c.getContext('webgl2') || c.getContext('webgl'))) return false;
+    } catch { return false; }
+    return true;
+  }
+
+  async function mount() {
+    if (!host || !canvasHost || !capable()) return;
+    const { mountHero3D } = await import('./hero3d-mount');
+    mountHero3D(canvasHost, host);
+  }
+
+  const start = () => ('requestIdleCallback' in window ? requestIdleCallback(() => mount(), { timeout: 2500 }) : setTimeout(mount, 300));
+  // Only once the hero is actually on screen (client:visible semantics) and the page has loaded.
+  if (host) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        io.disconnect();
+        if (document.readyState === 'complete') start();
+        else addEventListener('load', start, { once: true });
+      }
+    });
+    io.observe(host);
+  }
+</script>

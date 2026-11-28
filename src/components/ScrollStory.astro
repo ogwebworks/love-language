@@ -1,0 +1,44 @@
+---
+/**
+ * "How it works" — pinned scroll story. CSS `position: sticky` provides the pin
+ * (height reserved from first paint → no CLS); GSAP ScrollTrigger scrubs the
+ * step reveals and the progress line (see scripts/scroll-motion.ts).
+ * Without JS or with reduced motion, it's a normal 3-column section.
+ */
+const steps = [
+  { n: '01', title: 'Answer', color: '#FF6B5B', text: '30 quick questions — some “this or that”, some “how much is this you”. One per screen, about three minutes. Nothing to sign up for.' },
+  { n: '02', title: 'Discover', color: '#E9B872', text: 'See scores for all five love languages, your top one and runner-up, and how the way you give love compares to how you like to receive it.' },
+  { n: '03', title: 'Compare with your partner', color: '#B6A4E0', text: 'Send a private link. When they finish, you both see where you overlap, where you differ, and three small things to try this week.' },
+];
+---
+<section class="scroll-story" data-scroll-story aria-labelledby="how-h">
+  <div class="scroll-story__pin">
+    <div class="container-page w-full">
+      <p class="eyebrow">How it works</p>
+      <h2 id="how-h" class="mt-3 max-w-2xl text-h2">Three minutes to a better conversation</h2>
+      <div class="relative mt-14">
+        <div class="absolute left-0 right-0 top-[11px] hidden h-px bg-[var(--line)] md:block" aria-hidden="true">
+          <div data-progress class="h-full w-full origin-left bg-[linear-gradient(90deg,#FF6B5B,#E9B872,#B6A4E0)]"></div>
+        </div>
+        <ol class="grid gap-10 md:grid-cols-3 md:gap-8">
+          {steps.map((s) => (
+            <li data-step class="relative">
+              <span data-dot data-color={s.color} class="relative z-10 block size-[23px] rounded-full border-4 border-[var(--bg)]" style={`background:${s.color}`} aria-hidden="true"></span>
+              <p class="mt-6 font-display text-5xl text-[var(--muted)] opacity-40">{s.n}</p>
+              <h3 class="mt-2 text-h3">{s.title}</h3>
+              <p class="mt-3 max-w-sm leading-relaxed text-[var(--muted)]">{s.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <a href="/test/" class="btn btn-primary mt-14">Start the test</a>
+    </div>
+  </div>
+</section>
+<style>
+  .scroll-story { padding-block: 6rem; }
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    :global(.motion-ok) .scroll-story { height: 260vh; padding-block: 0; }
+    :global(.motion-ok) .scroll-story__pin { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; }
+  }
+</style>

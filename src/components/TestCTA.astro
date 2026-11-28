@@ -1,0 +1,9 @@
+---
+export interface Props { heading?: string; text?: string }
+const { heading = 'Find out where you land', text = '30 original questions, about 3 minutes. No email, no sign-up — your scores for all five languages, giving and receiving.' } = Astro.props;
+---
+<aside class="not-prose my-10 overflow-hidden rounded-[var(--radius-xl)] bg-[var(--color-plum)] p-7 text-[var(--color-cream)] sm:p-9" aria-label="Take the love language test">
+  <p class="font-display text-2xl leading-tight sm:text-3xl">{heading}</p>
+  <p class="mt-3 max-w-md text-[0.98rem] leading-relaxed text-[var(--color-plum-300)]">{text}</p>
+  <a href="/test/" class="btn mt-6 bg-[var(--color-coral)] text-[var(--color-plum)] no-underline!">Take the free love language test →</a>
+</aside>

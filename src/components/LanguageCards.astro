@@ -1,0 +1,99 @@
+---
+/**
+ * "The 5 languages". Mobile: native horizontal scroll-snap. Desktop + motion:
+ * vertical scroll drives a horizontal track (sticky pin + GSAP scrub). Cards tilt
+ * in 3D on hover (CSS perspective, pointer-driven custom properties).
+ */
+import Picture from './Picture.astro';
+import Icon from './Icon.astro';
+import { LANGUAGE_LIST } from '../data/languages';
+import type { ImageName } from '../data/images';
+const img: Record<string, ImageName> = {
+  words: 'words-note-mirror', time: 'quality-time-walk', gifts: 'gifts-small-box', acts: 'acts-coffee-morning', touch: 'touch-hands-sofa',
+};
+---
+<section id="languages" class="lang-section" data-hscroll aria-labelledby="langs-h">
+  <div class="lang-pin">
+    <div class="lang-track" data-track>
+      <div class="lang-intro">
+        <p class="eyebrow">The five love languages</p>
+        <h2 id="langs-h" class="mt-3 text-h2">Five ways people feel cared for</h2>
+        <p class="mt-5 max-w-sm leading-relaxed text-[var(--muted)]">
+          Most people value all five — the test shows you the mix. Tap a card to read the full guide.
+        </p>
+        <p class="lang-hint mt-8 hidden text-sm text-[var(--muted)]" aria-hidden="true">Keep scrolling →</p>
+      </div>
+      <ul class="contents" role="list">
+        {LANGUAGE_LIST.map((l) => (
+          <li class="lang-card-wrap">
+            <a href={`/${l.slug}/`} class="lang-card card group" data-tilt style={`--c:${l.color};--soft:${l.soft};--ink-l:${l.ink}`}>
+              <div class="relative aspect-[4/5] overflow-hidden rounded-[calc(var(--radius-card)-6px)]">
+                <Picture name={img[l.id]!} sizes="(min-width: 1024px) 26rem, 80vw" class="block h-full" imgClass="transition-transform duration-700 group-hover:scale-105" />
+                <span class="absolute left-4 top-4 grid size-12 place-items-center rounded-full bg-[var(--soft)] text-[var(--ink-l)] shadow-sm"><Icon id={l.id} size={24} /></span>
+              </div>
+              <div class="px-2 pb-2 pt-5">
+                <h3 class="text-h3">{l.name}</h3>
+                <p class="mt-1 font-display italic text-[var(--ink-l)]">{l.tagline}</p>
+                <p class="mt-3 text-[0.95rem] leading-relaxed text-[var(--muted)]">{l.summary}</p>
+                <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold">Read the guide <span aria-hidden="true" class="transition-transform group-hover:translate-x-1">→</span></span>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .lang-section { --card-w: min(80vw, 22rem); --gap: 1rem; --pad: clamp(1rem, 4vw, 2.5rem); padding-block: 5rem; background: var(--bg-alt); }
+  .lang-track {
+    display: flex; gap: var(--gap); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad);
+    padding: 0.5rem var(--pad) 2rem; scrollbar-width: none; overscroll-behavior-x: contain;
+  }
+  .lang-track::-webkit-scrollbar { display: none; }
+  .lang-intro { flex: 0 0 var(--card-w); scroll-snap-align: start; align-self: center; }
+  .lang-card-wrap { flex: 0 0 var(--card-w); scroll-snap-align: start; perspective: 1000px; }
+  .lang-card { display: block; height: 100%; padding: 0.5rem; text-decoration: none; transform-style: preserve-3d;
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 500ms var(--ease-out-expo), box-shadow 300ms; }
+  .lang-card:hover { box-shadow: var(--shadow-lift); }
+  .lang-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgb(255 255 255 / 0.35), transparent 50%); opacity: 0; transition: opacity 300ms; }
+  .lang-card { position: relative; }
+  .lang-card:hover::after { opacity: 1; }
+
+  @media (min-width: 1024px) {
+    .lang-section { --card-w: 24rem; --gap: 1.5rem; }
+  }
+  /* Desktop + motion: pinned horizontal scroll. Height reserved up-front (no CLS). */
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    :global(.motion-ok) .lang-section {
+      --track: calc(6 * var(--card-w) + 5 * var(--gap) + 2 * var(--pad));
+      height: max(100vh, calc(100vh + var(--track) - 100vw)); padding-block: 0;
+    }
+    :global(.motion-ok) .lang-pin { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; overflow: hidden; }
+    :global(.motion-ok) .lang-track { overflow: visible; scroll-snap-type: none; will-change: transform; padding-block: 2rem; }
+    :global(.motion-ok) .lang-hint { display: block; }
+  }
+</style>
+
+<script>
+  // Pointer-driven 3D tilt (desktop, fine pointer, motion allowed)
+  if (matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+    document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        card.style.setProperty('--ry', `${(px - 0.5) * 10}deg`);
+        card.style.setProperty('--rx', `${(0.5 - py) * 8}deg`);
+        card.style.setProperty('--gx', `${px * 100}%`);
+        card.style.setProperty('--gy', `${py * 100}%`);
+      });
+      card.addEventListener('pointerleave', () => {
+        card.style.removeProperty('--rx');
+        card.style.removeProperty('--ry');
+      });
+    });
+  }
+</script>

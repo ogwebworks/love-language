@@ -1,0 +1,32 @@
+---
+import Logo from './Logo.astro';
+import { NAV } from '../lib/site';
+const path = Astro.url.pathname;
+---
+<a href="#main" class="sr-only-focusable fixed left-4 top-4 z-[70] btn btn-primary">Skip to content</a>
+<header class="sticky top-0 z-50 border-b border-[var(--line)] bg-[color-mix(in_oklab,var(--bg)_82%,transparent)] backdrop-blur-md">
+  <div class="container-page flex h-16 items-center justify-between gap-4">
+    <a href="/" class="flex items-center gap-2 font-display text-lg font-semibold no-underline" aria-label="Love Language Lab — home">
+      <Logo />
+      <span>Love Language Lab</span>
+    </a>
+    <nav aria-label="Main" class="hidden md:block">
+      <ul class="flex items-center gap-6 text-[0.95rem]">
+        {NAV.map((n) => (
+          <li><a href={n.href} class="no-underline text-[var(--muted)] hover:text-[var(--ink)] aria-[current=page]:text-[var(--ink)]" aria-current={path === n.href ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="flex items-center gap-2">
+      <button type="button" data-theme-toggle class="grid size-10 place-items-center rounded-full text-[var(--muted)] hover:text-[var(--ink)]" aria-label="Toggle dark theme" aria-pressed="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </button>
+      <a href="/test/" class="btn btn-primary !min-h-10 !px-4 text-sm">Take the test</a>
+    </div>
+  </div>
+  <nav aria-label="Main (mobile)" class="md:hidden border-t border-[var(--line)]">
+    <ul class="container-page flex items-center gap-5 overflow-x-auto py-2 text-sm whitespace-nowrap">
+      {NAV.map((n) => (<li><a href={n.href} class="no-underline text-[var(--muted)]" aria-current={path === n.href ? 'page' : undefined}>{n.label}</a></li>))}
+    </ul>
+  </nav>
+</header>

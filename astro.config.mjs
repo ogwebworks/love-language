@@ -10,6 +10,7 @@ const NOINDEX = ['/result', '/couples/', '/share'];
 export default defineConfig({
   site: 'https://lovelanguagelab.com',
   output: 'static',
+  devToolbar: { enabled: false },
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'auto' },
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },

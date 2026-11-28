@@ -1,0 +1,26 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../layouts/ArticleLayout.astro';
+import { LANGUAGES } from '../data/languages';
+
+export async function getStaticPaths() {
+  const langs = await getCollection('languages');
+  const guides = await getCollection('guides');
+  return [
+    ...langs.map((entry) => ({ params: { slug: entry.id }, props: { entry, kind: 'language' as const } })),
+    ...guides.map((entry) => ({ params: { slug: entry.id }, props: { entry, kind: 'guide' as const } })),
+  ];
+}
+
+const { entry, kind } = Astro.props;
+const { Content } = await render(entry);
+const words = (entry.body ?? '').split(/\s+/).length + entry.data.faq.reduce((n, f) => n + f.a.split(/\s+/).length, 0);
+const readingMinutes = Math.max(3, Math.round(words / 230));
+const crumbs =
+  kind === 'language'
+    ? [{ name: 'Love languages', href: '/#languages' }, { name: LANGUAGES[(entry.data as any).language as keyof typeof LANGUAGES].name, href: `/${entry.id}/` }]
+    : [{ name: entry.id === 'science' ? 'The science' : 'Guide', href: `/${entry.id}/` }];
+---
+<ArticleLayout {...entry.data} crumbs={crumbs} readingMinutes={readingMinutes} language={kind === 'language' ? (entry.data as any).language : undefined}>
+  <Content />
+</ArticleLayout>

@@ -1,0 +1,40 @@
+---
+/**
+ * One-question self-check embedded in the guide. Works without JS (submits to /test/);
+ * with JS it shows an instant hint. Not a substitute for the full test.
+ */
+import { LANGUAGE_LIST } from '../data/languages';
+const options = [
+  { id: 'words', text: 'They tell me, specifically, what they appreciate about me' },
+  { id: 'time', text: 'They put everything down and give me their full attention' },
+  { id: 'gifts', text: 'They bring me something small that shows they thought of me' },
+  { id: 'acts', text: 'They quietly take a task off my plate' },
+  { id: 'touch', text: 'They pull me into a long, warm hug' },
+] as const;
+const names = Object.fromEntries(LANGUAGE_LIST.map((l) => [l.id, { name: l.name, slug: l.slug, color: l.color }]));
+---
+<form action="/test/" method="get" class="mini-quiz not-prose card my-8 p-6 sm:p-8" data-mini-quiz>
+  <fieldset>
+    <legend class="font-display text-xl leading-snug">After a hard day, which would make you feel most loved?</legend>
+    <div class="mt-5 grid gap-2.5">
+      {options.map((o) => (
+        <label class="flex cursor-pointer items-start gap-3 rounded-2xl border border-[var(--line)] p-4 transition-colors hover:border-[var(--ink)] has-[:checked]:border-[var(--ink)] has-[:checked]:bg-[var(--bg-alt)]">
+          <input type="radio" name="hint" value={o.id} class="mt-1 accent-[var(--color-coral)]" required />
+          <span>{o.text}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+  <p class="mt-5 min-h-[3em] text-[var(--muted)]" data-hint aria-live="polite">Pick one — then take the full test to see all five scores.</p>
+  <button type="submit" class="btn btn-primary mt-2">Take the full test →</button>
+</form>
+<script define:vars={{ names }}>
+  document.querySelectorAll('[data-mini-quiz]').forEach((form) => {
+    const out = form.querySelector('[data-hint]');
+    form.addEventListener('change', (e) => {
+      const n = names[e.target.value];
+      if (!n || !out) return;
+      out.innerHTML = 'You might lean toward <a class="link" href="/' + n.slug + '/">' + n.name + '</a> — but most people value several. The full test scores all five, giving and receiving.';
+    });
+  });
+</script>

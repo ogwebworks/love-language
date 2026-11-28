@@ -1,0 +1,111 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Picture from '../components/Picture.astro';
+import FAQ from '../components/FAQ.astro';
+import Icon from '../components/Icon.astro';
+import { LANGUAGE_LIST, LANGUAGES, type LanguageId } from '../data/languages';
+import { SITE, abs } from '../lib/site';
+import type { ImageName } from '../data/images';
+
+export interface Props {
+  title: string;
+  description: string;
+  h1: string;
+  intro: string;
+  image?: string;
+  published: Date;
+  updated: Date;
+  faq: { q: string; a: string }[];
+  crumbs: { name: string; href: string }[];
+  language?: LanguageId;
+  readingMinutes: number;
+}
+const { title, description, h1, intro, image, published, updated, faq, crumbs, language, readingMinutes } = Astro.props;
+const lang = language ? LANGUAGES[language] : undefined;
+const path = Astro.url.pathname;
+const article = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: h1,
+  description,
+  datePublished: published.toISOString(),
+  dateModified: updated.toISOString(),
+  mainEntityOfPage: abs(path),
+  image: image ? abs(`/images/opt/${image}-1600.webp`) : abs(SITE.ogDefault),
+  author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+  publisher: { '@id': `${SITE.url}/#organization` },
+  inLanguage: 'en-US',
+};
+const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const others = LANGUAGE_LIST.filter((l) => l.id !== language);
+---
+<BaseLayout title={title} description={description} ogType="article" jsonLd={[article]}>
+  <article style={lang ? `--lang:${lang.color}` : ''}>
+    <header class="container-page pt-10 sm:pt-14">
+      <Breadcrumbs items={crumbs} />
+      <div class="mt-8 grid items-end gap-10 lg:grid-cols-[1.15fr_1fr]">
+        <div>
+          {lang && (
+            <p class="eyebrow flex items-center gap-2" style={`color:${lang.ink}`}>
+              <span class="grid size-9 place-items-center rounded-full" style={`background:${lang.soft};color:${lang.ink}`}><Icon id={lang.id} size={20} /></span>
+              Love language guide
+            </p>
+          )}
+          <h1 class="mt-4 text-h1">{h1}</h1>
+          <p class="mt-6 max-w-xl text-lead text-[var(--muted)]">{intro}</p>
+          <p class="mt-6 text-sm text-[var(--muted)]">
+            Updated <time datetime={updated.toISOString()}>{fmt(updated)}</time> · {readingMinutes} min read · By the {SITE.name} team
+          </p>
+        </div>
+        {image && (
+          <div class="relative overflow-hidden rounded-[var(--radius-xl)] aspect-[4/3]">
+            <Picture name={image as ImageName} eager sizes="(min-width: 1024px) 40vw, 100vw" class="block h-full" parallax />
+            {lang && <span class="vt-blob absolute -bottom-10 -right-10 size-40 rounded-full blur-2xl opacity-70" style={`background:${lang.color}`} aria-hidden="true" />}
+          </div>
+        )}
+      </div>
+    </header>
+
+    <div class="container-page mt-14 grid gap-14 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div class="prose-lab">
+        <slot />
+      </div>
+      <aside class="hidden lg:block" aria-label="Take the test">
+        <div class="sticky top-24 card p-6">
+          <p class="font-display text-xl leading-snug">What’s your love language?</p>
+          <p class="mt-2 text-sm text-[var(--muted)]">Free · No email · 3 minutes</p>
+          <a href="/test/" class="btn btn-primary mt-5 w-full">Start the test</a>
+          <hr class="my-6 border-[var(--line)]" />
+          <p class="eyebrow">Other languages</p>
+          <ul class="mt-3 space-y-2 text-sm">
+            {LANGUAGE_LIST.map((l) => (
+              <li><a href={`/${l.slug}/`} class="flex items-center gap-2 no-underline hover:underline" aria-current={l.id === language ? 'page' : undefined}><span class="size-2.5 rounded-full" style={`background:${l.color}`}></span>{l.name}</a></li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    {faq.length > 0 && (
+      <div class="container-page mt-20 max-w-4xl">
+        <FAQ items={faq} />
+      </div>
+    )}
+
+    <section class="container-page mt-20" aria-labelledby="explore-h">
+      <h2 id="explore-h" class="text-h3">Explore the other love languages</h2>
+      <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {others.slice(0, 4).map((l) => (
+          <li>
+            <a href={`/${l.slug}/`} class="card group flex h-full flex-col gap-3 p-5 no-underline transition-transform duration-300 hover:-translate-y-1">
+              <span class="grid size-10 place-items-center rounded-full" style={`background:${l.soft};color:${l.ink}`}><Icon id={l.id} size={22} /></span>
+              <span class="font-display text-lg">{l.name}</span>
+              <span class="text-sm text-[var(--muted)]">{l.tagline}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </article>
+</BaseLayout>

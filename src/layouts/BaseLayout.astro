@@ -1,0 +1,66 @@
+---
+import '../styles/global.css';
+import SEO from '../components/SEO.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import DevReactPreamble from '../components/DevReactPreamble.astro';
+
+export interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  noindex?: boolean;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown>[];
+  /** extra <link rel=preload> for LCP images */
+  preloadImage?: { href: string; srcset?: string; sizes?: string; type?: string };
+  bodyClass?: string;
+}
+const { preloadImage, bodyClass = '', ...seo } = Astro.props;
+const CF_TOKEN = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
+const PLAUSIBLE = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN;
+const PLAUSIBLE_SRC = import.meta.env.PUBLIC_PLAUSIBLE_SRC || 'https://plausible.io/js/script.tagged-events.js';
+---
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Theme + motion flags before first paint (no FOUC, no CLS) -->
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        try { var t = localStorage.getItem('lll-theme'); if (t === 'dark' || t === 'light') d.dataset.theme = t; } catch (e) {}
+        d.classList.add('js');
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion-ok');
+      })();
+    </script>
+    <link rel="preload" href="/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    {preloadImage && (
+      <link rel="preload" as="image" href={preloadImage.href} imagesrcset={preloadImage.srcset} imagesizes={preloadImage.sizes} type={preloadImage.type} fetchpriority="high" />
+    )}
+    <DevReactPreamble />
+    <SEO {...seo} />
+    <meta name="theme-color" content="#FFF8F2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1C1228" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {PLAUSIBLE && <script defer data-domain={PLAUSIBLE} src={PLAUSIBLE_SRC} />}
+    {PLAUSIBLE && <script is:inline>window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };</script>}
+  </head>
+  <body class={bodyClass}>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import '../scripts/site';
+    </script>
+    {CF_TOKEN && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CF_TOKEN })} />}
+  </body>
+</html>

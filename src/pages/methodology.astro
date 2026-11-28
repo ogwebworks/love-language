@@ -1,0 +1,30 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { WEIGHTS, BLEND_THRESHOLD } from '../lib/scoring';
+---
+<PageLayout title="Methodology — How Our Love Language Test Is Scored" description="How the Love Language Lab test works: 30 original items, a mix of forced-choice pairs and 1–5 ratings, separate giving and receiving scores, and its limits." h1="How the test works" lead="Everything about how we built and score the test, including what it can’t tell you." crumb="Methodology">
+  <h2>The item bank</h2>
+  <p>The test has <strong>30 original items</strong>, written from scratch for Love Language Lab. They are not copied or paraphrased from any other questionnaire.</p>
+  <ul>
+    <li><strong>20 agreement items</strong> (“How much does this sound like you?”, rated 1–5). Each language has four: two about how you like to <em>receive</em> care and two about how you tend to <em>give</em> it.</li>
+    <li><strong>10 forced-choice pairs</strong> (“This or that”). Every combination of two languages appears exactly once, so each language is pitted against each other language one time. All pairs ask what would make <em>you</em> feel loved.</li>
+  </ul>
+  <p>Mixing the two formats balances their weaknesses: rating scales let you say you value everything (which most people do), while forced choices reveal relative preferences.</p>
+  <h2>Scoring</h2>
+  <ol>
+    <li>Each rating is converted to 0–1 (1 → 0, 5 → 1).</li>
+    <li><strong>Receiving</strong> = {WEIGHTS.likertInReceiving * 100}% average of your two receiving ratings + {WEIGHTS.pairsInReceiving * 100}% share of the four pairs that language won.</li>
+    <li><strong>Giving</strong> = average of your two giving ratings.</li>
+    <li><strong>Overall</strong> = {WEIGHTS.receiving * 100}% receiving + {WEIGHTS.giving * 100}% giving, shown on a 0–100 scale.</li>
+  </ol>
+  <p>Receiving carries more weight because “my love language” is usually understood as how a person most likes to feel loved. Ties are broken by receiving score, then giving score. If your top two languages are within {BLEND_THRESHOLD} points, we call it a <strong>blend</strong> rather than declaring a winner.</p>
+  <h2>What we store</h2>
+  <p>Your individual answers never leave your browser except once, to compute the score. We store only the 15 resulting numbers under a random ID so your result link works. See the <a href="/privacy/">privacy policy</a>.</p>
+  <h2>Limits</h2>
+  <ul>
+    <li>This is a self-report questionnaire. It reflects how you see yourself today.</li>
+    <li>It has not been validated in a peer-reviewed study, and the five-category model itself has limited empirical support (see <a href="/science/">what the science says</a>).</li>
+    <li>It is not a clinical, diagnostic or compatibility tool.</li>
+  </ul>
+  <p>Use your result as a starting point for a conversation — that’s where it does the most good. <a href="/test/">Take the test</a>.</p>
+</PageLayout>

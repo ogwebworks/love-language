@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import ScrollStory from '../components/ScrollStory.astro';
+import LanguageCards from '../components/LanguageCards.astro';
+import FAQ from '../components/FAQ.astro';
+import Picture from '../components/Picture.astro';
+
+const faq = [
+  { q: 'Is this love language test really free?', a: 'Yes. The full test, your results, the share card and couples mode are all free. There’s no paywall and no email required to see your results.' },
+  { q: 'How long does the test take?', a: 'About three minutes. There are 30 questions — a mix of “this or that” choices and “how much does this sound like you” ratings — shown one at a time.' },
+  { q: 'What are the 5 love languages?', a: 'Words of affirmation, quality time, receiving gifts, acts of service and physical touch. Read the guides to <a href="/words-of-affirmation/">words</a>, <a href="/quality-time/">time</a>, <a href="/receiving-gifts/">gifts</a>, <a href="/acts-of-service/">acts</a> and <a href="/physical-touch/">touch</a>.' },
+  { q: 'Is this the official love languages quiz?', a: 'No. Love Language Lab is independent and not affiliated with Gary Chapman or Moody Publishers. All 30 questions are original and written from scratch — see our <a href="/methodology/">methodology</a>.' },
+  { q: 'Do you store my answers?', a: 'Your answers stay in your browser while you take the test. To give you a shareable result link we store only your five scores under a random ID — no name, email or IP address. Details in our <a href="/privacy/">privacy policy</a>.' },
+  { q: 'How does couples mode work?', a: 'After you get your result, tap “Invite your partner” to create a private link. When they finish the test, you both see a side-by-side comparison: where you overlap, the biggest gaps, and three things to try this week.' },
+  { q: 'Are love languages scientifically valid?', a: 'Partly. A 2024 review found most people value all five and that “matching” isn’t clearly linked to happier relationships. We present results as conversation starters, not a diagnosis. Read <a href="/science/">what the science says</a>.' },
+  { q: 'Can my love language change?', a: 'Yes. Needs often shift with stress, parenthood, health or distance. Retaking the test after a big life change is a good idea.' },
+];
+
+const stats = [
+  { n: 30, label: 'original questions' },
+  { n: 5, label: 'languages scored, giving & receiving' },
+  { n: 3, label: 'minutes, give or take' },
+  { n: 0, label: 'emails required' },
+];
+---
+<BaseLayout
+  title="Free Love Language Test — No Email, Results in 3 Minutes"
+  description="Take the free love language test: 30 original questions, results in 3 minutes, no email. See all 5 scores, giving vs receiving, and compare with your partner."
+  path="/"
+  preloadImage={{ href: '/images/hero-poster-800.avif', srcset: '/images/hero-poster-480.avif 480w, /images/hero-poster-800.avif 800w, /images/hero-poster-1200.avif 1200w', sizes: '(min-width: 1024px) 560px, 88vw', type: 'image/avif' }}
+>
+  <Hero />
+
+  <section class="border-y border-[var(--line)]" aria-label="At a glance">
+    <ul class="container-page grid grid-cols-2 gap-y-8 py-10 md:grid-cols-4">
+      {stats.map((s) => (
+        <li class="text-center">
+          <span class="block font-display text-5xl" data-count={s.n}>{s.n}</span>
+          <span class="mt-1 block text-sm text-[var(--muted)]">{s.label}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <ScrollStory />
+
+  <LanguageCards />
+
+  <section class="container-page py-24" aria-labelledby="couples-h">
+    <div class="grid items-center gap-12 lg:grid-cols-2">
+      <div class="reveal relative overflow-hidden rounded-[var(--radius-xl)] aspect-[3/2]">
+        <Picture name="couples-phone-compare" sizes="(min-width: 1024px) 50vw, 100vw" class="block h-full" parallax />
+      </div>
+      <div class="reveal">
+        <p class="eyebrow">Couples mode</p>
+        <h2 id="couples-h" class="mt-3 text-h2">Compare with your partner — privately</h2>
+        <p class="mt-5 text-lead text-[var(--muted)]">
+          Send one link. When your partner finishes, you’ll both see where you overlap, where you differ most, and
+          three small, specific things to try this week.
+        </p>
+        <ul class="mt-6 space-y-3 text-[var(--muted)]">
+          <li class="flex gap-3"><span class="mt-2 size-2 shrink-0 rounded-full bg-[var(--color-words)]"></span>Side-by-side scores for all five languages</li>
+          <li class="flex gap-3"><span class="mt-2 size-2 shrink-0 rounded-full bg-[var(--color-time)]"></span>How each of you gives vs how the other likes to receive</li>
+          <li class="flex gap-3"><span class="mt-2 size-2 shrink-0 rounded-full bg-[var(--color-touch)]"></span>No accounts, no names — just a random link</li>
+        </ul>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="/test/" class="btn btn-primary">Take the test first</a>
+          <a href="/couples/" class="btn btn-ghost">How couples mode works</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-page" aria-labelledby="science-h">
+    <div class="reveal grid overflow-hidden rounded-[var(--radius-xl)] bg-[var(--color-plum)] text-[var(--color-cream)] md:grid-cols-[1fr_1.1fr]">
+      <div class="relative min-h-64">
+        <Picture name="science-desk" sizes="(min-width: 768px) 45vw, 100vw" class="absolute inset-0 block h-full" />
+      </div>
+      <div class="p-8 sm:p-12">
+        <p class="eyebrow !text-[var(--color-plum-300)]">What the science says</p>
+        <h2 id="science-h" class="mt-3 text-h2">Honest about the evidence</h2>
+        <p class="mt-5 leading-relaxed text-[var(--color-plum-300)]">
+          A 2024 review in <em>Current Directions in Psychological Science</em> found that most people value all five
+          ways of showing love, and that “matching” isn’t clearly linked to happier couples. So we treat results as a
+          starting point for conversation — like a balanced diet, not a single ingredient.
+        </p>
+        <a href="/science/" class="btn mt-8 bg-[var(--color-cream)] text-[var(--color-plum)]">Read the summary</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container-page mt-24 max-w-4xl">
+    <FAQ items={faq} />
+  </div>
+
+  <section class="container-page mt-24 text-center" aria-labelledby="final-h">
+    <h2 id="final-h" class="mx-auto max-w-2xl text-h2">Ready to find out?</h2>
+    <p class="mx-auto mt-4 max-w-md text-[var(--muted)]">Free, private and about three minutes. Your results are yours — share them only if you want to.</p>
+    <a href="/test/" class="btn btn-primary mt-8 !min-h-14 !px-8 text-lg" data-magnetic>Start the test →</a>
+  </section>
+</BaseLayout>

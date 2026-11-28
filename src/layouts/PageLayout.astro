@@ -1,0 +1,14 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+export interface Props { title: string; description: string; h1: string; lead?: string; crumb: string }
+const { title, description, h1, lead, crumb } = Astro.props;
+---
+<BaseLayout title={title} description={description}>
+  <div class="container-page pt-10 sm:pt-14">
+    <Breadcrumbs items={[{ name: crumb, href: Astro.url.pathname }]} />
+    <h1 class="mt-8 max-w-3xl text-h1">{h1}</h1>
+    {lead && <p class="mt-6 max-w-2xl text-lead text-[var(--muted)]">{lead}</p>}
+    <div class="prose-lab mt-12"><slot /></div>
+  </div>
+</BaseLayout>

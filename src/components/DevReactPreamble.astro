@@ -1,0 +1,13 @@
+---
+/* Dev only: React Fast Refresh preamble for pages that lazy-import React code
+   from a plain <script> (e.g. the Hero3D loader) rather than an Astro island. */
+---
+{import.meta.env.DEV && (
+  <script type="module" is:inline>
+    import RefreshRuntime from '/@react-refresh';
+    RefreshRuntime.injectIntoGlobalHook(window);
+    window.$RefreshReg$ = () => {};
+    window.$RefreshSig$ = () => (type) => type;
+    window.__vite_plugin_react_preamble_installed__ = true;
+  </script>
+)}

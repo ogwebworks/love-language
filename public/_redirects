@@ -1,0 +1,3 @@
+# Couples pair pages → static shell (data loads client-side from /api/pairs/:id)
+/couples/:id/  /couples/pair/  200
+/couples/:id   /couples/:id/   301

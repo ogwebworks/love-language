@@ -1,0 +1,28 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { SITE } from '../lib/site';
+const updated = 'November 28, 2026';
+---
+<PageLayout title="Privacy Policy | Love Language Lab" description="What Love Language Lab collects (very little), what we never collect, how long result and couples links last, and how to reach us about your data." h1="Privacy policy" lead={`Short version: we don’t need to know who you are. Last updated ${updated}.`} crumb="Privacy">
+  <h2>What we collect</h2>
+  <ul>
+    <li><strong>Test answers</strong> are kept in your browser’s session storage while you take the test, so you don’t lose progress. They are sent once to our server to calculate your score and are not stored.</li>
+    <li><strong>Your scores</strong> (15 numbers) are stored under a random ID so your result link and share image work. No name, email, IP address or device identifier is attached. Results expire after 1 year.</li>
+    <li><strong>Couples links</strong> store two result IDs under a second random ID. They expire after 90 days.</li>
+    <li><strong>Analytics</strong>: if enabled, we use cookie-less, privacy-friendly analytics that count page views and anonymous events (for example “test completed”). No cross-site tracking, no advertising profiles.</li>
+  </ul>
+  <h2>What we never collect</h2>
+  <ul>
+    <li>No accounts, no passwords.</li>
+    <li>No email address — unless you choose to enter one after seeing your results, where that option is offered.</li>
+    <li>No advertising or tracking cookies.</li>
+  </ul>
+  <h2>Local storage</h2>
+  <p>We store your theme preference (light/dark) and, for couples links, which side of the comparison you are on, in your browser only.</p>
+  <h2>Email (optional)</h2>
+  <p>If an email signup is offered and you use it, your email address is used only to send what you asked for, and every email has a one-click unsubscribe. We will update this policy with the name of the email provider before such a feature goes live.</p>
+  <h2>Hosting</h2>
+  <p>The site runs on Cloudflare Pages; result data is stored in Cloudflare Workers KV. Cloudflare processes requests to deliver the site securely.</p>
+  <h2>Your rights</h2>
+  <p>Because we can’t link stored scores to you, there is usually nothing personal to access or delete. If you’d like a specific result or couples link removed, send us the link at <a href={`mailto:${SITE.email}`}>{SITE.email}</a> and we’ll delete it.</p>
+</PageLayout>

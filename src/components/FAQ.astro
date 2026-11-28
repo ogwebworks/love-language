@@ -1,0 +1,43 @@
+---
+/**
+ * Visible FAQ (native <details>, works without JS) + matching FAQPage JSON-LD.
+ * Only render FAQPage schema where the FAQ is actually shown — this component guarantees that.
+ */
+export interface Props { items: { q: string; a: string }[]; heading?: string; id?: string; schema?: boolean }
+const { items, heading = 'Frequently asked questions', id = 'faq', schema = true } = Astro.props;
+const strip = (s: string) => s.replace(/<[^>]+>/g, '');
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: strip(i.a) } })),
+};
+---
+<section id={id} aria-labelledby={`${id}-h`} class="faq">
+  <h2 id={`${id}-h`} class="text-h2">{heading}</h2>
+  <div class="mt-8 divide-y divide-[var(--line)] border-y border-[var(--line)]">
+    {items.map((i) => (
+      <details class="group py-1">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-lg font-medium [&::-webkit-details-marker]:hidden">
+          <span>{i.q}</span>
+          <span class="grid size-8 shrink-0 place-items-center rounded-full border border-[var(--line)] transition-transform duration-300 group-open:rotate-45" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg>
+          </span>
+        </summary>
+        <div class="faq-a pb-6 pr-12 text-[var(--muted)] leading-relaxed" set:html={i.a} />
+      </details>
+    ))}
+  </div>
+</section>
+{schema && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition: block-size 400ms var(--ease-out-expo), content-visibility 400ms allow-discrete;
+    }
+    details[open]::details-content { block-size: auto; }
+    :root { interpolate-size: allow-keywords; }
+  }
+  .faq-a :global(a) { color: var(--ink); text-decoration: underline; text-decoration-color: var(--color-coral); }
+</style>

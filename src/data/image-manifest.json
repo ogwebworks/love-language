@@ -1,0 +1,82 @@
+{
+  "acts-coffee-morning": {
+    "width": 1600,
+    "height": 2000,
+    "ratio": 1.25,
+    "widths": [
+      480,
+      960,
+      1600
+    ]
+  },
+  "couples-phone-compare": {
+    "width": 1600,
+    "height": 1067,
+    "ratio": 0.6669,
+    "widths": [
+      480,
+      960,
+      1600
+    ]
+  },
+  "gifts-small-box": {
+    "width": 1600,
+    "height": 2000,
+    "ratio": 1.25,
+    "widths": [
+      480,
+      960,
+      1600
+    ]
+  },
+  "hero-couple-kitchen": {
+    "width": 1600,
+    "height": 1067,
+    "ratio": 0.6669,
+    "widths": [
+      480,
+      960,
+      1600
+    ]
+  },
+  "quality-time-walk": {
+    "width": 1600,
+    "height": 2000,
+    "ratio": 1.25,
+    "widths": [
+      480,
+      960,
+      1600
+    ]
+  },
+  "science-desk": {
+    "width": 1600,
+    "height": 1067,
+    "ratio": 0.6669,
+    "widths": [
+      480,
+      960,
+      1600
+    ]
+  },
+  "touch-hands-sofa": {
+    "width": 1600,
+    "height": 2000,
+    "ratio": 1.25,
+    "widths": [
+      480,
+      960,
+      1600
+    ]
+  },
+  "words-note-mirror": {
+    "width": 1600,
+    "height": 2000,
+    "ratio": 1.25,
+    "widths": [
+      480,
+      960,
+      1600
+    ]
+  }
+}

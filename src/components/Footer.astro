@@ -1,0 +1,42 @@
+---
+import Logo from './Logo.astro';
+import { SITE } from '../lib/site';
+import { LANGUAGE_LIST } from '../data/languages';
+const year = new Date().getFullYear();
+---
+<footer class="mt-24 border-t border-[var(--line)] bg-[var(--bg-alt)]">
+  <div class="container-page grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <div>
+      <a href="/" class="flex items-center gap-2 font-display text-lg font-semibold no-underline"><Logo /> {SITE.name}</a>
+      <p class="mt-4 max-w-xs text-sm text-[var(--muted)]">A free, private love language test with a couples comparison mode. Results are conversation starters, not diagnoses.</p>
+      <a href="/test/" class="btn btn-primary mt-6 text-sm">Start the test</a>
+    </div>
+    <nav aria-label="Love languages">
+      <h2 class="eyebrow !font-sans !tracking-[0.14em]">The languages</h2>
+      <ul class="mt-4 space-y-2 text-sm">
+        {LANGUAGE_LIST.map((l) => (<li><a class="no-underline hover:underline" href={`/${l.slug}/`}>{l.name}</a></li>))}
+      </ul>
+    </nav>
+    <nav aria-label="Learn">
+      <h2 class="eyebrow !font-sans !tracking-[0.14em]">Learn</h2>
+      <ul class="mt-4 space-y-2 text-sm">
+        <li><a class="no-underline hover:underline" href="/what-is-my-love-language/">What is my love language?</a></li>
+        <li><a class="no-underline hover:underline" href="/science/">What the science says</a></li>
+        <li><a class="no-underline hover:underline" href="/methodology/">Methodology</a></li>
+        <li><a class="no-underline hover:underline" href="/couples/">Couples mode</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Company">
+      <h2 class="eyebrow !font-sans !tracking-[0.14em]">Lab</h2>
+      <ul class="mt-4 space-y-2 text-sm">
+        <li><a class="no-underline hover:underline" href="/about/">About</a></li>
+        <li><a class="no-underline hover:underline" href="/privacy/">Privacy</a></li>
+        <li><a class="no-underline hover:underline" href="/contact/">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="container-page border-t border-[var(--line)] py-8 text-xs leading-relaxed text-[var(--muted)]">
+    <p class="max-w-3xl">{SITE.trademark}</p>
+    <p class="mt-3">© {year} {SITE.name}. Images on this site are AI-generated editorial illustrations, not photos of real users.</p>
+  </div>
+</footer>

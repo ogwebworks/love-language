@@ -1,0 +1,13 @@
+---
+/** Static shell for /couples/:pairId/ (via _redirects rewrite) and stateless /couples/pair/?a=…&b=… */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CouplesCompare from '../../../components/CouplesCompare.tsx';
+---
+<BaseLayout title="Couples Comparison | Love Language Lab" description="Compare love languages with your partner: overlapping scores, where you match, the biggest gaps and three things to try this week." noindex path="/couples/pair/">
+  <section class="container-page py-10 sm:py-14">
+    <p class="eyebrow">Couples mode</p>
+    <h1 class="mt-2 text-h2">Your love languages, side by side</h1>
+    <div class="mt-8"><CouplesCompare client:only="react" /></div>
+    <noscript><p class="card mt-6 p-6">The comparison needs JavaScript to display.</p></noscript>
+  </section>
+</BaseLayout>
