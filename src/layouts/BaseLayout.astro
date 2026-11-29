@@ -38,6 +38,8 @@ const PLAUSIBLE_SRC = import.meta.env.PUBLIC_PLAUSIBLE_SRC || 'https://plausible
           d.classList.add('motion-ok');
           // Page loader: first page view of the session only.
           try { if (!sessionStorage.getItem('lll-seen')) { d.classList.add('is-loading'); sessionStorage.setItem('lll-seen', '1'); } } catch (e) {}
+          // Safety net: never let the loader hold content hostage.
+          setTimeout(function () { if (d.classList.contains('is-loading')) { d.classList.remove('is-loading'); dispatchEvent(new Event('lll:loader-done')); } }, 4200);
         }
         // Circular page transition that grows from the point you clicked.
         try {

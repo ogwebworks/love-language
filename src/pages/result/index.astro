@@ -3,11 +3,13 @@
  * Static shell for /result/:id/ (rewritten by functions/result/[id].ts, which
  * also injects the per-result OG image) and /result/?id=s-… (stateless).
  */
+import Backdrop from '../../components/Backdrop.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ResultView from '../../components/ResultView.tsx';
 ---
 <BaseLayout title="Your Love Language Results | Love Language Lab" description="See your love language results: scores for all five languages, giving vs receiving, and tips for you and your partner." noindex path="/result/">
-  <section class="container-page py-10 sm:py-14">
+  <Backdrop />
+  <section class="glass-scope container-page relative py-8 sm:py-12">
     <h1 class="eyebrow !font-sans !text-[0.8125rem] !tracking-[0.14em]">Your love language report</h1>
     <div class="mt-5 min-h-[150vh]">
       <ResultView client:only="react" />

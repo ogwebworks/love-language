@@ -607,3 +607,42 @@ html.lenis body {
   .report-aurora span:first-child { animation: aurora 16s ease-in-out infinite; }
   .report-aurora span:last-child { animation: aurora 20s ease-in-out -6s infinite reverse; }
 }
+
+/* ==========================================================================
+   Shared "lab glass" language (hero quiz card, test page, result report)
+   ========================================================================== */
+.glass {
+  background: color-mix(in oklab, var(--surface) 58%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
+  border: 1px solid color-mix(in oklab, #fff 60%, transparent);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.6) inset,
+    0 30px 80px -30px rgb(43 27 61 / 0.35);
+  border-radius: 1.75rem;
+}
+[data-theme='dark'] .glass {
+  border-color: rgb(255 255 255 / 0.1);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.08) inset, 0 30px 80px -30px rgb(0 0 0 / 0.6);
+}
+.glass-scope .card {
+  background: color-mix(in oklab, var(--surface) 62%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border-color: color-mix(in oklab, #fff 55%, transparent);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.55) inset, 0 24px 60px -30px rgb(43 27 61 / 0.3);
+}
+[data-theme='dark'] .glass-scope .card {
+  border-color: rgb(255 255 255 / 0.08);
+}
+.display-xl {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+}
+/* Proximity type: letters gain weight near the cursor (scripts/site.ts) */
+[data-proximity] .px-ch {
+  display: inline-block;
+  transition: font-variation-settings 450ms var(--ease-out-expo);
+}

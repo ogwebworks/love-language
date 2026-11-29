@@ -74,13 +74,13 @@ export default function ResultView() {
         <AnimatePresence>{intro && <ReportIntro top={result.top} onDone={endIntro} />}</AnimatePresence>
 
         {/* ---------- Report hero ---------- */}
-        <section className="report-hero relative overflow-hidden rounded-[2rem] border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-10 lg:p-14" aria-labelledby="arch-h"
+        <section className="report-hero glass relative overflow-hidden p-6 sm:p-10 lg:p-14" aria-labelledby="arch-h"
           style={{ ['--c1' as string]: top.color, ['--c2' as string]: runner.color }}>
           <div className="report-aurora" aria-hidden="true"><span /><span /></div>
           <div className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
             <div>
               <m.p className="eyebrow" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: intro ? 3 : 0.1 }}>Your love style · just for fun</m.p>
-              <h2 id="arch-h" className="mt-3 font-display text-[clamp(2.6rem,1.6rem+4vw,5rem)] leading-[1.02] tracking-[-0.03em]">
+              <h2 id="arch-h" className="display-xl mt-3 text-[clamp(2.9rem,1.4rem+5.4vw,6.6rem)]">
                 {arch.name.split(' ').map((w, i) => (
                   <m.span key={i} className="mr-[0.25em] inline-block" initial={reduce ? false : { opacity: 0, y: '0.6em', rotateX: -70, filter: 'blur(10px)' }}
                     animate={{ opacity: 1, y: 0, rotateX: 0, filter: 'blur(0px)' }} transition={{ duration: 1, ease: EXPO, delay: (intro ? 3 : 0.2) + i * 0.1 }}>{w}</m.span>
@@ -98,7 +98,8 @@ export default function ResultView() {
               </m.div>
               {result.blended && <p className="mt-4 text-sm text-[var(--muted)]"><strong className="text-[var(--ink)]">A close blend:</strong> your top two are within a few points — treat them as joint favorites.</p>}
             </div>
-            <div className="text-[var(--ink)]">
+            <div className="relative text-[var(--ink)]">
+              <div className="absolute inset-[6%] -z-10 rounded-full bg-[color-mix(in_oklab,var(--surface)_70%,transparent)] shadow-[0_40px_90px_-40px_rgb(43_27_61/0.45)] backdrop-blur-xl" aria-hidden="true" />
               {!intro && <LoveSignature result={result} />}
               {intro && <div className="aspect-square w-full" />}
             </div>

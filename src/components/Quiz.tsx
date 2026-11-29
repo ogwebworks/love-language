@@ -149,7 +149,7 @@ export default function Quiz() {
   return (
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
-        <div className="quiz mx-auto w-full max-w-2xl">
+        <div className="quiz mx-auto w-full max-w-4xl">
           {/* Progress */}
           <div className="flex items-center justify-between gap-4 text-sm text-[var(--muted)]">
             <button
@@ -250,7 +250,7 @@ function QuestionView({ item, value, onChoose, headingRef, index }: {
     return (
       <fieldset aria-labelledby={hid}>
         <p className="eyebrow">This or that</p>
-        <h2 id={hid} ref={headingRef} tabIndex={-1} className="mt-3 font-display text-h3 outline-none">{item.prompt}</h2>
+        <h2 id={hid} ref={headingRef} tabIndex={-1} className="mt-3 max-w-3xl font-display text-[clamp(1.6rem,1.2rem+1.8vw,2.8rem)] leading-[1.1] tracking-[-0.02em] outline-none">{item.prompt}</h2>
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
           {(['a', 'b'] as const).map((k) => (
             <ChoiceButton key={k} selected={value === k} onClick={() => onChoose(k)} label={k.toUpperCase()} large>
@@ -264,7 +264,7 @@ function QuestionView({ item, value, onChoose, headingRef, index }: {
   return (
     <fieldset aria-labelledby={hid}>
       <p className="eyebrow">How much does this sound like you?</p>
-      <h2 id={hid} ref={headingRef} tabIndex={-1} className="mt-3 font-display text-h3 outline-none">“{item.text}”</h2>
+      <h2 id={hid} ref={headingRef} tabIndex={-1} className="mt-3 max-w-3xl font-display text-[clamp(1.6rem,1.2rem+1.8vw,2.8rem)] leading-[1.1] tracking-[-0.02em] outline-none">“{item.text}”</h2>
       <div className="mt-8 grid gap-2.5 sm:grid-cols-5" role="radiogroup" aria-labelledby={hid}>
         {SCALE.labels.map((label, i) => {
           const v = (i + 1) as Answer;
@@ -295,7 +295,7 @@ function ChoiceButton({ selected, onClick, label, children, large, role }: {
       animate={selected ? { scale: [1, 1.04, 1] } : { scale: 1 }}
       transition={SPRING}
       className={[
-        'group flex w-full items-center gap-3 rounded-2xl border-2 bg-[var(--surface)] text-left transition-colors duration-150',
+        'group flex w-full items-center gap-3 rounded-2xl border-2 bg-[color-mix(in_oklab,var(--surface)_72%,transparent)] text-left transition-colors duration-150',
         large ? 'min-h-24 p-5 text-lg' : 'min-h-14 p-3.5 sm:min-h-28 sm:flex-col sm:items-start sm:justify-between',
         selected ? 'border-[var(--color-coral)] bg-[var(--bg-alt)]' : 'border-[var(--line)] hover:border-[var(--ink)]',
       ].join(' ')}

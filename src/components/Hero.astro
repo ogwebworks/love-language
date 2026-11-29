@@ -1,71 +1,39 @@
 ---
 /**
- * Hero — "magazine cover" layout: a giant two-line headline with the 3D heart
- * knot sitting *between* the lines (line 1 behind it, line 2 in front).
- * LCP = static AVIF poster of the knot; the WebGL scene (Hero3D.tsx) mounts on
- * idle on capable devices only, then ties itself together after the loader.
- * Scroll: the two lines slide apart while the knot unravels into 5 ribbons.
+ * Hero — headline on the left (never covered), and the test itself above the
+ * fold on the right: question 1 on a frosted-glass card floating in front of
+ * the 3D heart knot (you see the knot blurred through the glass).
+ * Answering here saves the answer and continues at /test/ (question 2).
+ * LCP = static AVIF poster of the knot; WebGL (Hero3D.tsx) mounts on idle on
+ * capable devices, ties itself together after the loader, unravels on scroll.
  */
+import quiz from '../data/quiz.json';
 import { LANGUAGE_LIST } from '../data/languages';
 import Icon from './Icon.astro';
 
-const line1 = ['Free', 'Love'];
-const line2 = ['Language', 'Test'];
-const sub = '— No Email, Results in 3 Minutes';
+const first = quiz.items[0] as { id: string; text: string };
+const labels = quiz.scale.labels;
+const words = ['Free', 'Love', 'Language', 'Test'];
 let i = 0;
 const poster = (ext: string) => [480, 640, 800, 1200].map((w) => `/images/hero-poster-${w}.${ext} ${w}w`).join(', ');
-const sizes = '(min-width: 1024px) 700px, 96vw';
+const sizes = '(min-width: 1024px) 640px, 92vw';
 ---
 <section class="hero" aria-labelledby="hero-h" data-hero>
   <div class="hero-light" aria-hidden="true"></div>
 
-  <div class="hero-stage">
-    <h1 id="hero-h" class="hero-title word-rise">
-      <span class="hl hl-1" data-hero-l1>{line1.map((w) => <><span class="w" style={`--i:${i++}`}>{w}</span>{' '}</>)}</span>
-      <span class="hl hl-2" data-hero-l2>{line2.map((w) => <><span class="w" style={`--i:${i++}`}>{w}</span>{' '}</>)}</span>
-      <span class="hl-sub"><span class="w" style={`--i:${i++}`}>{sub}</span></span>
-    </h1>
-
-    <div class="hero-visual" data-hero3d data-hero-visual>
-      <div class="hero-halo" aria-hidden="true"></div>
-      <picture>
-        <source type="image/avif" srcset={poster('avif')} sizes={sizes} />
-        <source type="image/webp" srcset={poster('webp')} sizes={sizes} />
-        <img
-          src="/images/hero-poster-800.webp"
-          width="1200"
-          height="1200"
-          alt="A glossy, glass-like knot of five intertwined ribbons in coral, gold, rose, sage and lavender — one for each love language."
-          fetchpriority="high"
-          decoding="async"
-          class="hero-poster"
-        />
-      </picture>
-      <div class="hero-canvas" aria-hidden="true"></div>
-    </div>
-  </div>
-
-  <div class="hero-foot container-page" data-hero-copy>
-    <div class="max-w-md">
-      <p class="rotator" aria-hidden="true">
-        <span class="text-[var(--muted)]">Is yours</span>
-        <span class="rotator-window">
-          <span class="rotator-track">
-            {[...LANGUAGE_LIST, LANGUAGE_LIST[0]!].map((l) => (
-              <span class="rotator-item" style={`color:var(--color-${l.id}-ink)`}>{l.name}?</span>
-            ))}
-          </span>
-        </span>
+  <div class="hero-grid container-page">
+    <!-- Copy -->
+    <div class="hero-copy" data-hero-copy>
+      <p class="hero-pill"><span class="pulse" aria-hidden="true"></span>Free · No email · About 3 minutes</p>
+      <h1 id="hero-h" class="hero-title word-rise" data-proximity>
+        <span class="block">{words.slice(0, 2).map((w) => <><span class="w" style={`--i:${i++}`}>{w}</span>{' '}</>)}</span>
+        <span class="block">{words.slice(2).map((w, k) => <><span class:list={['w', k === 1 && 'w-accent']} style={`--i:${i++}`}>{w}</span>{' '}</>)}</span>
+        <span class="hero-sub"><span class="w" style={`--i:${i++}`}>— No Email, Results in 3 Minutes</span></span>
+      </h1>
+      <p class="hero-lead">
+        30 original questions about how you give and receive love. Get your love style, a one-of-a-kind Love Signature, and a private link to compare with your partner.
       </p>
-      <p class="sr-only">Find out whether your love language is words of affirmation, quality time, receiving gifts, acts of service or physical touch.</p>
-      <p class="mt-3 leading-relaxed text-[var(--muted)]">
-        30 original questions. See how you give and receive love — then compare with your partner. No sign-up, private, honest about the science.
-      </p>
-    </div>
-    <div class="flex flex-wrap items-center gap-3 md:justify-end">
-      <a href="/test/" class="btn btn-primary btn-shine !min-h-14 !px-8 text-lg" data-magnetic="0.4" data-cursor="Let’s go">Start the test <span aria-hidden="true">→</span></a>
-      <a href="/what-is-my-love-language/" class="btn btn-ghost" data-magnetic="0.25">What is a love language?</a>
-      <ul class="flex w-full items-center gap-1.5 md:justify-end" aria-label="The five love languages">
+      <ul class="hero-trust" aria-label="The five love languages">
         {LANGUAGE_LIST.map((l) => (
           <li>
             <a href={`/${l.slug}/`} class="lang-dot" style={`--c:${l.color};background:var(--color-${l.id}-soft);color:var(--color-${l.id}-ink)`} data-cursor={l.name} aria-label={l.name}>
@@ -73,73 +41,89 @@ const sizes = '(min-width: 1024px) 700px, 96vw';
             </a>
           </li>
         ))}
+        <li class="ml-1 text-sm text-[var(--muted)]">Words · Time · Gifts · Acts · Touch</li>
       </ul>
+    </div>
+
+    <!-- Stage: knot behind, glass quiz card in front -->
+    <div class="hero-stage">
+      <div class="hero-visual" data-hero3d data-hero-visual>
+        <div class="hero-halo" aria-hidden="true"></div>
+        <picture>
+          <source type="image/avif" srcset={poster('avif')} sizes={sizes} />
+          <source type="image/webp" srcset={poster('webp')} sizes={sizes} />
+          <img
+            src="/images/hero-poster-800.webp"
+            width="1200"
+            height="1200"
+            alt="A glossy, glass-like knot of five intertwined ribbons in coral, gold, rose, sage and lavender — one for each love language."
+            fetchpriority="high"
+            decoding="async"
+            class="hero-poster"
+          />
+        </picture>
+        <div class="hero-canvas" aria-hidden="true"></div>
+      </div>
+
+      <form class="qs glass" action="/test/" method="get" data-quick-start aria-labelledby="qs-q">
+        <div class="qs-top">
+          <span class="qs-badge">Question 1 <span class="text-[var(--muted)]">/ 30</span></span>
+          <span class="qs-bar" aria-hidden="true"><span></span></span>
+        </div>
+        <p class="eyebrow mt-5">How much does this sound like you?</p>
+        <p id="qs-q" class="qs-question">“{first.text}”</p>
+        <div class="qs-options" role="group" aria-labelledby="qs-q">
+          {labels.map((label, k) => (
+            <button type="submit" name="q1" value={k + 1} class="qs-opt" data-value={k + 1}>
+              <span class="qs-num">{k + 1}</span><span>{label}</span>
+            </button>
+          ))}
+        </div>
+        <p class="qs-foot">Answer to start — your progress is kept. <a href="/test/" class="link">Or open the full test →</a></p>
+      </form>
     </div>
   </div>
 </section>
 
 <style>
-  .hero { position: relative; isolation: isolate; overflow: hidden; min-height: calc(100svh - 4rem); display: flex; flex-direction: column; justify-content: space-between; padding-block: clamp(1.5rem, 4vw, 3rem) clamp(1.5rem, 3vw, 2.5rem); }
-
-  /* Pointer spotlight + soft static colour field (no drifting blobs) */
+  .hero { position: relative; isolation: isolate; overflow: hidden; }
   .hero-light {
     position: absolute; inset: 0; z-index: -2; pointer-events: none;
     background:
-      radial-gradient(38rem 38rem at calc(50% + var(--mx, 0) * 60%) calc(45% + var(--my, 0) * 60%), color-mix(in oklab, var(--color-blush) 90%, transparent), transparent 70%),
-      radial-gradient(60rem 40rem at 85% 100%, rgb(182 164 224 / 0.22), transparent 70%),
-      radial-gradient(50rem 36rem at 10% 0%, rgb(255 107 91 / 0.14), transparent 70%);
-    transition: background-position 600ms;
+      radial-gradient(42rem 42rem at calc(70% + var(--mx, 0) * 40%) calc(45% + var(--my, 0) * 40%), color-mix(in oklab, var(--color-blush) 90%, transparent), transparent 70%),
+      radial-gradient(50rem 36rem at 0% 0%, rgb(255 107 91 / 0.12), transparent 70%),
+      radial-gradient(60rem 40rem at 100% 100%, rgb(182 164 224 / 0.22), transparent 70%);
   }
   :global([data-theme='dark']) .hero-light { opacity: 0.45; }
 
-  /* ---------- Stage: headline layered around the knot ---------- */
-  .hero-stage { position: relative; flex: 1; display: grid; place-items: center; }
-  .hero-title {
-    position: relative; width: 100%; padding-inline: clamp(1rem, 4vw, 2.5rem); margin: 0;
-    display: grid; font-weight: 600; letter-spacing: -0.05em; line-height: 0.86; text-wrap: nowrap;
-    font-size: clamp(3.4rem, 1rem + 11.5vw, 13.5rem);
-  }
-  .hl { display: block; white-space: nowrap; }
-  .hl-1 { position: relative; z-index: 1; justify-self: start; }
-  .hl-2 { position: relative; z-index: 3; justify-self: end; font-style: italic; font-weight: 500; }
-  .hl-2 :global(.w:last-child) { color: var(--color-words-ink); }
-  .hl-sub {
-    position: relative; z-index: 3; justify-self: end; margin-top: 0.6rem; font-family: var(--font-sans); font-weight: 500; letter-spacing: 0;
-    font-size: clamp(0.95rem, 0.8rem + 0.6vw, 1.35rem); line-height: 1.3; color: var(--muted); text-wrap: balance; white-space: normal; text-align: right;
-  }
+  .hero-grid { display: grid; gap: 0.5rem; align-items: center; min-height: calc(100svh - 7rem); padding-block: 1rem 2rem; }
+  @media (max-width: 767px) { .hero-pill { font-size: 0.72rem; } .hero-title { margin-top: 0.7rem; } .hero-sub { margin-top: 0.5rem; } }
+  @media (min-width: 768px) { .hero-grid { min-height: calc(100svh - 4rem); } }
+  @media (min-width: 1024px) { .hero-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2rem; padding-block: 2rem; } }
 
-  .hero-visual {
-    position: absolute; z-index: 2; left: 50%; top: 50%; translate: -50% -50%;
-    width: min(96vw, 640px, 80vh); aspect-ratio: 1; pointer-events: none;
+  /* ---------- Copy ---------- */
+  .hero-copy { position: relative; z-index: 2; }
+  .hero-pill {
+    display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.9rem 0.4rem 0.7rem; border-radius: 999px;
+    font-size: 0.82rem; font-weight: 550; background: color-mix(in oklab, var(--surface) 70%, transparent); border: 1px solid var(--line);
   }
-  @media (min-width: 768px) { .hero-visual { width: min(48vw, 700px, 84vh); left: 54%; } }
-  /* Phones: knot sits above the headline, overlapping only its top edge */
-  @media (max-width: 767px) {
-    .hero-stage { display: flex; flex-direction: column-reverse; justify-content: center; }
-    .hero-visual { position: relative; left: auto; top: auto; translate: none; width: min(84vw, 46vh); margin: 0 auto -12vw; }
-  }
-  .hero-visual picture, .hero-poster { position: absolute; inset: 0; width: 100%; height: 100%; }
-  /* canvas is 1.6× the box (camera pulled back to match) so unravelling ribbons aren't clipped */
-  .hero-canvas { position: absolute; inset: -30%; }
-  .hero-poster { object-fit: contain; }
-  .hero-halo {
-    position: absolute; inset: 14%; border-radius: 50%; z-index: -1;
-    background: conic-gradient(from 0deg, #ff6b5b, #e9b872, #e58fa6, #8fb39a, #b6a4e0, #ff6b5b);
-    filter: blur(70px); opacity: 0.38;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-halo { animation: spin-slow 20s linear infinite; }
-    .hero-visual > picture, .hero-canvas { transform: translate(calc(var(--mx, 0) * 26px), calc(var(--my, 0) * 26px)); transition: transform 700ms var(--ease-out-expo); }
-    .hl-1 { translate: calc(var(--mx, 0) * -18px) 0; transition: translate 900ms var(--ease-out-expo); }
-    .hl-2 { translate: calc(var(--mx, 0) * 18px) 0; transition: translate 900ms var(--ease-out-expo); }
-  }
-  .hero-canvas { opacity: 0; transition: opacity 900ms var(--ease-out-expo); }
-  .hero-canvas[data-ready] { opacity: 1; }
-  [data-hero3d]:has(.hero-canvas[data-ready]) .hero-poster { opacity: 0; transition: opacity 600ms var(--ease-out-expo); }
+  .pulse { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #8fb39a; }
+  .pulse::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid #8fb39a; opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) { .pulse::after { animation: ping 2s var(--ease-out-expo) infinite; } }
+  @keyframes ping { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(2.2); opacity: 0; } }
 
-  /* Word entrance (paused while the loader is up) */
+  .hero-title { margin-top: 1rem; font-size: clamp(2.6rem, 1rem + 5vw, 6.4rem); line-height: 0.92; letter-spacing: -0.045em; font-weight: 560; }
+  .hero-title :global(.w) { display: inline-block; white-space: nowrap; }
+  .hero-title :global(.w-accent) { font-style: italic; color: var(--color-words-ink); }
+  .hero-sub { display: block; margin-top: 0.9rem; font-family: var(--font-sans); font-size: clamp(1rem, 0.85rem + 0.6vw, 1.4rem); font-weight: 550; letter-spacing: -0.01em; line-height: 1.3; color: var(--muted); }
+  .hero-lead { margin-top: 1.1rem; max-width: 34rem; font-size: 1.05rem; line-height: 1.6; color: var(--muted); }
+  @media (max-width: 767px) { .hero-lead, .hero-trust { display: none !important; } }
+  .hero-trust { margin-top: 1.4rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+  .lang-dot { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; transition: transform 400ms var(--ease-spring), box-shadow 300ms; }
+  .lang-dot:hover { transform: translateY(-3px) scale(1.12); box-shadow: 0 10px 24px -8px var(--c); }
+
   @media (prefers-reduced-motion: no-preference) {
-    .hl { perspective: 900px; }
+    .hero-title { perspective: 900px; }
     .hero-title :global(.w) { transform-origin: 50% 100%; animation-name: word-flip !important; animation-duration: 1100ms !important; }
     :global(html.is-loading) .hero-title :global(.w) { animation-play-state: paused; }
   }
@@ -148,38 +132,74 @@ const sizes = '(min-width: 1024px) 700px, 96vw';
     to { opacity: 1; transform: none; filter: none; }
   }
 
-  /* ---------- Foot row ---------- */
-  .hero-foot { position: relative; z-index: 4; display: grid; gap: 1.5rem; align-items: end; margin-top: 1.5rem; }
-  @media (min-width: 768px) { .hero-foot { grid-template-columns: 1fr auto; } }
-
-  .rotator { display: flex; align-items: baseline; gap: 0.5rem; font-family: var(--font-serif); font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.8rem); }
-  .rotator-window { display: inline-block; height: 1.25em; overflow: hidden; vertical-align: bottom; }
-  .rotator-track { display: flex; flex-direction: column; }
-  .rotator-item { display: block; height: 1.25em; line-height: 1.25em; font-style: italic; font-weight: 600; white-space: nowrap; }
+  /* ---------- Stage ---------- */
+  .hero-stage { position: relative; display: grid; place-items: center; }
+  .hero-visual { position: absolute; z-index: 0; width: min(62vw, 340px); aspect-ratio: 1; top: 0; left: 50%; translate: -50% -6%; pointer-events: none; }
+  @media (min-width: 1024px) { .hero-visual { width: min(46vw, 640px, 78vh); top: 50%; translate: -50% -62%; } }
+  .hero-visual picture, .hero-poster { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero-poster { object-fit: contain; }
+  .hero-canvas { position: absolute; inset: -30%; opacity: 0; transition: opacity 900ms var(--ease-out-expo); }
+  .hero-canvas[data-ready] { opacity: 1; }
+  [data-hero3d]:has(.hero-canvas[data-ready]) .hero-poster { opacity: 0; transition: opacity 600ms var(--ease-out-expo); }
+  .hero-halo { position: absolute; inset: 14%; border-radius: 50%; background: conic-gradient(from 0deg, #ff6b5b, #e9b872, #e58fa6, #8fb39a, #b6a4e0, #ff6b5b); filter: blur(70px); opacity: 0.35; }
   @media (prefers-reduced-motion: no-preference) {
-    .rotator-track { animation: rotate-words 12.5s cubic-bezier(0.83, 0, 0.17, 1) infinite; }
-  }
-  @keyframes rotate-words {
-    0%, 16% { transform: translateY(0); }
-    20%, 36% { transform: translateY(-1.25em); }
-    40%, 56% { transform: translateY(-2.5em); }
-    60%, 76% { transform: translateY(-3.75em); }
-    80%, 96% { transform: translateY(-5em); }
-    100% { transform: translateY(-6.25em); }
+    .hero-halo { animation: spin-slow 20s linear infinite; }
+    .hero-visual > picture, .hero-canvas { transform: translate(calc(var(--mx, 0) * 24px), calc(var(--my, 0) * 24px)); transition: transform 700ms var(--ease-out-expo), opacity 900ms; }
   }
 
-  .lang-dot { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; transition: transform 400ms var(--ease-spring), box-shadow 300ms; }
-  .lang-dot:hover { transform: translateY(-3px) scale(1.12); box-shadow: 0 10px 24px -8px var(--c); }
-
-  :global(.btn-shine) { position: relative; overflow: hidden; }
-  :global(.btn-shine)::after { content: ''; position: absolute; inset: 0; transform: translateX(-120%) skewX(-20deg); background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent); }
+  /* ---------- Quick-start glass card ---------- */
+  .qs { position: relative; z-index: 1; width: min(100%, 31rem); padding: clamp(1rem, 2.5vw, 1.75rem); margin-top: min(38vw, 12rem); }
+  .qs .eyebrow { font-size: 0.7rem; }
+  @media (min-width: 1024px) { .qs { margin-top: min(16rem, 30vh); margin-left: auto; } }
+  .qs-top { display: flex; align-items: center; gap: 1rem; }
+  .qs-badge { font-size: 0.8rem; font-weight: 650; white-space: nowrap; }
+  .qs-bar { flex: 1; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .qs-bar span { display: block; width: 3.3%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ff6b5b, #e9b872); transition: width 600ms var(--ease-out-expo); }
+  .qs-question { margin-top: 0.5rem; font-family: var(--font-serif); font-size: clamp(1.25rem, 1.05rem + 1vw, 1.85rem); line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
+  .qs-options { margin-top: 1rem; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.45rem; }
+  .qs-opt {
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 0.5rem; min-height: 5.25rem; padding: 0.6rem;
+    border-radius: 1rem; border: 1.5px solid var(--line); background: color-mix(in oklab, var(--surface) 70%, transparent);
+    font-size: 0.78rem; font-weight: 550; line-height: 1.15; text-align: left; cursor: pointer; color: var(--ink);
+    transition: transform 350ms var(--ease-spring), border-color 150ms, background-color 150ms;
+  }
+  .qs-opt:hover { transform: translateY(-3px); border-color: var(--ink); }
+  .qs-opt:active { transform: scale(0.95); }
+  .qs-opt.is-picked { border-color: var(--color-coral); background: var(--bg-alt); }
+  .qs-num { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--bg-alt); font-size: 0.75rem; font-weight: 700; }
+  .qs-opt.is-picked .qs-num { background: var(--color-coral); color: var(--color-plum); }
+  .qs-foot { margin-top: 0.9rem; font-size: 0.85rem; color: var(--muted); }
+  @media (max-width: 479px) {
+    .qs-options { gap: 0.3rem; }
+    .qs-opt { min-height: 4.4rem; padding: 0.4rem; font-size: 0.66rem; }
+    .qs-num { width: 1.35rem; height: 1.35rem; }
+  }
   @media (prefers-reduced-motion: no-preference) {
-    :global(.btn-shine)::after { animation: shine 4.5s ease-in-out 2.5s infinite; }
+    .qs { animation: qs-in 1s var(--ease-out-expo) 0.5s both; }
+    :global(html.is-loading) .qs { animation-play-state: paused; }
   }
-  @keyframes shine { 0% { transform: translateX(-120%) skewX(-20deg); } 30%, 100% { transform: translateX(220%) skewX(-20deg); } }
+  @keyframes qs-in { from { opacity: 0.01; transform: translateY(40px) scale(0.97); } to { opacity: 1; transform: none; } }
 </style>
 
 <script>
+  /* ---------- Quick start: answer Q1 here, continue at /test/ ---------- */
+  import { track } from '../lib/analytics';
+  import { u } from '../lib/url';
+  const form = document.querySelector<HTMLFormElement>('[data-quick-start]');
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const btn = (e as SubmitEvent).submitter as HTMLButtonElement | null;
+    const v = Number(btn?.dataset.value);
+    if (!btn || !v) return;
+    btn.classList.add('is-picked');
+    const bar = form.querySelector<HTMLElement>('.qs-bar span');
+    if (bar) bar.style.width = '6.6%';
+    try { sessionStorage.setItem('lll-quiz-v1', JSON.stringify({ answers: { q01: v }, index: 1 })); } catch {}
+    track('test_start', { from: 'hero' });
+    setTimeout(() => location.assign(u('/test/')), 380);
+  });
+
+  /* ---------- 3D knot mount (capable devices only) ---------- */
   const host = document.querySelector<HTMLElement>('[data-hero3d]');
   const canvasHost = host?.querySelector<HTMLElement>('.hero-canvas');
 
@@ -195,7 +215,6 @@ const sizes = '(min-width: 1024px) 700px, 96vw';
       const c = document.createElement('canvas');
       const gl = (c.getContext('webgl2') || c.getContext('webgl')) as WebGLRenderingContext | null;
       if (!gl) return false;
-      // No real GPU (software rasterizer) → keep the static poster.
       const dbg = gl.getExtension('WEBGL_debug_renderer_info');
       const renderer = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
       gl.getExtension('WEBGL_lose_context')?.loseContext();
@@ -209,7 +228,6 @@ const sizes = '(min-width: 1024px) 700px, 96vw';
     const { mountHero3D } = await import('./hero3d-mount');
     mountHero3D(canvasHost, host);
   }
-
   const start = () => ('requestIdleCallback' in window ? requestIdleCallback(() => mount(), { timeout: 2500 }) : setTimeout(mount, 300));
   if (host) {
     const io = new IntersectionObserver((entries) => {

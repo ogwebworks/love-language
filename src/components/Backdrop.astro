@@ -1,0 +1,24 @@
+---
+/**
+ * Fixed decorative backdrop shared by the test, result and couples pages so
+ * they match the home hero: pointer spotlight, a soft colour field and a big
+ * blurred render of the heart knot drifting behind frosted-glass cards.
+ */
+---
+<div class="backdrop" aria-hidden="true">
+  <div class="bd-light"></div>
+  <picture><source type="image/avif" srcset="/images/hero-poster-480.avif" /><img class="bd-knot" src="/images/hero-poster-480.webp" width="480" height="480" alt="" decoding="async" fetchpriority="low" /></picture>
+</div>
+<style>
+  .backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .bd-light {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(40rem 40rem at calc(50% + var(--mx, 0) * 50%) calc(40% + var(--my, 0) * 50%), color-mix(in oklab, var(--color-blush) 85%, transparent), transparent 70%),
+      radial-gradient(60rem 40rem at 90% 100%, rgb(182 164 224 / 0.2), transparent 70%),
+      radial-gradient(50rem 36rem at 0% 0%, rgb(255 107 91 / 0.12), transparent 70%);
+  }
+  .bd-knot { position: absolute; right: -22vmax; top: -10vh; width: 75vmax; max-width: none; height: auto; filter: blur(28px) saturate(1.35); opacity: 0.75; }
+  :global([data-theme='dark']) .bd-knot { opacity: 0.28; }
+  :global([data-theme='dark']) .bd-light { opacity: 0.5; }
+</style>

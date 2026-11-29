@@ -136,7 +136,7 @@ function initDecode() {
       if (!entry.isIntersecting) continue;
       const el = entry.target as HTMLElement;
       io.unobserve(el);
-      if (el.children.length) continue; // only plain-text labels
+      if (el.children.length || el.closest('astro-island')) continue; // plain-text labels outside React islands only
       const final = el.textContent ?? '';
       el.setAttribute('aria-label', final);
       const t0 = performance.now();
@@ -159,9 +159,45 @@ function initDecode() {
   els.forEach((el) => io.observe(el));
 }
 
+/* ---------- Proximity type: headline letters gain weight as the cursor nears ---------- */
+function initProximity() {
+  if (reduce.matches || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  document.querySelectorAll<HTMLElement>('[data-proximity]').forEach((el) => {
+    el.setAttribute('aria-label', (el.textContent ?? '').replace(/\s+/g, ' ').trim());
+    const chars: HTMLElement[] = [];
+    el.querySelectorAll<HTMLElement>('.w').forEach((w) => {
+      if (w.closest('.hero-sub')) return; // keep the sub-line calm
+      const text = w.textContent ?? '';
+      w.textContent = '';
+      for (const ch of text) {
+        const s = document.createElement('span');
+        s.className = 'px-ch';
+        s.setAttribute('aria-hidden', 'true');
+        s.textContent = ch;
+        w.append(s);
+        chars.push(s);
+      }
+    });
+    let raf = 0, px = -9999, py = -9999;
+    const paint = () => {
+      raf = 0;
+      for (const c of chars) {
+        const r = c.getBoundingClientRect();
+        const d = Math.hypot(r.left + r.width / 2 - px, r.top + r.height / 2 - py);
+        const f = Math.max(0, 1 - d / 260);
+        c.style.fontVariationSettings = `'wght' ${Math.round(420 + 480 * f * f)}`;
+      }
+    };
+    addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
+    document.addEventListener('pointerleave', () => { px = py = -9999; if (!raf) raf = requestAnimationFrame(paint); });
+    paint();
+  });
+}
+
 initTheme();
 initProgress();
 initDecode();
+initProximity();
 initPointerVars();
 initMagnetic();
 initCountUp();

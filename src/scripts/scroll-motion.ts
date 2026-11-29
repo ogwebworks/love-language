@@ -34,14 +34,13 @@ export function init(lenis: Lenis) {
     });
   });
 
-  /* ---- Hero: the two headline lines split apart while the knot grows ---- */
+  /* ---- Hero: copy lifts away, glass card rises, knot grows as it unravels ---- */
   const hero = document.querySelector('[data-hero]');
   if (hero) {
     const tl = gsap.timeline({ scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.4 } });
-    tl.to('[data-hero-l1]', { xPercent: -28, opacity: 0.2, ease: 'none' }, 0)
-      .to('[data-hero-l2]', { xPercent: 28, opacity: 0.2, ease: 'none' }, 0)
-      .to('[data-hero-copy]', { y: -60, opacity: 0, ease: 'none' }, 0)
-      .to('[data-hero-visual]', { scale: 1.3, yPercent: 8, ease: 'none' }, 0);
+    tl.to('[data-hero-copy]', { y: -90, opacity: 0.2, ease: 'none' }, 0)
+      .to('[data-quick-start]', { y: -140, rotate: -2, ease: 'none' }, 0)
+      .to('[data-hero-visual]', { scale: 1.25, ease: 'none' }, 0);
   }
 
   /* ---- Marquee reacts to scroll velocity (speed + skew) ---- */
