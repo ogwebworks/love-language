@@ -203,7 +203,6 @@ initMagnetic();
 initCountUp();
 const boot = () => {
   idle(initMotion);
-  idle(() => import('./cursor').then((m) => m.initCursor()));
 };
 if (document.readyState === 'complete') boot();
 else addEventListener('load', boot, { once: true });

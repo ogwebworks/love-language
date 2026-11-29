@@ -17,9 +17,9 @@ import { Environment, Lightformer, MeshTransmissionMaterial } from '@react-three
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 
-const COLORS = ['#FF6B5B', '#E9B872', '#E58FA6', '#8FB39A', '#B6A4E0'];
+const COLORS = ['#FF5A4E', '#F2A93B', '#EE5F94', '#4FB283', '#9172F2'];
 // Pastel tints keep the glass luminous rather than dark.
-const TINTS = COLORS.map((c) => '#' + new THREE.Color(c).lerp(new THREE.Color('#ffffff'), 0.35).getHexString());
+const TINTS = COLORS.map((c) => '#' + new THREE.Color(c).lerp(new THREE.Color('#ffffff'), 0.18).getHexString());
 const SEG = 260; // samples along each ribbon
 const RAD = 14; // cross-section samples
 const WRAPS = 3; // how many times ribbons braid around the heart path
@@ -143,7 +143,7 @@ function Knot({ host, fixedU, camZ }: { host: HTMLElement; fixedU?: number; camZ
     const paint = () => {
       const dark = document.documentElement.dataset.theme === 'dark';
       const ctx = (buffer.image as HTMLCanvasElement).getContext('2d')!;
-      ctx.fillStyle = dark ? '#2B1F38' : '#FFF8F2';
+      ctx.fillStyle = dark ? '#2A1838' : '#FFF9F4';
       ctx.fillRect(0, 0, 128, 128);
       const blob = (x: number, y: number, r: number, col: string) => {
         const g = ctx.createRadialGradient(x, y, 0, x, y, r);
@@ -223,9 +223,9 @@ function Knot({ host, fixedU, camZ }: { host: HTMLElement; fixedU?: number; camZ
   return (
     <>
     <group ref={lights}>
-      <pointLight position={[2.6, 0, 1.8]} intensity={9} distance={8} color="#FF6B5B" />
-      <pointLight position={[-2.6, 0.6, 1.8]} intensity={9} distance={8} color="#B6A4E0" />
-      <pointLight position={[0, -2.6, 1.6]} intensity={7} distance={8} color="#E9B872" />
+      <pointLight position={[2.6, 0, 1.8]} intensity={9} distance={8} color="#FF5A4E" />
+      <pointLight position={[-2.6, 0.6, 1.8]} intensity={9} distance={8} color="#9172F2" />
+      <pointLight position={[0, -2.6, 1.6]} intensity={7} distance={8} color="#F2A93B" />
     </group>
     <group ref={group}>
       {geoms.map((g, i) => (
@@ -288,12 +288,12 @@ export default function Hero3D({ host, onReady, fixedU }: Hero3DProps) {
     >
       <ambientLight intensity={0.6} />
       <directionalLight position={[3, 4, 5]} intensity={2.2} />
-      <directionalLight position={[-4, -2, 2]} intensity={0.8} color="#F6D6D9" />
+      <directionalLight position={[-4, -2, 2]} intensity={0.8} color="#FAD3D6" />
       <Environment resolution={128} frames={1}>
         <Lightformer form="rect" intensity={3} position={[0, 3, 2]} scale={[6, 1.5, 1]} />
-        <Lightformer form="rect" intensity={1.5} color="#F6D6D9" position={[-3, 0, 1]} scale={[1, 4, 1]} />
-        <Lightformer form="ring" intensity={2} color="#E9B872" position={[3, -1, 2]} scale={1.5} />
-        <Lightformer form="rect" intensity={1} color="#B6A4E0" position={[0, -3, -2]} scale={[6, 1, 1]} />
+        <Lightformer form="rect" intensity={1.5} color="#FAD3D6" position={[-3, 0, 1]} scale={[1, 4, 1]} />
+        <Lightformer form="ring" intensity={2} color="#F2A93B" position={[3, -1, 2]} scale={1.5} />
+        <Lightformer form="rect" intensity={1} color="#9172F2" position={[0, -3, -2]} scale={[6, 1, 1]} />
       </Environment>
       <Knot host={host} fixedU={fixedU} camZ={camZ} />
     </Canvas>

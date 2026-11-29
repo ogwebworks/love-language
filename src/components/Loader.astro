@@ -6,7 +6,7 @@
  * opens. Max 3.5 s even on slow connections; content underneath is real HTML
  * the whole time (crawlers and screen readers never see the loader).
  */
-const colors = ['#FF6B5B', '#E9B872', '#E58FA6', '#8FB39A', '#B6A4E0'];
+const colors = ['#FF5A4E', '#F2A93B', '#EE5F94', '#4FB283', '#9172F2'];
 // A heart drawn as one path, then rotated/offset per ribbon to read as a braid.
 const heart = 'M60 104 C 26 80, 6 58, 14 34 C 22 12, 50 10, 60 30 C 70 10, 98 12, 106 34 C 114 58, 94 80, 60 104 Z';
 ---
@@ -31,10 +31,10 @@ const heart = 'M60 104 C 26 80, 6 58, 14 34 C 22 12, 50 10, 60 30 C 70 10, 98 12
   .loader { display: none; }
   :global(html.is-loading) .loader { display: block; position: fixed; inset: 0; z-index: 200; pointer-events: none; }
   :global(html.is-loading) body { overflow: hidden; }
-  .loader-curtain { position: absolute; left: 0; right: 0; height: 50.5%; background: #1c1228; transition: transform 1000ms cubic-bezier(0.83, 0, 0.17, 1); }
+  .loader-curtain { position: absolute; left: 0; right: 0; height: 50.5%; background: #170C20; transition: transform 1000ms cubic-bezier(0.83, 0, 0.17, 1); }
   .loader-curtain.top { top: 0; }
   .loader-curtain.bottom { bottom: 0; }
-  .loader-inner { position: absolute; inset: 0; display: grid; place-items: center; color: #fff8f2; transition: opacity 500ms, transform 900ms cubic-bezier(0.83, 0, 0.17, 1); }
+  .loader-inner { position: absolute; inset: 0; display: grid; place-items: center; color: #FFF9F4; transition: opacity 500ms, transform 900ms cubic-bezier(0.83, 0, 0.17, 1); }
   .loader-knot { width: min(42vw, 220px); overflow: visible; }
   .loader-knot path { transform-origin: 60px 60px; stroke-dasharray: 1; stroke-dashoffset: 1; animation: loader-draw 1.4s cubic-bezier(0.65, 0, 0.35, 1) var(--d) forwards; }
   @keyframes loader-draw { to { stroke-dashoffset: 0; } }

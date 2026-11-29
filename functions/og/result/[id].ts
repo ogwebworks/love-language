@@ -31,22 +31,22 @@ export const onRequestGet: PagesFunction<Env> = async ({ params, env, request, w
     .map((l) => {
       const L = LANGUAGES[l];
       return `<div style="display:flex;flex-direction:column;margin-bottom:18px;width:100%">
-        <div style="display:flex;justify-content:space-between;font-size:24px;color:#2B1B3D"><span>${esc(L.name)}</span><span>${r.overall[l]}</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:24px;color:#24132F"><span>${esc(L.name)}</span><span>${r.overall[l]}</span></div>
         <div style="display:flex;height:14px;border-radius:7px;background:rgba(43,27,61,0.1);margin-top:8px;width:100%">
           <div style="display:flex;height:14px;border-radius:7px;background:${L.color};width:${Math.max(3, r.overall[l])}%"></div>
         </div></div>`;
     })
     .join('');
 
-  const html = `<div style="display:flex;width:1200px;height:630px;background:#FFF8F2;font-family:Inter;padding:64px;">
+  const html = `<div style="display:flex;width:1200px;height:630px;background:#FFF9F4;font-family:Inter;padding:64px;">
     <div style="display:flex;flex-direction:column;justify-content:space-between;width:560px;padding-right:48px">
       <div style="display:flex;font-size:26px;color:#6B5A7B;letter-spacing:2px">LOVE LANGUAGE LAB</div>
       <div style="display:flex;flex-direction:column">
         <div style="display:flex;font-size:30px;color:#6B5A7B">My top love language is</div>
-        <div style="display:flex;font-family:Fraunces;font-size:76px;line-height:1.05;color:#2B1B3D;margin-top:12px">${esc(top.name)}</div>
+        <div style="display:flex;font-family:Fraunces;font-size:76px;line-height:1.05;color:#24132F;margin-top:12px">${esc(top.name)}</div>
         <div style="display:flex;width:120px;height:120px;border-radius:60px;background:${top.color};margin-top:36px;opacity:0.9"></div>
       </div>
-      <div style="display:flex;font-size:24px;color:#2B1B3D">What’s yours? lovelanguagelab.com</div>
+      <div style="display:flex;font-size:24px;color:#24132F">What’s yours? lovelanguagelab.com</div>
     </div>
     <div style="display:flex;flex-direction:column;justify-content:center;width:512px;background:#FFFFFF;border-radius:28px;padding:40px">${bars}</div>
   </div>`;

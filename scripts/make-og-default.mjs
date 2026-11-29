@@ -21,13 +21,13 @@ const f = (p) => 'file://' + resolve(p);
 const html = `<!doctype html><html><head><style>
 @font-face{font-family:Fraunces;src:url(${f('public/fonts/fraunces-latin-wght-normal.woff2')})}
 @font-face{font-family:Inter;src:url(${f('public/fonts/inter-latin-wght-normal.woff2')})}
-body{margin:0;width:1200px;height:630px;background:#FFF8F2;font-family:Inter;display:flex;align-items:center;overflow:hidden;position:relative}
-.t{padding:0 0 0 72px;width:640px;color:#2B1B3D;position:relative;z-index:1}
+body{margin:0;width:1200px;height:630px;background:#FFF9F4;font-family:Inter;display:flex;align-items:center;overflow:hidden;position:relative}
+.t{padding:0 0 0 72px;width:640px;color:#24132F;position:relative;z-index:1}
 .e{letter-spacing:.14em;font-weight:600;font-size:22px;color:#6B5A7B}
 h1{font-family:Fraunces;font-weight:560;font-size:72px;line-height:1.02;margin:22px 0 0;letter-spacing:-.02em}
 p{font-size:26px;color:#6B5A7B;margin-top:24px}
 img{position:absolute;right:-30px;top:30px;width:600px}
-.b{position:absolute;left:-120px;top:-160px;width:520px;height:520px;border-radius:50%;background:#F6D6D9;filter:blur(60px);opacity:.7}
+.b{position:absolute;left:-120px;top:-160px;width:520px;height:520px;border-radius:50%;background:#FAD3D6;filter:blur(60px);opacity:.7}
 </style></head><body><div class="b"></div><div class="t"><div class="e">LOVE LANGUAGE LAB</div>
 <h1>Free Love Language Test</h1><p>No email · Results in 3 minutes · Couples mode</p></div>
 <img src="${f('public/images/hero-poster.png')}"></body></html>`;

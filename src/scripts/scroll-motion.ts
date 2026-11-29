@@ -178,7 +178,7 @@ export function init(lenis: Lenis) {
   /* ---- Footer wordmark rises letter by letter ---- */
   q('[data-wordmark]').forEach((el) => {
     const text = el.textContent ?? '';
-    const cols = ['#FF6B5B', '#E9B872', '#E58FA6', '#8FB39A', '#B6A4E0'];
+    const cols = ['#FF5A4E', '#F2A93B', '#EE5F94', '#4FB283', '#9172F2'];
     el.classList.add('is-split');
     el.innerHTML = [...text].map((ch, i) => `<span class="wm-ch" style="color:${cols[Math.floor((i / text.length) * 5)]}">${ch === ' ' ? '&nbsp;' : ch}</span>`).join('');
     gsap.from(el.querySelectorAll('.wm-ch'), {

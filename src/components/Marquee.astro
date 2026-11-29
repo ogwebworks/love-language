@@ -13,7 +13,7 @@ const row = [...LANGUAGE_LIST, ...LANGUAGE_LIST];
       <div class="mq-track">
         {[...row, ...row].map((l, k) => (
           <span class="mq-item">
-            <span class:list={['font-display', (k + r) % 2 ? 'text-outline' : '']} style={`color:var(--color-${l.id}-ink)`}>{l.name}</span>
+            <span class:list={['font-display', (k + r) % 2 ? 'text-outline' : '']} style={`color:var(--color-${l.id})`}>{l.name}</span>
             <span class="mq-icon" style={`background:${l.color}`}><Icon id={l.id} size={22} /></span>
           </span>
         ))}
@@ -22,12 +22,12 @@ const row = [...LANGUAGE_LIST, ...LANGUAGE_LIST];
   ))}
 </section>
 <style>
-  .marquee { padding-block: 2.5rem; overflow: hidden; border-block: 1px solid var(--line); background: var(--bg); }
+  .marquee { padding-block: 2.75rem; overflow: hidden; background: #24132f; color-scheme: dark; }
   .mq-row { display: flex; overflow: hidden; }
   .mq-row + .mq-row { margin-top: 0.75rem; }
   .mq-track { display: flex; flex-shrink: 0; gap: 2.5rem; padding-right: 2.5rem; will-change: transform; }
   .mq-item { display: inline-flex; align-items: center; gap: 2.5rem; font-size: clamp(2.2rem, 1.4rem + 3.5vw, 4.75rem); line-height: 1.1; white-space: nowrap; letter-spacing: -0.02em; }
-  .mq-icon { display: grid; place-items: center; width: 0.9em; height: 0.9em; border-radius: 50%; color: #2b1b3d; }
+  .mq-icon { display: grid; place-items: center; width: 0.9em; height: 0.9em; border-radius: 50%; color: #24132F; box-shadow: 0 0 40px -6px currentColor; }
   .mq-icon :global(svg) { width: 45%; height: 45%; }
   @media (prefers-reduced-motion: no-preference) {
     .mq-track { animation: marquee-x 48s linear infinite; }

@@ -5,7 +5,7 @@
  * Results/couples use the stateless (scores-in-URL) fallback in this mode.
  */
 import { cpSync, readdirSync, readFileSync, writeFileSync, statSync, rmSync, mkdirSync } from 'node:fs';
-import { join, relative, dirname, posix } from 'node:path';
+import { join, relative, dirname } from 'node:path';
 
 const out = process.argv[2] || 'preview';
 rmSync(out, { recursive: true, force: true });

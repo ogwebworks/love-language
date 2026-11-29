@@ -54,33 +54,33 @@
   --font-serif: 'Fraunces', 'Fraunces Fallback', Georgia, serif;
   --font-sans: 'Inter', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
 
-  --color-plum: #2b1b3d;
-  --color-plum-900: #1c1228;
-  --color-plum-700: #3d2a54;
+  --color-plum: #24132F;
+  --color-plum-900: #170C20;
+  --color-plum-700: #3A2350;
   --color-plum-500: #6b5a7b;
   --color-plum-300: #b3a6c2;
-  --color-blush: #f6d6d9;
-  --color-blush-50: #fcefef;
-  --color-coral: #ff6b5b;
-  --color-cream: #fff8f2;
-  --color-gold: #e9b872;
+  --color-blush: #FAD3D6;
+  --color-blush-50: #FDEEEF;
+  --color-coral: #FF5A4E;
+  --color-cream: #FFF9F4;
+  --color-gold: #F2A93B;
 
   /* Love language palette: base (fills) / ink (AA text on cream) / soft (tints) */
-  --color-words: #ff6b5b;
-  --color-words-ink: #b4402f;
-  --color-words-soft: #ffe3df;
-  --color-time: #e9b872;
-  --color-time-ink: #8a6420;
-  --color-time-soft: #fbefdb;
-  --color-gifts: #e58fa6;
-  --color-gifts-ink: #a8436a;
-  --color-gifts-soft: #fbe4ea;
-  --color-acts: #8fb39a;
-  --color-acts-ink: #4d7559;
-  --color-acts-soft: #e5efe8;
-  --color-touch: #b6a4e0;
-  --color-touch-ink: #6a55a8;
-  --color-touch-soft: #ece6f8;
+  --color-words: #FF5A4E;
+  --color-words-ink: #B83226;
+  --color-words-soft: #FFE1DC;
+  --color-time: #F2A93B;
+  --color-time-ink: #94600F;
+  --color-time-soft: #FDEDD2;
+  --color-gifts: #EE5F94;
+  --color-gifts-ink: #B02A63;
+  --color-gifts-soft: #FCE0EA;
+  --color-acts: #4FB283;
+  --color-acts-ink: #2F7A55;
+  --color-acts-soft: #DDF2E6;
+  --color-touch: #9172F2;
+  --color-touch-ink: #6A47D6;
+  --color-touch-soft: #ECE5FF;
 
   /* Fluid type scale (min @ 360px → max @ 1440px) */
   --text-display: clamp(2.6rem, 1.7rem + 4vw, 5.4rem);
@@ -109,8 +109,8 @@
   --duration-ui: 300ms;
   --duration-hero: 800ms;
 
-  --shadow-card: 0 1px 2px rgb(43 27 61 / 0.04), 0 8px 24px -8px rgb(43 27 61 / 0.12);
-  --shadow-lift: 0 2px 4px rgb(43 27 61 / 0.06), 0 24px 48px -16px rgb(43 27 61 / 0.25);
+  --shadow-card: 0 1px 2px rgb(36 19 47 / 0.04), 0 8px 24px -8px rgb(36 19 47 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(36 19 47 / 0.06), 0 24px 48px -16px rgb(36 19 47 / 0.25);
 }
 
 /* ---------- Semantic tokens (themeable) ---------- */
@@ -121,7 +121,7 @@
   --surface: #ffffff;
   --ink: var(--color-plum);
   --muted: var(--color-plum-500);
-  --line: rgb(43 27 61 / 0.12);
+  --line: rgb(36 19 47 / 0.12);
   --accent: var(--color-coral);
   --accent-ink: var(--color-plum);
   --grain-opacity: 0.07;
@@ -129,19 +129,19 @@
 [data-theme='dark'] {
   color-scheme: dark;
   --bg: var(--color-plum-900);
-  --bg-alt: #24182f;
-  --surface: #2b1f38;
+  --bg-alt: #1F1029;
+  --surface: #2A1838;
   --ink: var(--color-cream);
   --muted: var(--color-plum-300);
-  --line: rgb(255 248 242 / 0.14);
-  --accent: #ff8577;
+  --line: rgb(255 249 244 / 0.14);
+  --accent: #FF7A6E;
   --accent-ink: var(--color-plum-900);
   --grain-opacity: 0.05;
-  --color-words-ink: #ff8577;
-  --color-time-ink: #f2c98a;
-  --color-gifts-ink: #f0a5b9;
-  --color-acts-ink: #a9cdb3;
-  --color-touch-ink: #c8b9f0;
+  --color-words-ink: #FF7A6E;
+  --color-time-ink: #F6B54A;
+  --color-gifts-ink: #F57FA8;
+  --color-acts-ink: #6FCB9A;
+  --color-touch-ink: #B49BFF;
   --color-words-soft: #3a2230;
   --color-time-soft: #362a26;
   --color-gifts-soft: #3a2236;
@@ -247,10 +247,10 @@
   .btn-primary {
     background: var(--accent);
     color: var(--accent-ink);
-    box-shadow: 0 10px 30px -12px rgb(255 107 91 / 0.7);
+    box-shadow: 0 10px 30px -12px rgb(255 90 78 / 0.7);
   }
   .btn-primary:hover {
-    box-shadow: 0 16px 40px -12px rgb(255 107 91 / 0.85);
+    box-shadow: 0 16px 40px -12px rgb(255 90 78 / 0.85);
   }
   .btn-ghost {
     background: transparent;
@@ -471,64 +471,6 @@ html.lenis body {
 }
 
 /* ==========================================================================
-   Ink cursor (fine pointers only; added by scripts/cursor.ts)
-   ========================================================================== */
-.has-ink,
-.has-ink * {
-  cursor: none !important;
-}
-.has-ink input[type='text'],
-.has-ink input[type='email'],
-.has-ink textarea {
-  cursor: text !important;
-}
-.ink-cursor {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 300;
-  width: 14px;
-  height: 14px;
-  margin: -7px 0 0 -7px;
-  border-radius: 50%;
-  background: #fff;
-  mix-blend-mode: difference;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 250ms;
-  will-change: transform;
-}
-.ink-on .ink-cursor {
-  opacity: 1;
-}
-.ink-label {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 301;
-  pointer-events: none;
-  padding: 0.35rem 0.7rem;
-  border-radius: 999px;
-  background: var(--color-plum);
-  color: var(--color-cream);
-  font: 600 0.75rem/1 var(--font-sans);
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  opacity: 0;
-  scale: 0.6;
-  transform-origin: 0 0;
-  transition: opacity 200ms, scale 400ms var(--ease-spring);
-}
-[data-theme='dark'] .ink-label {
-  background: var(--color-cream);
-  color: var(--color-plum);
-}
-.ink-on.ink-labelled .ink-label {
-  opacity: 1;
-  scale: 1;
-}
-
-/* ==========================================================================
    Scroll progress bar (CSS scroll timeline; JS fallback in site.ts)
    ========================================================================== */
 .scroll-progress {
@@ -538,7 +480,7 @@ html.lenis body {
   z-index: 80;
   transform-origin: 0 50%;
   transform: scaleX(var(--progress, 0));
-  background: linear-gradient(90deg, #ff6b5b, #e9b872, #e58fa6, #8fb39a, #b6a4e0);
+  background: linear-gradient(90deg, #FF5A4E, #F2A93B, #EE5F94, #4FB283, #9172F2);
   pointer-events: none;
 }
 @keyframes progress-grow {
@@ -618,7 +560,7 @@ html.lenis body {
   border: 1px solid color-mix(in oklab, #fff 60%, transparent);
   box-shadow:
     0 1px 0 rgb(255 255 255 / 0.6) inset,
-    0 30px 80px -30px rgb(43 27 61 / 0.35);
+    0 30px 80px -30px rgb(36 19 47 / 0.35);
   border-radius: 1.75rem;
 }
 [data-theme='dark'] .glass {
@@ -630,7 +572,7 @@ html.lenis body {
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
   border-color: color-mix(in oklab, #fff 55%, transparent);
-  box-shadow: 0 1px 0 rgb(255 255 255 / 0.55) inset, 0 24px 60px -30px rgb(43 27 61 / 0.3);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.55) inset, 0 24px 60px -30px rgb(36 19 47 / 0.3);
 }
 [data-theme='dark'] .glass-scope .card {
   border-color: rgb(255 255 255 / 0.08);
@@ -646,3 +588,54 @@ html.lenis body {
   display: inline-block;
   transition: font-variation-settings 450ms var(--ease-out-expo);
 }
+
+/* ==========================================================================
+   Agreement scale (hero quick-start + quiz): 5 growing dots on a filling track
+   ========================================================================== */
+.agree { --n: 5; position: relative; width: 100%; }
+.agree-now {
+  height: 1.4rem; text-align: center; font-family: var(--font-serif); font-style: italic; font-weight: 600;
+  font-size: 1.05rem; color: var(--color-words-ink); transition: opacity 200ms;
+}
+.agree-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 0.25rem; margin-top: 0.6rem; padding-inline: 0.15rem; }
+.agree-track { position: absolute; left: 1.4rem; right: 1.4rem; top: 50%; height: 4px; margin-top: -2px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.agree-fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, #9172f2, #ee5f94, #ff5a4e); transition: width 500ms var(--ease-out-expo); }
+.agree-dot {
+  --s: 2.4rem; position: relative; z-index: 1; display: grid; place-items: center; flex: none;
+  width: var(--s); height: var(--s); border-radius: 50%; cursor: pointer;
+  border: 2px solid color-mix(in oklab, var(--ink) 22%, transparent); background: var(--surface); color: var(--ink);
+  font: 700 0.85rem/1 var(--font-sans);
+  transition: transform 450ms var(--ease-spring), background-color 200ms, border-color 200ms, color 200ms, box-shadow 300ms;
+}
+.agree-dot:nth-of-type(2) { --s: 2.75rem; }
+.agree-dot:nth-of-type(3) { --s: 3.1rem; }
+.agree-dot:nth-of-type(4) { --s: 3.45rem; }
+.agree-dot:nth-of-type(5) { --s: 3.8rem; }
+.agree-dot:nth-of-type(1) { --c: #9172f2; }
+.agree-dot:nth-of-type(2) { --c: #b56ad2; }
+.agree-dot:nth-of-type(3) { --c: #ee5f94; }
+.agree-dot:nth-of-type(4) { --c: #f75e70; }
+.agree-dot:nth-of-type(5) { --c: #ff5a4e; }
+.agree-dot:hover, .agree-dot:focus-visible { transform: scale(1.12); border-color: var(--c); box-shadow: 0 10px 26px -10px var(--c); }
+.agree-dot[aria-checked='true'], .agree-dot.is-picked { background: var(--c); border-color: var(--c); color: #24132f; transform: scale(1.12); box-shadow: 0 0 0 6px color-mix(in oklab, var(--c) 22%, transparent), 0 14px 30px -12px var(--c); }
+.agree-ends { display: flex; justify-content: space-between; margin-top: 0.6rem; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+/* track fill follows hover (CSS :has) — JS sets it for the chosen value */
+.agree:has(.agree-dot:nth-of-type(1):hover) .agree-fill { width: 0%; }
+.agree:has(.agree-dot:nth-of-type(2):hover) .agree-fill { width: 25%; }
+.agree:has(.agree-dot:nth-of-type(3):hover) .agree-fill { width: 50%; }
+.agree:has(.agree-dot:nth-of-type(4):hover) .agree-fill { width: 75%; }
+.agree:has(.agree-dot:nth-of-type(5):hover) .agree-fill { width: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .agree-dot.is-picked::after, .agree-dot[aria-checked='true']::after {
+    content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--c); animation: agree-ping 900ms var(--ease-out-expo) forwards;
+  }
+}
+@keyframes agree-ping { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.9); opacity: 0; } }
+
+/* "This or that" cards */
+.pair-card { background: color-mix(in oklab, var(--surface) 75%, transparent); color: var(--ink); transition: border-color 200ms, box-shadow 300ms; }
+.pair-card:hover { border-color: var(--t) !important; box-shadow: 0 24px 50px -24px var(--t); }
+.pair-glow { position: absolute; inset: auto -30% -60% auto; width: 80%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, var(--t), transparent 65%); opacity: 0; transition: opacity 400ms; }
+.pair-card:hover .pair-glow, .pair-card[aria-pressed='true'] .pair-glow { opacity: 0.35; }
+/* let the fixed Backdrop show through on pages that use it */
+body:has(.backdrop) { background: transparent; }

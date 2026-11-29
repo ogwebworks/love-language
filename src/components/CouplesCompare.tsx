@@ -18,8 +18,8 @@ type State =
   | { kind: 'ready'; a: Result; b: Result; side: 'a' | 'b' | null };
 
 const EXPO = [0.16, 1, 0.3, 1] as const;
-const A_COLOR = '#FF6B5B';
-const B_COLOR = '#6A55A8';
+const A_COLOR = '#FF5A4E';
+const B_COLOR = '#6A47D6';
 
 export default function CouplesCompare() {
   const [state, setState] = useState<State>({ kind: 'loading' });
