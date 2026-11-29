@@ -4,6 +4,7 @@ import SEO from '../components/SEO.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import DevReactPreamble from '../components/DevReactPreamble.astro';
+import Loader from '../components/Loader.astro';
 
 export interface Props {
   title: string;
@@ -33,7 +34,11 @@ const PLAUSIBLE_SRC = import.meta.env.PUBLIC_PLAUSIBLE_SRC || 'https://plausible
         var d = document.documentElement;
         try { var t = localStorage.getItem('lll-theme'); if (t === 'dark' || t === 'light') d.dataset.theme = t; } catch (e) {}
         d.classList.add('js');
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion-ok');
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          d.classList.add('motion-ok');
+          // Page loader: first page view of the session only.
+          try { if (!sessionStorage.getItem('lll-seen')) { d.classList.add('is-loading'); sessionStorage.setItem('lll-seen', '1'); } } catch (e) {}
+        }
         // Circular page transition that grows from the point you clicked.
         try {
           var o = JSON.parse(sessionStorage.getItem('lll-vt') || 'null');
@@ -62,6 +67,7 @@ const PLAUSIBLE_SRC = import.meta.env.PUBLIC_PLAUSIBLE_SRC || 'https://plausible
     {PLAUSIBLE && <script is:inline>window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };</script>}
   </head>
   <body class={bodyClass}>
+    <Loader />
     <div class="scroll-progress" aria-hidden="true"></div>
     <Header />
     <main id="main">

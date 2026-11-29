@@ -471,103 +471,61 @@ html.lenis body {
 }
 
 /* ==========================================================================
-   Custom cursor (fine pointers only; added by scripts/cursor.ts)
+   Ink cursor (fine pointers only; added by scripts/cursor.ts)
    ========================================================================== */
-.has-cursor,
-.has-cursor * {
+.has-ink,
+.has-ink * {
   cursor: none !important;
 }
-.has-cursor input[type='text'],
-.has-cursor input[type='email'],
-.has-cursor textarea {
+.has-ink input[type='text'],
+.has-ink input[type='email'],
+.has-ink textarea {
   cursor: text !important;
 }
-.cursor-dot,
-.cursor-ring,
-.cursor-trail {
+.ink-cursor {
   position: fixed;
   left: 0;
   top: 0;
+  z-index: 300;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: #fff;
+  mix-blend-mode: difference;
   pointer-events: none;
-  z-index: 100;
-}
-.cursor-trail {
-  width: 100vw;
-  height: 100vh;
-  z-index: 99;
-}
-.cursor-dot {
-  width: 8px;
-  height: 8px;
-  margin: -4px 0 0 -4px;
-  border-radius: 50%;
-  background: var(--ink);
   opacity: 0;
-  transition: opacity 200ms, width 200ms, height 200ms, margin 200ms;
+  transition: opacity 250ms;
+  will-change: transform;
 }
-.cursor-ring {
-  --cursor-c: var(--color-coral);
-  width: 40px;
-  height: 40px;
-  margin: -20px 0 0 -20px;
-  border-radius: 50%;
-  border: 1.5px solid color-mix(in oklab, var(--ink) 55%, transparent);
-  display: grid;
-  place-items: center;
-  opacity: 0;
-  transition:
-    width 400ms var(--ease-out-expo),
-    height 400ms var(--ease-out-expo),
-    margin 400ms var(--ease-out-expo),
-    background-color 300ms,
-    border-color 300ms,
-    opacity 300ms;
-}
-.cursor-visible .cursor-dot,
-.cursor-visible .cursor-ring {
+.ink-on .ink-cursor {
   opacity: 1;
 }
-.cursor-hover .cursor-ring {
-  width: 72px;
-  height: 72px;
-  margin: -36px 0 0 -36px;
-  background: color-mix(in oklab, var(--cursor-c, var(--color-coral)) 22%, transparent);
-  border-color: var(--cursor-c, var(--color-coral));
-}
-.cursor-hover .cursor-dot {
-  width: 0;
-  height: 0;
-  margin: 0;
-}
-.cursor-label-on .cursor-ring {
-  width: 96px;
-  height: 96px;
-  margin: -48px 0 0 -48px;
-  background: var(--cursor-c, var(--color-coral));
-  border-color: transparent;
-}
-.cursor-label-on .cursor-dot {
+.ink-label {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 301;
+  pointer-events: none;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: var(--color-plum);
+  color: var(--color-cream);
+  font: 600 0.75rem/1 var(--font-sans);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
   opacity: 0;
+  scale: 0.6;
+  transform-origin: 0 0;
+  transition: opacity 200ms, scale 400ms var(--ease-spring);
 }
-.cursor-label {
-  font: 600 0.8rem/1 var(--font-sans);
-  letter-spacing: 0.04em;
+[data-theme='dark'] .ink-label {
+  background: var(--color-cream);
   color: var(--color-plum);
-  opacity: 0;
-  transform: scale(0.6);
-  transition: opacity 250ms, transform 400ms var(--ease-out-expo);
 }
-.cursor-label-on .cursor-label {
+.ink-on.ink-labelled .ink-label {
   opacity: 1;
-  transform: none;
-}
-.cursor-down .cursor-ring {
-  transform-origin: center;
-  scale: 0.85;
-}
-.cursor-text .cursor-ring,
-.cursor-text .cursor-dot {
-  opacity: 0 !important;
+  scale: 1;
 }
 
 /* ==========================================================================

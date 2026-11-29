@@ -34,12 +34,14 @@ export function init(lenis: Lenis) {
     });
   });
 
-  /* ---- Hero: copy drifts up and fades, knot scales as you leave ---- */
+  /* ---- Hero: the two headline lines split apart while the knot grows ---- */
   const hero = document.querySelector('[data-hero]');
   if (hero) {
     const tl = gsap.timeline({ scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.4 } });
-    tl.to('[data-hero-copy]', { y: -120, opacity: 0.15, ease: 'none' }, 0)
-      .to('[data-hero-visual]', { y: 80, scale: 1.12, ease: 'none' }, 0);
+    tl.to('[data-hero-l1]', { xPercent: -28, opacity: 0.2, ease: 'none' }, 0)
+      .to('[data-hero-l2]', { xPercent: 28, opacity: 0.2, ease: 'none' }, 0)
+      .to('[data-hero-copy]', { y: -60, opacity: 0, ease: 'none' }, 0)
+      .to('[data-hero-visual]', { scale: 1.3, yPercent: 8, ease: 'none' }, 0);
   }
 
   /* ---- Marquee reacts to scroll velocity (speed + skew) ---- */
@@ -160,7 +162,7 @@ export function init(lenis: Lenis) {
     });
   });
 
-  /* ---- Clip-path image reveal + floating radar that draws itself ---- */
+  /* ---- Clip-path image reveal ---- */
   q('[data-clip-reveal]').forEach((el) => {
     gsap.fromTo(el, { clipPath: 'inset(16% 12% 16% 12% round 24px)' }, {
       clipPath: 'inset(0% 0% 0% 0% round 24px)', ease: 'none',
@@ -169,14 +171,6 @@ export function init(lenis: Lenis) {
     const img = el.querySelector('img');
     if (img) gsap.fromTo(img, { scale: 1.35 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
   });
-  q('[data-float-card]').forEach((card) => {
-    gsap.from(card, { y: 80, opacity: 0, rotate: 6, duration: 1.2, ease: EXPO, scrollTrigger: { trigger: card, start: 'top 95%', once: true } });
-    gsap.fromTo(card.querySelectorAll('.draw'), { strokeDashoffset: 1, fillOpacity: 0 }, {
-      strokeDashoffset: 0, fillOpacity: 0.22, duration: 1.6, stagger: 0.3, ease: 'power2.inOut',
-      scrollTrigger: { trigger: card, start: 'top 90%', once: true },
-    });
-  });
-
   /* ---- Generic reveals for cards marked .reveal-gsap ---- */
   q('.faq details').forEach((d, i) => {
     gsap.from(d, { y: 30, opacity: 0, duration: 0.9, delay: i * 0.05, ease: EXPO, scrollTrigger: { trigger: d, start: 'top 95%', once: true } });

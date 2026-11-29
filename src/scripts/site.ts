@@ -126,8 +126,42 @@ function initPointerVars() {
   }, { passive: true });
 }
 
+/* ---------- "Decode" section labels: glyphs resolve into words (a nod to language) ---------- */
+function initDecode() {
+  if (reduce.matches) return;
+  const GLYPHS = 'αβγδλμπσωΣΩ∆◊※∞≈§¶#%&*+=<>/\\|';
+  const els = document.querySelectorAll<HTMLElement>('main .eyebrow, footer .eyebrow');
+  const io = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const el = entry.target as HTMLElement;
+      io.unobserve(el);
+      if (el.children.length) continue; // only plain-text labels
+      const final = el.textContent ?? '';
+      el.setAttribute('aria-label', final);
+      const t0 = performance.now();
+      const dur = 700 + final.length * 18;
+      const step = (now: number) => {
+        const p = Math.min(1, (now - t0) / dur);
+        const fixed = Math.floor(p * final.length);
+        let out = '';
+        for (let i = 0; i < final.length; i++) {
+          const ch = final[i]!;
+          out += i < fixed || ch === ' ' ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+        }
+        el.textContent = out;
+        if (p < 1) requestAnimationFrame(step);
+        else { el.textContent = final; el.removeAttribute('aria-label'); }
+      };
+      requestAnimationFrame(step);
+    }
+  }, { threshold: 1 });
+  els.forEach((el) => io.observe(el));
+}
+
 initTheme();
 initProgress();
+initDecode();
 initPointerVars();
 initMagnetic();
 initCountUp();

@@ -42,20 +42,22 @@ const Z = new THREE.Vector3(0, 0, 1);
 const _p = new THREE.Vector3(), _t = new THREE.Vector3(), _n = new THREE.Vector3(), _b = new THREE.Vector3();
 
 /** Point on ribbon i at parameter s∈[0,1] for untwist amount u∈[0,1] */
-function ribbonPoint(i: number, s: number, u: number, out: THREE.Vector3) {
+function ribbonPoint(i: number, s: number, u: number, out: THREE.Vector3, t = 0, energy = 0) {
   const sw = s % 1;
   HEART.getPointAt(sw, _p);
   HEART.getTangentAt(sw, _t);
   _n.crossVectors(Z, _t).normalize();
   _b.crossVectors(_t, _n).normalize();
-  const phase = (i / 5) * Math.PI * 2 + WRAPS * s * Math.PI * 2;
-  const kx = _p.x + (_n.x * Math.cos(phase) + _b.x * Math.sin(phase)) * BRAID_R;
-  const ky = _p.y + (_n.y * Math.cos(phase) + _b.y * Math.sin(phase)) * BRAID_R;
-  const kz = _p.z + (_n.z * Math.cos(phase) + _b.z * Math.sin(phase)) * BRAID_R;
+  // the braid flows along itself over time; pointer energy adds a travelling ripple
+  const phase = (i / 5) * Math.PI * 2 + WRAPS * s * Math.PI * 2 + t * 0.55;
+  const breathe = BRAID_R * (1 + 0.14 * Math.sin(t * 1.3 + i) + energy * 0.35 * Math.sin(s * Math.PI * 12 - t * 6));
+  const kx = _p.x + (_n.x * Math.cos(phase) + _b.x * Math.sin(phase)) * breathe;
+  const ky = _p.y + (_n.y * Math.cos(phase) + _b.y * Math.sin(phase)) * breathe;
+  const kz = _p.z + (_n.z * Math.cos(phase) + _b.z * Math.sin(phase)) * breathe;
   // five separate, gently waving ribbons stacked vertically
-  const x = (s - 0.5) * 3.4;
-  const y = (2 - i) * 0.42 + Math.sin(s * Math.PI * 2 + i * 0.9) * 0.12;
-  const z = Math.cos(s * Math.PI * 2 + i) * 0.25;
+  const x = (s - 0.5) * 5.2;
+  const y = (2 - i) * 0.46 + Math.sin(s * Math.PI * 3 + i * 0.9 + t * 1.2) * 0.16;
+  const z = Math.cos(s * Math.PI * 2 + i + t * 0.8) * 0.35;
   const e = u * u * (3 - 2 * u); // smoothstep
   return out.set(kx + (x - kx) * e, ky + (y - ky) * e, kz + (z - kz) * e);
 }
@@ -78,8 +80,8 @@ function makeGeometry() {
 
 const P = Array.from({ length: SEG + 1 }, () => new THREE.Vector3());
 const Tn = new THREE.Vector3(), Nn = new THREE.Vector3(), Bn = new THREE.Vector3();
-function writeRibbon(g: THREE.BufferGeometry, i: number, u: number) {
-  for (let a = 0; a <= SEG; a++) ribbonPoint(i, a / SEG, u, P[a]!);
+function writeRibbon(g: THREE.BufferGeometry, i: number, u: number, t = 0, energy = 0) {
+  for (let a = 0; a <= SEG; a++) ribbonPoint(i, a / SEG, u, P[a]!, t, energy);
   const pos = g.attributes.position!.array as Float32Array;
   const nor = g.attributes.normal!.array as Float32Array;
   for (let a = 0; a <= SEG; a++) {
@@ -123,7 +125,7 @@ function writeRibbon(g: THREE.BufferGeometry, i: number, u: number) {
 }
 
 /* ---------- scene ---------- */
-function Knot({ host, fixedU }: { host: HTMLElement; fixedU?: number }) {
+function Knot({ host, fixedU, camZ }: { host: HTMLElement; fixedU?: number; camZ: number }) {
   const group = useRef<THREE.Group>(null);
   const geoms = useMemo(() => COLORS.map(() => makeGeometry()), []);
   const lastU = useRef(-1);
@@ -171,26 +173,60 @@ function Knot({ host, fixedU }: { host: HTMLElement; fixedU?: number }) {
   }, []);
   useEffect(() => () => geoms.forEach((g) => g.dispose()), [geoms]);
 
+  // Intro: the knot ties itself once the page loader hands over (or right away).
+  const intro = useRef(fixedU !== undefined ? 1 : 0);
+  const introStart = useRef<number | null>(fixedU !== undefined ? 0 : null);
+  useEffect(() => {
+    if (fixedU !== undefined) return;
+    const go = () => { if (introStart.current === null) introStart.current = performance.now(); };
+    if (!document.documentElement.classList.contains('is-loading')) go();
+    addEventListener('lll:loader-done', go, { once: true });
+    const safety = setTimeout(go, 3500);
+    return () => { removeEventListener('lll:loader-done', go); clearTimeout(safety); };
+  }, [fixedU]);
+
+  const energy = useRef(0);
+  const lastPointer = useRef({ x: 0, y: 0 });
+  const lights = useRef<THREE.Group>(null);
+
   useFrame((state, dt) => {
+    const now = performance.now();
+    if (introStart.current !== null && intro.current < 1) intro.current = Math.min(1, (now - introStart.current) / 2600);
+    const ip = 1 - Math.pow(1 - intro.current, 3); // easeOutCubic
     // scroll-linked untwist: 0 at top → 1 once the hero has mostly scrolled away
     const rect = host.getBoundingClientRect();
-    const raw = fixedU ?? Math.min(1, Math.max(0, -rect.top / (rect.height * 0.9)));
-    const u = lastU.current < 0 ? raw : THREE.MathUtils.damp(lastU.current, raw, 6, dt);
-    if (Math.abs(u - lastU.current) > 0.0005) {
-      geoms.forEach((g, i) => writeRibbon(g, i, u));
-      lastU.current = u;
-    }
+    const scrollU = fixedU ?? Math.min(1, Math.max(0, -rect.top / (rect.height * 0.75)));
+    const target = Math.max(scrollU, 1 - ip);
+    const u = lastU.current < 0 ? target : THREE.MathUtils.damp(lastU.current, target, 5, dt);
+    lastU.current = u;
+    // pointer speed → ripple energy (decays smoothly)
+    const p = pointer.current;
+    const speed = Math.hypot(p.x - lastPointer.current.x, p.y - lastPointer.current.y) / Math.max(dt, 1e-3);
+    lastPointer.current = { ...p };
+    energy.current = THREE.MathUtils.damp(energy.current, Math.min(1, speed * 0.25), 3, dt);
+    const t = fixedU !== undefined ? 0 : state.clock.elapsedTime;
+    geoms.forEach((g, i) => writeRibbon(g, i, u, t, fixedU !== undefined ? 0 : energy.current));
+
     const g = group.current;
     if (!g) return;
-    // gentle sway (never edge-on, so the heart stays readable); unwinds into a slow drift as it untwists
-    const t = state.clock.elapsedTime;
-    const spin = fixedU !== undefined ? 0 : Math.sin(t * 0.45) * 0.45 * (1 - u) + Math.sin(t * 0.2) * 0.15 * u;
-    g.rotation.y = THREE.MathUtils.damp(g.rotation.y, spin + pointer.current.x * 0.35, 3, dt);
-    g.rotation.x = THREE.MathUtils.damp(g.rotation.x, pointer.current.y * 0.2, 3, dt);
-    g.scale.setScalar(1 - u * 0.12);
+    const sway = fixedU !== undefined ? 0 : Math.sin(t * 0.4) * 0.35 * (1 - u);
+    g.rotation.y = THREE.MathUtils.damp(g.rotation.y, sway + p.x * 0.6 * (1 - u * 0.6), 2.5, dt);
+    g.rotation.x = THREE.MathUtils.damp(g.rotation.x, p.y * 0.35 * (1 - u * 0.6), 2.5, dt);
+    g.rotation.z = (1 - ip) * -1.4;
+    g.scale.setScalar((0.55 + 0.45 * ip) * (1 + u * 0.18));
+    // camera dolly as the knot unravels
+    state.camera.position.z = THREE.MathUtils.damp(state.camera.position.z, camZ - u * 1.5, 4, dt);
+    // coloured lights orbit the knot
+    if (lights.current) lights.current.rotation.z = t * 0.5;
   });
 
   return (
+    <>
+    <group ref={lights}>
+      <pointLight position={[2.6, 0, 1.8]} intensity={9} distance={8} color="#FF6B5B" />
+      <pointLight position={[-2.6, 0.6, 1.8]} intensity={9} distance={8} color="#B6A4E0" />
+      <pointLight position={[0, -2.6, 1.6]} intensity={7} distance={8} color="#E9B872" />
+    </group>
     <group ref={group}>
       {geoms.map((g, i) => (
         <mesh key={i} geometry={g}>
@@ -199,10 +235,10 @@ function Knot({ host, fixedU }: { host: HTMLElement; fixedU?: number }) {
             color={TINTS[i]}
             attenuationColor={COLORS[i]}
             attenuationDistance={1.4}
-            thickness={0.35}
-            roughness={0.06}
+            thickness={0.5}
+            roughness={0.04}
             ior={1.4}
-            chromaticAberration={0.08}
+            chromaticAberration={0.14}
             anisotropicBlur={0.1}
             distortion={0}
             clearcoat={1}
@@ -213,6 +249,7 @@ function Knot({ host, fixedU }: { host: HTMLElement; fixedU?: number }) {
         </mesh>
       ))}
     </group>
+    </>
   );
 }
 
@@ -224,6 +261,8 @@ export interface Hero3DProps {
 }
 
 export default function Hero3D({ host, onReady, fixedU }: Hero3DProps) {
+  // The live canvas is 1.6× the poster box (see Hero.astro); the poster capture renders at 1×.
+  const camZ = fixedU !== undefined ? 4.2 : 4.2 * 1.6;
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
@@ -236,9 +275,9 @@ export default function Hero3D({ host, onReady, fixedU }: Hero3DProps) {
 
   return (
     <Canvas
-      dpr={[1, 1.5]}
+      dpr={[1, 1.25]}
       frameloop={visible ? 'always' : 'never'}
-      camera={{ position: [0, 0, 4.2], fov: 38 }}
+      camera={{ position: [0, 0, camZ], fov: 36 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: fixedU !== undefined }}
       onCreated={({ gl }) => {
         gl.setClearColor(0x000000, 0);
@@ -256,7 +295,7 @@ export default function Hero3D({ host, onReady, fixedU }: Hero3DProps) {
         <Lightformer form="ring" intensity={2} color="#E9B872" position={[3, -1, 2]} scale={1.5} />
         <Lightformer form="rect" intensity={1} color="#B6A4E0" position={[0, -3, -2]} scale={[6, 1, 1]} />
       </Environment>
-      <Knot host={host} fixedU={fixedU} />
+      <Knot host={host} fixedU={fixedU} camZ={camZ} />
     </Canvas>
   );
 }

@@ -1,110 +1,63 @@
 /**
- * Custom cursor: a dot, a lagging ring that reacts to what's underneath
- * (links grow, [data-cursor="Label"] shows a label, text inputs hide it), and a
- * glowing five-color ribbon trail drawn on one canvas. Fine pointers only.
- * Under reduced motion the ring follows instantly and the trail is off.
+ * Minimal "ink" cursor: one dot with mix-blend-mode: difference (it inverts
+ * whatever is underneath), squash-and-stretch along the direction of travel,
+ * grows over links, tucks away over buttons (they react magnetically
+ * instead), and shows a small label pill for [data-cursor="…"].
+ * Fine pointers only. Reduced motion: no stretch, no lag.
  */
-const COLORS = ['#FF6B5B', '#E9B872', '#E58FA6', '#8FB39A', '#B6A4E0'];
-
 export function initCursor() {
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const root = document.documentElement;
-  root.classList.add('has-cursor');
 
-  const ring = document.createElement('div');
-  ring.className = 'cursor-ring';
-  ring.setAttribute('aria-hidden', 'true');
-  ring.innerHTML = '<span class="cursor-label"></span>';
   const dot = document.createElement('div');
-  dot.className = 'cursor-dot';
+  dot.className = 'ink-cursor';
   dot.setAttribute('aria-hidden', 'true');
-  document.body.append(ring, dot);
-  const label = ring.firstElementChild as HTMLElement;
+  const pill = document.createElement('div');
+  pill.className = 'ink-label';
+  pill.setAttribute('aria-hidden', 'true');
+  document.body.append(dot, pill);
+  root.classList.add('has-ink');
 
-  let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my;
-  let visible = false;
+  let mx = -100, my = -100, x = -100, y = -100, vx = 0, vy = 0;
+  let scale = 1, targetScale = 1;
+  let raf = 0;
 
-  /* ---- trail ---- */
-  let canvas: HTMLCanvasElement | null = null;
-  let ctx: CanvasRenderingContext2D | null = null;
-  const pts: { x: number; y: number; t: number }[] = [];
-  if (!reduce) {
-    canvas = document.createElement('canvas');
-    canvas.className = 'cursor-trail';
-    canvas.setAttribute('aria-hidden', 'true');
-    document.body.append(canvas);
-    ctx = canvas.getContext('2d');
-    const size = () => {
-      const dpr = Math.min(devicePixelRatio, 2);
-      canvas!.width = innerWidth * dpr;
-      canvas!.height = innerHeight * dpr;
-      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    size();
-    addEventListener('resize', size);
-  }
+  const wake = () => { if (!raf) raf = requestAnimationFrame(loop); };
 
   addEventListener('pointermove', (e) => {
     mx = e.clientX; my = e.clientY;
-    if (!visible) { visible = true; root.classList.add('cursor-visible'); rx = mx; ry = my; }
-    pts.push({ x: mx, y: my, t: performance.now() });
+    if (!root.classList.contains('ink-on')) { x = mx; y = my; root.classList.add('ink-on'); }
     wake();
   }, { passive: true });
-  document.addEventListener('pointerleave', () => { visible = false; root.classList.remove('cursor-visible'); });
-  addEventListener('pointerdown', () => root.classList.add('cursor-down'));
-  addEventListener('pointerup', () => root.classList.remove('cursor-down'));
+  document.addEventListener('pointerleave', () => root.classList.remove('ink-on'));
+  addEventListener('pointerdown', () => { targetScale *= 0.7; wake(); });
+  addEventListener('pointerup', () => { update(document.elementFromPoint(mx, my) as HTMLElement | null); });
 
-  /* ---- hover states ---- */
-  document.addEventListener('pointerover', (e) => {
-    const t = e.target as HTMLElement;
-    const labelled = t.closest<HTMLElement>('[data-cursor]');
-    const interactive = t.closest('a, button, [role="button"], label, summary, input[type="radio"], input[type="checkbox"]');
-    const text = t.closest('input[type="text"], input[type="email"], textarea, input:not([type])');
-    root.classList.toggle('cursor-hover', !!interactive && !labelled);
-    root.classList.toggle('cursor-label-on', !!labelled);
-    root.classList.toggle('cursor-text', !!text);
-    label.textContent = labelled?.dataset.cursor ?? '';
-    const tint = t.closest<HTMLElement>('[data-cursor-color]')?.dataset.cursorColor;
-    ring.style.setProperty('--cursor-c', tint ?? '');
-  });
+  function update(t: HTMLElement | null) {
+    const labelled = t?.closest<HTMLElement>('[data-cursor]');
+    const button = t?.closest('.btn, button, [role="button"], summary, label');
+    const link = t?.closest('a, input[type="radio"], input[type="checkbox"]');
+    const text = t?.closest('input[type="text"], input[type="email"], textarea, input:not([type])');
+    targetScale = text ? 0 : button ? 0.35 : link ? 3.2 : 1;
+    const label = labelled?.dataset.cursor ?? '';
+    pill.textContent = label;
+    root.classList.toggle('ink-labelled', !!label);
+    wake();
+  }
+  document.addEventListener('pointerover', (e) => update(e.target as HTMLElement));
 
-  /* ---- loop (sleeps when idle) ---- */
-  let raf = 0;
-  let hue = 0;
-  function wake() { if (!raf) raf = requestAnimationFrame(loop); }
-  function loop(now: number) {
+  function loop() {
     raf = 0;
-    const k = reduce ? 1 : 0.18;
-    rx += (mx - rx) * k; ry += (my - ry) * k;
-    dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
-    ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
-    let busy = Math.abs(mx - rx) + Math.abs(my - ry) > 0.3;
-
-    if (ctx && canvas) {
-      ctx.clearRect(0, 0, innerWidth, innerHeight);
-      while (pts.length && now - pts[0]!.t > 420) pts.shift();
-      if (pts.length > 2) {
-        busy = true;
-        hue += 0.004;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.globalCompositeOperation = root.dataset.theme === 'dark' ? 'lighter' : 'multiply';
-        for (let i = 1; i < pts.length; i++) {
-          const a = pts[i - 1]!, b = pts[i]!;
-          const life = 1 - (now - b.t) / 420;
-          const color = COLORS[Math.floor((i / pts.length) * 5 + hue * 5) % 5]!;
-          ctx.strokeStyle = color;
-          ctx.globalAlpha = Math.max(0, life) * 0.55;
-          ctx.lineWidth = 2 + life * 10;
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.stroke();
-        }
-        ctx.globalAlpha = 1;
-      }
-    }
-    if (busy) wake();
+    const k = reduce ? 1 : 0.22;
+    const nx = x + (mx - x) * k, ny = y + (my - y) * k;
+    vx = nx - x; vy = ny - y; x = nx; y = ny;
+    scale += (targetScale - scale) * (reduce ? 1 : 0.18);
+    const speed = Math.min(Math.hypot(vx, vy), 40);
+    const stretch = reduce ? 0 : speed / 60; // 0 … 0.66
+    const angle = Math.atan2(vy, vx);
+    dot.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${angle}rad) scale(${scale * (1 + stretch)}, ${scale * (1 - stretch * 0.45)})`;
+    pill.style.transform = `translate3d(${mx + 18}px, ${my + 18}px, 0)`;
+    if (Math.abs(mx - x) + Math.abs(my - y) > 0.1 || Math.abs(targetScale - scale) > 0.01) wake();
   }
 }

@@ -1,0 +1,79 @@
+---
+/**
+ * Page loader — first page view per session only, never with reduced motion,
+ * never without JS (it's revealed by a class the head script adds). Five
+ * ribbons draw a heart knot while a counter runs to 100, then a split curtain
+ * opens. Max 3.5 s even on slow connections; content underneath is real HTML
+ * the whole time (crawlers and screen readers never see the loader).
+ */
+const colors = ['#FF6B5B', '#E9B872', '#E58FA6', '#8FB39A', '#B6A4E0'];
+// A heart drawn as one path, then rotated/offset per ribbon to read as a braid.
+const heart = 'M60 104 C 26 80, 6 58, 14 34 C 22 12, 50 10, 60 30 C 70 10, 98 12, 106 34 C 114 58, 94 80, 60 104 Z';
+---
+<div class="loader" aria-hidden="true">
+  <div class="loader-curtain top"></div>
+  <div class="loader-curtain bottom"></div>
+  <div class="loader-inner">
+    <svg viewBox="0 0 120 120" class="loader-knot">
+      {colors.map((c, i) => (
+        <path d={heart} fill="none" stroke={c} stroke-width="3.2" stroke-linecap="round" pathLength="1"
+          style={`--d:${i * 0.12}s;transform:rotate(${(i - 2) * 7}deg) scale(${1 - i * 0.045});`} />
+      ))}
+    </svg>
+    <div class="loader-meta">
+      <span class="loader-name">Love Language Lab</span>
+      <span class="loader-count"><span data-loader-count>0</span><sup>%</sup></span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .loader { display: none; }
+  :global(html.is-loading) .loader { display: block; position: fixed; inset: 0; z-index: 200; pointer-events: none; }
+  :global(html.is-loading) body { overflow: hidden; }
+  .loader-curtain { position: absolute; left: 0; right: 0; height: 50.5%; background: #1c1228; transition: transform 1000ms cubic-bezier(0.83, 0, 0.17, 1); }
+  .loader-curtain.top { top: 0; }
+  .loader-curtain.bottom { bottom: 0; }
+  .loader-inner { position: absolute; inset: 0; display: grid; place-items: center; color: #fff8f2; transition: opacity 500ms, transform 900ms cubic-bezier(0.83, 0, 0.17, 1); }
+  .loader-knot { width: min(42vw, 220px); overflow: visible; }
+  .loader-knot path { transform-origin: 60px 60px; stroke-dasharray: 1; stroke-dashoffset: 1; animation: loader-draw 1.4s cubic-bezier(0.65, 0, 0.35, 1) var(--d) forwards; }
+  @keyframes loader-draw { to { stroke-dashoffset: 0; } }
+  .loader-meta { position: absolute; left: clamp(1rem, 4vw, 2.5rem); right: clamp(1rem, 4vw, 2.5rem); bottom: clamp(1rem, 4vw, 2.5rem); display: flex; justify-content: space-between; align-items: flex-end; }
+  .loader-name { font: 600 0.8rem/1 var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.7; }
+  .loader-count { font-family: var(--font-serif); font-size: clamp(2.5rem, 2rem + 3vw, 5rem); line-height: 0.8; font-variant-numeric: tabular-nums; letter-spacing: -0.04em; }
+  .loader-count sup { font-size: 0.35em; vertical-align: top; margin-left: 0.1em; }
+
+  :global(html.loader-out) .loader-inner { opacity: 0; transform: scale(0.92); }
+  :global(html.loader-out) .loader-curtain.top { transform: translateY(-101%); }
+  :global(html.loader-out) .loader-curtain.bottom { transform: translateY(101%); }
+</style>
+
+<script is:inline>
+  (function () {
+    var d = document.documentElement;
+    if (!d.classList.contains('is-loading')) return;
+    var el = document.querySelector('[data-loader-count]');
+    var t0 = performance.now(), shown = 0, loaded = false, done = false;
+    var MIN = 1500, MAX = 3500;
+    addEventListener('load', function () { loaded = true; });
+    function finish() {
+      if (done) return; done = true;
+      if (el) el.textContent = '100';
+      d.classList.add('loader-out');
+      setTimeout(function () {
+        d.classList.remove('is-loading', 'loader-out');
+        dispatchEvent(new Event('lll:loader-done'));
+      }, 950);
+    }
+    (function tick(now) {
+      if (done) return;
+      var t = now - t0;
+      // eases toward 90% on time alone, the rest once the page has loaded
+      var target = Math.min(90, (t / MIN) * 90) + (loaded && t > MIN ? 10 : 0);
+      shown += (target - shown) * 0.12;
+      if (el) el.textContent = String(Math.round(shown));
+      if ((loaded && t > MIN && shown > 99) || t > MAX) return finish();
+      requestAnimationFrame(tick);
+    })(t0);
+  })();
+</script>
