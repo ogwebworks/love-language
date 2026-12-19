@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-19T12:10:49.132744Z",
+  "title": "Design System: Love Language Lab",
+  "extensions": {
+    "colorMeta": {
+      "cinema-red": {
+        "role": "primary",
+        "displayName": "Cinema Red",
+        "canonical": "#b3202f",
+        "tonalRamp": [
+          "#3d0710",
+          "#5c0b16",
+          "#7d1220",
+          "#9a1826",
+          "#b3202f",
+          "#d2505c",
+          "#ec9aa1",
+          "#fbe3e5"
+        ]
+      },
+      "cream": {
+        "role": "neutral",
+        "displayName": "Cream",
+        "canonical": "#fff3ef",
+        "tonalRamp": [
+          "#3a2f2c",
+          "#5e504c",
+          "#857470",
+          "#ad9c97",
+          "#d3c5c0",
+          "#ebdfdb",
+          "#f7ece8",
+          "#fff3ef"
+        ]
+      },
+      "blush-text": {
+        "role": "neutral",
+        "displayName": "Blush Text",
+        "canonical": "#ffd6cf"
+      },
+      "words": {
+        "role": "tertiary",
+        "displayName": "Words",
+        "canonical": "#f2473b"
+      },
+      "time": {
+        "role": "tertiary",
+        "displayName": "Time",
+        "canonical": "#f6b800"
+      },
+      "gifts": {
+        "role": "tertiary",
+        "displayName": "Gifts",
+        "canonical": "#ec5aa0"
+      },
+      "acts": {
+        "role": "tertiary",
+        "displayName": "Acts",
+        "canonical": "#16a86e"
+      },
+      "touch": {
+        "role": "tertiary",
+        "displayName": "Touch",
+        "canonical": "#a98be6"
+      }
+    },
+    "typographyMeta": {
+      "poster": {
+        "displayName": "Poster",
+        "purpose": "Every title that should read as a one-sheet: hero, language posters, report sections, result archetype, guide h1, footer wordmark."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Prose h2s in guides and the quiz question."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Headings inside billing blocks."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Intro under a poster title, under a rule."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Guide and report prose."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Title wipes, word rise, camera settle."
+      },
+      {
+        "name": "ease-spring",
+        "value": "linear(...) spring curve in global.css",
+        "purpose": "Button press and scale dot pick."
+      },
+      {
+        "name": "duration-ui",
+        "value": "300ms",
+        "purpose": "UI state changes."
+      },
+      {
+        "name": "duration-hero",
+        "value": "800ms",
+        "purpose": "Hero title arrival."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Cream pill, red text; the one main action on a screen.",
+      "html": "<button class=\"ds-btn-primary\">Take the test</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;min-height:3rem;padding:.85rem 1.6rem;border:0;border-radius:999px;background:#fff3ef;color:#b3202f;font:600 1rem/1 'Mona Sans',system-ui,sans-serif;cursor:pointer;transition:background-color .2s,transform .3s}.ds-btn-primary:hover{background:#fff}.ds-btn-primary:active{transform:scale(.97)}.ds-btn-primary:focus-visible{outline:2px solid #fff3ef;outline-offset:3px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary action, cream outline.",
+      "html": "<button class=\"ds-btn-ghost\">Copy link</button>",
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;min-height:3rem;padding:.85rem 1.6rem;border:0;border-radius:999px;background:transparent;color:#fff3ef;box-shadow:inset 0 0 0 1px rgb(255 243 239/.5);font:600 1rem/1 'Mona Sans',system-ui,sans-serif;cursor:pointer}.ds-btn-ghost:hover{box-shadow:inset 0 0 0 1px #fff3ef}.ds-btn-ghost:focus-visible{outline:2px solid #fff3ef;outline-offset:3px}"
+    },
+    {
+      "name": "Poster Title",
+      "kind": "custom",
+      "description": "Condensed uppercase title, the core of the one-sheet.",
+      "html": "<h2 class=\"ds-poster\">Your scores, ranked</h2>",
+      "css": ".ds-poster{margin:0;font-family:'Mona Sans',system-ui,sans-serif;font-stretch:75%;font-weight:900;line-height:.84;letter-spacing:-.012em;text-transform:uppercase;color:#fff3ef;font-size:clamp(3rem,8vw,8rem);text-wrap:balance}"
+    },
+    {
+      "name": "Billing Block",
+      "kind": "card",
+      "description": "What a card becomes on the poster: a rule and hanging copy.",
+      "html": "<div class=\"ds-billing\"><h3>Your love tank fills fastest with words</h3><p>This is the most efficient way for someone to make you feel cared for.</p></div>",
+      "css": ".ds-billing{border-top:1px solid rgb(255 243 239/.28);padding-top:1rem;color:#fff3ef;font-family:'Mona Sans',system-ui,sans-serif}.ds-billing h3{margin:0;font-weight:600;font-size:1.2rem}.ds-billing p{margin:.5rem 0 0;color:#ffd6cf;line-height:1.55}"
+    },
+    {
+      "name": "Agreement Scale",
+      "kind": "input",
+      "refersTo": "agree-dot",
+      "description": "Five growing circles, 1 to 5.",
+      "html": "<div class=\"ds-agree\" role=\"radiogroup\" aria-label=\"How much does this sound like you?\"><button role=\"radio\" aria-checked=\"false\">1</button><button role=\"radio\" aria-checked=\"false\">2</button><button role=\"radio\" aria-checked=\"true\">3</button><button role=\"radio\" aria-checked=\"false\">4</button><button role=\"radio\" aria-checked=\"false\">5</button></div>",
+      "css": ".ds-agree{display:flex;align-items:center;justify-content:space-between;gap:.25rem;max-width:36rem;background:linear-gradient(rgb(255 243 239/.28),rgb(255 243 239/.28)) center/100% 1px no-repeat}.ds-agree button{display:grid;place-items:center;border-radius:50%;border:1px solid rgb(255 243 239/.28);background:#9a1826;color:#fff3ef;font:600 .85rem/1 'Mona Sans',system-ui,sans-serif;cursor:pointer;transition:transform .3s}.ds-agree button:nth-child(1){width:2.4rem;height:2.4rem}.ds-agree button:nth-child(2){width:2.75rem;height:2.75rem}.ds-agree button:nth-child(3){width:3.1rem;height:3.1rem}.ds-agree button:nth-child(4){width:3.45rem;height:3.45rem}.ds-agree button:nth-child(5){width:3.8rem;height:3.8rem}.ds-agree button:hover,.ds-agree button:focus-visible{border-color:#fff3ef;transform:scale(1.06)}.ds-agree button[aria-checked=true]{background:#fff3ef;color:#b3202f;border-color:#fff3ef}"
+    },
+    {
+      "name": "Section Tabs",
+      "kind": "nav",
+      "refersTo": "section-tab-active",
+      "description": "Sticky report bar; active tab is a cream pill.",
+      "html": "<nav class=\"ds-tabs\"><a href=\"#\" aria-current=\"true\">Scores</a><a href=\"#\">Give vs receive</a><a href=\"#\">Insights</a></nav>",
+      "css": ".ds-tabs{display:flex;gap:.25rem;padding:.5rem 0;border-bottom:1px solid rgb(255 243 239/.28);background:#b3202f;font:500 .875rem/1 'Mona Sans',system-ui,sans-serif}.ds-tabs a{padding:.5rem .875rem;border-radius:999px;color:#ffd6cf;text-decoration:none}.ds-tabs a:hover{color:#fff3ef}.ds-tabs a[aria-current]{background:#fff3ef;color:#b3202f}.ds-tabs a:focus-visible{outline:2px solid #fff3ef;outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The One-Sheet",
+    "overview": "Every love language is a film, and every screen is its poster. A one-sheet has three parts and nothing else: key art lit like a product shot, a title too big to ignore, and a billing block of small, tall copy under a thin rule. The site keeps to that. The home page is a run of five posters (a boombox, a teacup, a vase of flowers, a dish of olives, a velvet sofa), each a real 3D object standing in front of its own title. The test, the result report and the guides are printed on the same red stock.\n\nThe red is drenched, not accented: it is the paper, not a highlight. Cream is the only ink. The five language colours appear only where a language is being identified (score bars, a rule over a day in the plan, a rim light on an object), never as decoration. The world rejects pink hearts and cupid motifs, clinical dashboards, and grids of rounded cards.",
+    "keyCharacteristics": [
+      "Cinema red ground everywhere, darkening to oxblood at the vignette.",
+      "One typeface, Mona Sans, pushed to its narrowest, heaviest cut for titles.",
+      "Real 3D objects as key art; titles sit behind them.",
+      "No boxes: content hangs under thin cream rules.",
+      "One orchestrated motion per surface; scroll moves the camera, not the copy."
+    ],
+    "rules": [
+      {
+        "name": "The One Ink Rule",
+        "body": "Text is cream (or blush for secondary). Never set copy in a language colour, and never put red text on red.",
+        "section": "colors"
+      },
+      {
+        "name": "The Identification Rule",
+        "body": "A language colour appears only next to that language's name or score. If removing the colour would lose no information, remove it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Behind-the-Object Rule",
+        "body": "On the home stage the poster title sits on a lower layer than the 3D canvas, so the object overlaps the letters. Never move the title above the canvas to \"fix\" legibility; move the camera instead.",
+        "section": "typography"
+      },
+      {
+        "name": "The No-Eyebrow Rule",
+        "body": "No small label above a heading. If context is needed, it goes under the title, in the billing block.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "**Do** keep every page on Cinema Red (#b3202f) with cream (#fff3ef) type.",
+      "**Do** set titles in Mona Sans at width 75%, weight 900, uppercase, line-height 0.84.",
+      "**Do** hang content under a 1px rule at cream 28% instead of putting it in a box.",
+      "**Do** keep language colours to identification: bars, 3px block rules, lamp dots, rim lights.",
+      "**Do** honour reduced motion: the stage snaps between shots and the turntable stops.",
+      "**Do** credit the CC BY 4.0 models (the olive dish and the sofa) in the footer and `public/models/CREDITS.md`."
+    ],
+    "donts": [
+      "**Don't** add rounded cards, drop shadows or tinted panels to poster surfaces.",
+      "**Don't** add a second typeface; the old serif (Instrument Serif) was removed on purpose.",
+      "**Don't** use hearts, cupids or pink gradients as decoration.",
+      "**Don't** put a small label or eyebrow above a heading.",
+      "**Don't** add the same fade-up to every section; one orchestrated moment per surface.",
+      "**Don't** call the product by the trademarked book title, and keep the Moody Bible Institute notice in the footer."
+    ]
+  }
+}

@@ -55,7 +55,7 @@ const faq = [
           <figcaption class="mt-5 text-xs text-[var(--muted)]">Sample scores</figcaption>
         </figure>
         <div class="reveal">
-          <h2 id="couples-h" class="text-h2">Take it with your partner</h2>
+          <h2 id="couples-h" class="poster-title text-[clamp(3rem,1.6rem+6vw,8rem)]">Take it with your partner</h2>
           <p class="mt-5 max-w-xl text-lead text-[var(--muted)]">
             Send one private link. When your partner finishes, you both see your two profiles side by side: where you match, where you differ most, and three small things to try this week.
           </p>
@@ -70,7 +70,7 @@ const faq = [
 
     <section class="science-band" aria-labelledby="science-h">
       <div class="container-page science reveal">
-        <h2 id="science-h" class="text-h2">What the research actually says</h2>
+        <h2 id="science-h" class="poster-title text-[clamp(3rem,1.6rem+6vw,8rem)]">What the research actually says</h2>
         <div class="grid gap-8 md:grid-cols-[1.3fr_1fr]">
           <p class="text-lead">
             A 2024 review in <cite>Current Directions in Psychological Science</cite> found that most people value all five ways of showing love, and that couples who “match” aren’t clearly happier. So we show your whole mix, and treat it as the start of a conversation rather than a label.
@@ -108,7 +108,7 @@ const faq = [
   .stage-content { position: relative; }
   [data-stage-exit] { height: 12svh; }
   .after { position: relative; z-index: 4; background: var(--bg); }
-  .compare { padding: clamp(1.25rem, 3vw, 2rem); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-xl); box-shadow: var(--shadow-lift); }
+  .compare { padding-top: 1.25rem; border-top: 1px solid var(--line); }
   .compare-row { display: grid; grid-template-columns: 10rem minmax(0, 1fr); align-items: center; gap: 1rem; }
   .compare-row + .compare-row { margin-top: 1rem; }
   @media (max-width: 480px) { .compare-row { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; } }

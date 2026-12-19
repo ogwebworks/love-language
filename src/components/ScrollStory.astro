@@ -12,7 +12,7 @@ const pair = [
 ] as const;
 ---
 <section id="how" class="container-page py-20 sm:py-32" aria-labelledby="how-h">
-  <h2 id="how-h" class="text-h2 max-w-2xl reveal">How it works</h2>
+  <h2 id="how-h" class="poster-title text-[clamp(3rem,1.6rem+6vw,8rem)] max-w-2xl reveal">How it works</h2>
   <ol class="steps mt-12">
     <li class="reveal">
       <span class="num" aria-hidden="true">1</span>
@@ -66,7 +66,7 @@ const pair = [
   .steps li { display: flex; flex-direction: column; gap: 0.75rem; }
   .steps p { color: var(--muted); line-height: 1.6; max-width: 34ch; }
   .num { font-stretch: 75%; font-weight: 900; font-size: 4.5rem; line-height: 0.85; color: var(--ink); }
-  .proof { margin-top: 0.75rem; padding: 1.25rem; background: var(--panel); border-radius: var(--radius-card); }
+  .proof { margin-top: 0.75rem; padding-top: 1rem; border-top: 1px solid var(--line); }
   .proof-q { font-stretch: 85%; font-weight: 750; font-size: 1.25rem; line-height: 1.1; }
   .pbar { margin-top: 0.9rem; height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; }
   .pbar span { display: block; height: 100%; background: var(--color-blush); }
