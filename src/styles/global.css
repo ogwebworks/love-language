@@ -188,6 +188,11 @@
    billing block, a thin cream rule with the copy hanging under it. */
 .card, .glass { background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; padding-inline: 0 !important; padding-bottom: 0 !important; }
 .glass-scope .card { background: transparent; }
+/* Through the title: a filled copy sits under the 3D canvas (z 2) and an
+   outline copy sits over it, so the object looks threaded through the letters. */
+.title-pair { display: grid; }
+.title-pair > * { grid-area: 1 / 1; position: relative; z-index: 1; }
+.title-pair > .title-ghost { z-index: 3; pointer-events: none; user-select: none; color: transparent; -webkit-text-stroke: max(1px, 0.008em) var(--ink); }
 /* The billing block: a thin cream rule, then small, tall, quiet copy */
 .billing { border-top: 1px solid var(--line); padding-top: 1rem; }
 

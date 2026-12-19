@@ -1,16 +1,33 @@
-# 3D model credits
+# 3D credits
 
-All models come from the Khronos glTF Sample Assets
-(https://github.com/KhronosGroup/glTF-Sample-Assets) and were compressed
-for the web with gltf-transform (meshopt geometry, WebP textures at 1024px).
-No geometry was changed beyond that.
+The letter, hourglass, gift and breakfast tray are modelled in code
+(`src/lib/props.ts`) for this site.
 
-| File | Model | Author | Licence |
-|---|---|---|---|
-| words.glb | BoomBox | Microsoft | CC0 1.0 |
-| time.glb | DiffuseTransmissionTeacup | Eric Chadwick, from a Poly Haven scan | CC0 1.0 |
-| gifts.glb | GlassVaseFlowers | Eric Chadwick and Rico Cilliers | CC0 1.0 |
-| acts.glb | IridescentDishWithOlives | Eric Chadwick, Wayfair LLC | CC BY 4.0 |
-| touch.glb | GlamVelvetSofa | Eric Chadwick, Wayfair LLC | CC BY 4.0 |
+The two hands in the touch poster are the generic hand models from
+WebXR Input Profiles (https://github.com/immersive-web/webxr-input-profiles),
+published as `@webxr-input-profiles/assets`, used unmodified apart from a
+new material. Their licence follows.
 
-CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+---
+
+MIT License
+
+Copyright (c) 2019 Amazon
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished
+to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice (including the next
+paragraph) shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS
+OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
+OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

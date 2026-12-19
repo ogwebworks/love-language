@@ -1,7 +1,7 @@
 ---
 /**
  * Hero: the one-sheet for the test. The title fills the width; the 3D key
- * art (a glass vase of flowers, from the fixed stage canvas in
+ * art (a wrapped gift, from the fixed stage canvas in
  * pages/index.astro) stands in front of it; question 1 sits in the billing
  * block at the bottom so people start straight away. Answering saves it and
  * opens /test/.
@@ -13,11 +13,18 @@ const labels = quiz.scale.labels;
 ---
 <section class="hero" aria-labelledby="hero-h" data-stage-hero>
   <!-- avoid-ai-design-ignore: SD5 (three lines of one title, one colour) -->
-  <h1 id="hero-h" class="poster-title hero-title word-rise">
-    <span class="w l" style="--i:0">Free love</span>
-    <span class="w l" style="--i:1">language</span>
-    <span class="w l" style="--i:2">test</span>
-  </h1>
+  <div class="title-pair hero-titles">
+    <h1 id="hero-h" class="poster-title hero-title">
+      <span class="l">Free love</span>
+      <span class="l">language</span>
+      <span class="l">test</span>
+    </h1>
+    <p class="poster-title hero-title title-ghost" aria-hidden="true">
+      <span class="l">Free love</span>
+      <span class="l">language</span>
+      <span class="l">test</span>
+    </p>
+  </div>
 
   <form class="container-page billing hero-bill" action="/test/" method="get" data-quick-start aria-labelledby="qs-q">
     <div class="bill-q">
@@ -45,7 +52,15 @@ const labels = quiz.scale.labels;
   .hero { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: calc(100svh - 6.3rem); padding-bottom: clamp(1rem, 3svh, 2rem); }
   @media (min-width: 768px) { .hero { min-height: calc(100svh - 4rem); } }
   /* sits under the stage canvas (z 2) so the key art stands in front of it */
-  .hero-title { position: relative; z-index: 1; margin: 0; padding: 2svh max(5vw, 1rem) 0; text-align: center; font-size: clamp(3.5rem, 20vw, 30svh); }
+  .hero-titles { overflow-x: clip; }
+  .hero-title { margin: 0; padding: 2svh max(5vw, 1rem) 0; text-align: center; font-size: clamp(3.5rem, 20vw, 30svh); }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-title { animation: title-squeeze 1400ms var(--ease-out-expo) 150ms both; }
+  }
+  @keyframes title-squeeze {
+    from { font-stretch: 125%; font-weight: 200; letter-spacing: 0.04em; opacity: 0; }
+    to { font-stretch: 75%; font-weight: 900; letter-spacing: -0.012em; opacity: 1; }
+  }
   .hero-title .l { display: block; }
   @media (min-width: 768px) {
     .hero-title { font-size: clamp(4rem, 13.6vw, 27svh); }

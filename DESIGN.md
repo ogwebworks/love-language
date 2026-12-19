@@ -91,14 +91,15 @@ components:
 
 **Creative North Star: "The One-Sheet"**
 
-Every love language is a film, and every screen is its poster. A one-sheet has three parts and nothing else: key art lit like a product shot, a title too big to ignore, and a billing block of small, tall copy under a thin rule. The site keeps to that. The home page is a run of five posters (a boombox, a teacup, a vase of flowers, a dish of olives, a velvet sofa), each a real 3D object standing in front of its own title. The test, the result report and the guides are printed on the same red stock.
+Every love language is a film, and every screen is its poster. A one-sheet has three parts and nothing else: key art lit like a product shot, a title too big to ignore, and a billing block of small, tall copy under a thin rule. The site keeps to that. The home page is a run of five posters, each with a 3D object that is plainly about its language: a love letter, an hourglass, a wrapped gift, breakfast on a tray, and two hands reaching for each other. Each object passes through its own title. The test, the result report and the guides are printed on the same red stock.
 
 The red is drenched, not accented: it is the paper, not a highlight. Cream is the only ink. The five language colours appear only where a language is being identified (score bars, a rule over a day in the plan, a rim light on an object), never as decoration. The world rejects pink hearts and cupid motifs, clinical dashboards, and grids of rounded cards.
 
 **Key Characteristics:**
 - Cinema red ground everywhere, darkening to oxblood at the vignette.
 - One typeface, Mona Sans, pushed to its narrowest, heaviest cut for titles.
-- Real 3D objects as key art; titles sit behind them.
+- 3D objects as key art, threaded through their titles: filled letters behind, outlined letters in front.
+- No floor and no shadows: objects hang in the light and sway slowly.
 - No boxes: content hangs under thin cream rules.
 - One orchestrated motion per surface; scroll moves the camera, not the copy.
 
@@ -137,7 +138,9 @@ One red, one cream, and five identification colours that never decorate.
 - **Body** (400, 1.075rem, line-height 1.72, max 40rem): guide prose and report copy.
 
 ### Named Rules
-**The Behind-the-Object Rule.** On the home stage the poster title sits on a lower layer than the 3D canvas, so the object overlaps the letters. Never move the title above the canvas to "fix" legibility; move the camera instead.
+**The Through-the-Title Rule.** Every poster title is set twice: a filled copy under the 3D canvas and a cream outline copy (stroke about 0.008em) over it, so the object looks threaded through the letters. Never move the filled title above the canvas to "fix" legibility; move the camera instead.
+
+**The Breathing Title Rule.** Poster titles animate on Mona Sans's width and weight axes with the scroll: wide and light (width 125%, weight 200) on the way in, the poster cut (75%, 900) while the object is on screen, wide again on the way out. The hero title squeezes in once on load. Reduced motion shows the poster cut only.
 
 **The No-Eyebrow Rule.** No small label above a heading. If context is needed, it goes under the title, in the billing block.
 
@@ -149,7 +152,7 @@ Breakpoints follow Tailwind defaults; the header switches to a second nav row un
 
 ## Elevation & Depth
 
-Flat. Depth comes from the 3D scene, not from shadows on UI. The stage uses an ACES-tone-mapped renderer with a cream key spotlight overhead, a language-coloured rim light behind each object, a soft cream light pool and a dark contact shadow; the canvas is transparent so the CSS red sweep shows through.
+Flat. Depth comes from the 3D scene, not from shadows on UI, and the scene has no floor, light pool or contact shadow either. The stage uses an ACES-tone-mapped renderer with a cream key spotlight overhead and a language-coloured rim light behind each object; the canvas is transparent so the CSS red sweep shows through.
 
 Layers on the home page, bottom to top: red sweep (z0), poster titles (z1), WebGL canvas (z2), billing copy (z3), the opaque content that follows the stage (z4), footer (z5). `.stage-content` must not create a stacking context.
 
@@ -175,7 +178,9 @@ Square by default. Panels have no corners because they have no box: a "card" is 
 
 **Love Signature.** A five-petal bloom printed in cream on red: petal length is how much you like to receive, petal opacity follows the score, the dashed inner petal is how you give, and a language-coloured dot marks each giving tip.
 
-**Object stage (guides, couples).** One object on a slow turntable, its canvas masked to a soft radial so there is no frame edge.
+**Object stage (guides, couples).** One object swaying slowly in the light, its canvas masked to a soft radial so there is no frame edge.
+
+**Key-art objects.** Modelled in code (`src/lib/props.ts`): an opened letter with a handwritten note and a wax seal in the Words colour; a gold-framed glass hourglass whose sand falls over forty seconds; a cream box with a satin bow in the Gifts colour; a breakfast tray with coffee, toast, juice and a napkin in the Acts colour; two plaster-cream hands almost touching (WebXR Input Profiles hands, MIT).
 
 ## Do's and Don'ts
 
@@ -184,8 +189,9 @@ Square by default. Panels have no corners because they have no box: a "card" is 
 - **Do** set titles in Mona Sans at width 75%, weight 900, uppercase, line-height 0.84.
 - **Do** hang content under a 1px rule at cream 28% instead of putting it in a box.
 - **Do** keep language colours to identification: bars, 3px block rules, lamp dots, rim lights.
-- **Do** honour reduced motion: the stage snaps between shots and the turntable stops.
-- **Do** credit the CC BY 4.0 models (the olive dish and the sofa) in the footer and `public/models/CREDITS.md`.
+- **Do** honour reduced motion: the stage snaps between shots, objects stop swaying and the titles stay at the poster cut.
+- **Do** keep the MIT notice for the hand models in `public/models/CREDITS.md` and the credit line in the footer.
+- **Don't** add a floor, contact shadow or light pool under the objects.
 
 ### Don't:
 - **Don't** add rounded cards, drop shadows or tinted panels to poster surfaces.

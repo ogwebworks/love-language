@@ -7,11 +7,11 @@
  */
 import { LANGUAGE_LIST } from '../data/languages';
 const objects: Record<string, string> = {
-  words: 'A boombox. Some people need to hear it, out loud and often.',
-  time: 'A cup of tea. Ten unhurried minutes, phones face down.',
-  gifts: 'Flowers in a glass vase. Proof someone thought of you while you were apart.',
-  acts: 'A dish someone made. The chore done before you had to ask.',
-  touch: 'A velvet sofa. Close enough that your shoulders touch.',
+  words: 'A letter you can keep and read again on a bad day.',
+  time: 'An hourglass. Ten unhurried minutes, phones face down.',
+  gifts: 'A wrapped box. Proof someone thought of you while you were apart.',
+  acts: 'Breakfast on a tray. The chore done before you had to ask.',
+  touch: 'Two hands, almost touching. Closeness says it without words.',
 };
 ---
 <section class="story" aria-labelledby="story-h">
@@ -21,7 +21,10 @@ const objects: Record<string, string> = {
   </div>
   {LANGUAGE_LIST.map((l) => (
     <article class="step" data-stage-step aria-labelledby={`step-${l.id}`}>
-      <p class="poster-title step-title" aria-hidden="true">{l.short}</p>
+      <div class="title-pair step-titles" aria-hidden="true">
+        <p class="poster-title step-title">{l.short}</p>
+        <p class="poster-title step-title title-ghost">{l.short}</p>
+      </div>
       <div class="container-page billing step-bill">
         <div>
           <h3 id={`step-${l.id}`} class="step-name"><i class="lamp" style={`background:${l.color}`}></i>{l.name}</h3>
@@ -41,9 +44,9 @@ const objects: Record<string, string> = {
   .story { position: relative; }
   .story-intro { position: relative; z-index: 3; min-height: 70svh; display: grid; place-content: center; text-align: center; justify-items: center; }
   .story-intro p { margin-top: 1.25rem; max-width: 32rem; font-size: var(--text-lead); color: var(--muted); }
-  .step { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding-block: 6svh 4svh; }
-  .step-title { position: relative; z-index: 1; margin: 0; text-align: center; font-size: clamp(6rem, 34vw, 44svh); }
-  @media (max-width: 767px) { .step { padding-top: 10svh; } .step-title { font-size: clamp(5rem, 30vw, 34svh); } }
+  .step { position: relative; overflow-x: clip; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding-block: 6svh 4svh; }
+  .step-title { margin: 0; text-align: center; font-size: clamp(6rem, 34vw, 44svh); white-space: nowrap; }
+  @media (max-width: 767px) { .step { padding-top: calc(6.3rem + 3svh); } .step-title { font-size: clamp(5rem, 30vw, 34svh); } }
   .step-bill { position: relative; z-index: 3; display: grid; gap: 0.9rem 3rem; }
   @media (min-width: 900px) { .step-bill { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; } }
   .step-name { display: flex; align-items: center; gap: 0.6rem; font-size: 1.25rem; font-weight: 700; }
@@ -55,11 +58,16 @@ const objects: Record<string, string> = {
   .step-link:hover { text-decoration-thickness: 2px; }
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      .step-title { animation: title-in linear both; animation-timeline: view(); animation-range: entry 10% cover 50%; }
+      /* The title breathes with the scroll: wide and light on the way in,
+         squeezed to the poster cut while the object is on screen, wide again
+         on the way out. Both copies share the timeline, so they stay locked. */
+      .step-title { animation: title-breathe linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
     }
   }
-  @keyframes title-in {
-    from { opacity: 0; transform: translateY(12svh) scale(0.94); }
-    to { opacity: 1; transform: none; }
+  @keyframes title-breathe {
+    0%   { font-stretch: 125%; font-weight: 200; letter-spacing: 0.04em; opacity: 0; }
+    30%  { font-stretch: 75%;  font-weight: 900; letter-spacing: -0.012em; opacity: 1; }
+    70%  { font-stretch: 75%;  font-weight: 900; letter-spacing: -0.012em; opacity: 1; }
+    100% { font-stretch: 125%; font-weight: 200; letter-spacing: 0.04em; opacity: 0; }
   }
 </style>

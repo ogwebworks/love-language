@@ -1,20 +1,20 @@
 /**
- * Key art for the poster series: five real objects, one per love language,
- * standing on an infinite red sweep. Models are CC0 / CC-BY glTF from the
- * Khronos sample library, compressed with meshopt + WebP
- * (public/models/CREDITS.md).
+ * Key art for the poster series: one object per love language (built in
+ * ./props.ts), hanging in the light with no floor or shadow. Credits for the
+ * hand models are in public/models/CREDITS.md.
  *
  * The canvas is transparent: the red sweep is CSS behind it, and poster
  * titles sit between the two, so each object stands in front of its title.
  *
  * Home mode: the camera frames one object per screen; setProgress(0 → 6)
- * moves from the hero (the vase) through words … touch, then pulls away.
+ * moves from the hero (the gift) through words … touch, then pulls away.
  * Single mode: one object on a turntable, for guide pages.
  */
 import { isPreview } from './url';
+import { buildProp, type Prop } from './props';
 import {
-  ACESFilmicToneMapping, Box3, CanvasTexture, Color, DirectionalLight, Fog, Group, HemisphereLight, MathUtils,
-  Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, SpotLight, SRGBColorSpace,
+  ACESFilmicToneMapping, Box3, Color, DirectionalLight, Fog, Group, HemisphereLight, MathUtils,
+  Mesh, PerspectiveCamera, PMREMGenerator, Scene, SpotLight, SRGBColorSpace,
   Vector3, WebGLRenderer, type Material, type Object3D,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -25,28 +25,17 @@ export type LangId = 'words' | 'time' | 'gifts' | 'acts' | 'touch';
 export const ORDER: LangId[] = ['words', 'time', 'gifts', 'acts', 'touch'];
 const LAMP: Record<LangId, number> = { words: 0xf2473b, time: 0xf6b800, gifts: 0xec5aa0, acts: 0x16a86e, touch: 0xa98be6 };
 /** largest dimension of each object, in scene units */
-const SIZE: Record<LangId, number> = { words: 1.25, time: 0.85, gifts: 1.5, acts: 1.2, touch: 2.3 };
+const SIZE: Record<LangId, number> = { words: 1.45, time: 1.15, gifts: 1.2, acts: 1.6, touch: 2.4 };
 /** each object faces the camera a little differently */
-const TURN: Record<LangId, number> = { words: -0.45, time: 0.5, gifts: 0, acts: 0.3, touch: -0.3 };
+const TURN: Record<LangId, number> = { words: -0.25, time: 0, gifts: 0.6, acts: 0.25, touch: 0 };
 const GAP = 4.2;
 /** wide, low objects come closer so each one fills its poster */
-const ZOOM: Record<LangId, number> = { words: 1, time: 0.92, gifts: 1, acts: 0.82, touch: 0.72 };
+const ZOOM: Record<LangId, number> = { words: 1, time: 1, gifts: 1.05, acts: 0.62, touch: 0.72 };
+// With no floor, each object is lifted into the lower half of its title
+const LIFT: Record<LangId, number> = { words: 0.05, time: 0.02, gifts: 0.08, acts: 0.5, touch: 0.36 };
 
 interface Shot { pos: Vector3; target: Vector3; ay: number }
 export interface StageOptions { base: string; only?: LangId; reduced?: boolean; onModel?: (loaded: number, total: number) => void }
-
-function radial(stops: [number, string][]) {
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const g = c.getContext('2d')!;
-  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  for (const [o, col] of stops) grad.addColorStop(o, col);
-  g.fillStyle = grad;
-  g.fillRect(0, 0, 128, 128);
-  const t = new CanvasTexture(c);
-  t.colorSpace = SRGBColorSpace;
-  return t;
-}
 
 /** Transmission needs an opaque scene behind it; on a transparent canvas, glass becomes see-through instead. */
 function clearGlass(root: Object3D) {
@@ -93,25 +82,14 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
   key.position.set(-3, 8, 6);
   scene.add(key);
 
-  const poolTex = radial([[0, 'rgba(255,243,239,0.55)'], [0.45, 'rgba(255,243,239,0.16)'], [1, 'rgba(255,243,239,0)']]);
-  const shadowTex = radial([[0, 'rgba(40,0,6,0.7)'], [0.5, 'rgba(40,0,6,0.3)'], [1, 'rgba(40,0,6,0)']]);
   const holders: Group[] = [];
   let dirty = true, active = true;
 
   ids.forEach((id, i) => {
     const x = i * GAP;
     const s = SIZE[id];
-    const pool = new Mesh(new PlaneGeometry(s * 3.2, s * 3.2), new MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, fog: false }));
-    pool.rotation.x = -Math.PI / 2;
-    pool.position.set(x, 0.001, 0);
-    scene.add(pool);
-    const shadow = new Mesh(new PlaneGeometry(s * 1.25, s * 1.25), new MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, fog: false }));
-    shadow.rotation.x = -Math.PI / 2;
-    shadow.position.set(x, 0.002, 0);
-    scene.add(shadow);
-
     const holder = new Group();
-    holder.position.set(x, 0, 0);
+    holder.position.set(x, LIFT[id] * s, 0);
     holder.rotation.y = TURN[id];
     scene.add(holder);
     holders.push(holder);
@@ -131,6 +109,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
   const appear: { obj: Object3D; t: number }[] = [];
+  const updaters: Prop['update'][] = [];
   const queue = single ? [0] : [2, 0, 1, 3, 4];
   (async () => {
     let n = 0;
@@ -138,8 +117,9 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
       const id = ids[i]!;
       try {
         // Static previews can't serve .glb, so they ship the same model as embedded glTF JSON.
-        const gltf = await loader.loadAsync(`${opts.base}models/${id}${isPreview() ? '.gltf.json' : '.glb'}`);
-        const root = gltf.scene;
+        const prop = await buildProp(id, loader, (name) => `${opts.base}models/${name}${isPreview() ? '.gltf.json' : '.glb'}`);
+        const root = prop.root;
+        if (prop.update) updaters.push(prop.update);
         clearGlass(root);
         const box = new Box3().setFromObject(root);
         const size = box.getSize(new Vector3());
@@ -153,7 +133,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
         holders[i]!.add(wrap);
         appear.push({ obj: wrap, t: 0 });
       } catch {
-        /* a missing model leaves its pool of light empty */
+        /* a missing model leaves its poster without key art */
       }
       opts.onModel?.(++n, ids.length);
       dirty = true;
@@ -161,17 +141,17 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
   })();
 
   // One frontal shot per object; ay = where the object's centre sits on screen (0 top, 1 bottom)
-  const frame = (i: number, ay: number): Shot => {
+  const frame = (i: number, ay: number, far = 1): Shot => {
     const id = ids[i]!;
     const x = i * GAP;
     const s = SIZE[id];
-    const dist = ((mobile() ? 3.9 : 3.3) * s + 0.9) * ZOOM[id];
+    const dist = ((mobile() ? 3.9 : 3.3) * s + 0.9) * (single ? Math.max(ZOOM[id], 0.9) : ZOOM[id]) * far;
     return { pos: new Vector3(x - 0.25 * s, s * 0.55 + dist * 0.22, dist), target: new Vector3(x, s * 0.42, 0), ay };
   };
   const shots = (): Shot[] => {
     const m = mobile();
     if (single) return [frame(0, 0.55)];
-    const hero = frame(2, m ? 0.4 : 0.5);
+    const hero = m ? frame(2, 0.47, 1.35) : frame(2, 0.5);
     const steps = ids.map((_, i) => frame(i, m ? 0.42 : 0.5));
     const last = steps[steps.length - 1]!;
     const exit: Shot = { pos: last.pos.clone().add(new Vector3(0, 3, 4)), target: last.target.clone(), ay: 0.3 };
@@ -230,7 +210,17 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
     for (const a of appear) {
       if (a.t < 1) { a.t = Math.min(1, a.t + dt * 1.4); a.obj.scale.setScalar(Math.max(0.001, 1 - Math.pow(1 - a.t, 3))); moving = true; }
     }
-    if (!opts.reduced) { for (const hd of holders) hd.rotation.y += dt * 0.14; moving = true; }
+    // No floor, no shadow: each object hangs in the light and drifts slightly
+    if (!opts.reduced) {
+      const t = now / 1000;
+      holders.forEach((hd, i) => {
+        const id = ids[i]!;
+        hd.rotation.y = TURN[id] + Math.sin(t * 0.35 + i) * 0.38; // a slow sway, so flat things never go edge-on
+        hd.position.y = (LIFT[id] + Math.sin(t * 0.8 + i * 1.7) * 0.04) * SIZE[id];
+      });
+      for (const u of updaters) u?.(t);
+      moving = true;
+    }
     if (moving || dirty) { apply(); renderer.render(scene, camera); dirty = false; }
   };
   raf = requestAnimationFrame(tick);
