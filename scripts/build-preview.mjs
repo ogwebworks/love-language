@@ -34,4 +34,17 @@ for (const file of walk(out).filter((f) => f.endsWith('.html'))) {
   s = s.replace('<html lang="en"', `<html lang="en" data-base="${base}"`);
   writeFileSync(file, s);
 }
+// Artifact hosts don't serve .glb: re-pack each model as glTF JSON with its
+// binary chunk embedded as a data URI (same geometry, textures and extensions).
+for (const f of readdirSync(join(out, 'models')).filter((f) => f.endsWith('.glb'))) {
+  const b = readFileSync(join(out, 'models', f));
+  const jsonLen = b.readUInt32LE(12);
+  const json = JSON.parse(b.subarray(20, 20 + jsonLen).toString('utf8'));
+  const binStart = 20 + jsonLen;
+  const binLen = b.readUInt32LE(binStart);
+  const bin = b.subarray(binStart + 8, binStart + 8 + binLen);
+  json.buffers[0].uri = 'data:application/octet-stream;base64,' + bin.toString('base64');
+  writeFileSync(join(out, 'models', f.replace(/\.glb$/, '.gltf.json')), JSON.stringify(json));
+  rmSync(join(out, 'models', f));
+}
 console.log('preview written to', out, walk(out).length, 'files');

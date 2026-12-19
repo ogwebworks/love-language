@@ -11,6 +11,7 @@
  * moves from the hero (the vase) through words … touch, then pulls away.
  * Single mode: one object on a turntable, for guide pages.
  */
+import { isPreview } from './url';
 import {
   ACESFilmicToneMapping, Box3, CanvasTexture, Color, DirectionalLight, Fog, Group, HemisphereLight, MathUtils,
   Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, SpotLight, SRGBColorSpace,
@@ -136,7 +137,8 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
     for (const i of queue) {
       const id = ids[i]!;
       try {
-        const gltf = await loader.loadAsync(`${opts.base}models/${id}.glb`);
+        // Static previews can't serve .glb, so they ship the same model as embedded glTF JSON.
+        const gltf = await loader.loadAsync(`${opts.base}models/${id}${isPreview() ? '.gltf.json' : '.glb'}`);
         const root = gltf.scene;
         clearGlass(root);
         const box = new Box3().setFromObject(root);
