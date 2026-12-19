@@ -20,7 +20,7 @@ const objects: Record<string, string> = {
     <p class="reveal">Most people value all five. Your result shows the order they come in for you, and whether you give love the way you like to receive it.</p>
   </div>
   {LANGUAGE_LIST.map((l) => (
-    <article class="step" data-stage-step aria-labelledby={`step-${l.id}`}>
+    <article class="step" id={`lang-${l.id}`} data-stage-step aria-labelledby={`step-${l.id}`}>
       <div class="title-pair step-titles" aria-hidden="true">
         <p class="poster-title step-title">{l.short}</p>
         <p class="poster-title step-title title-ghost">{l.short}</p>
@@ -50,7 +50,7 @@ const objects: Record<string, string> = {
   .step-bill { position: relative; z-index: 3; display: grid; gap: 0.9rem 3rem; }
   @media (min-width: 900px) { .step-bill { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; } }
   .step-name { display: flex; align-items: center; gap: 0.6rem; font-size: 1.25rem; font-weight: 700; }
-  .lamp { flex: none; width: 0.7rem; height: 0.7rem; border-radius: 50%; box-shadow: 0 0 0 2px var(--ink); }
+  .lamp { flex: none; width: 0.7rem; height: 0.7rem; border-radius: 50%; }
   .step-tag { margin-top: 0.3rem; color: var(--muted); }
   .step-body { line-height: 1.55; }
   .step-object { color: var(--muted); font-size: 0.95rem; }
@@ -62,12 +62,25 @@ const objects: Record<string, string> = {
          squeezed to the poster cut while the object is on screen, wide again
          on the way out. Both copies share the timeline, so they stay locked. */
       .step-title { animation: title-breathe linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+      /* The billing block is drawn down from its rule, top to bottom, as the poster arrives */
+      .step-bill > * { animation: bill-down linear both; animation-timeline: view(); animation-range: entry 20% cover 45%; }
+      .step-bill > :nth-child(2) { animation-range: entry 30% cover 50%; }
+      .step-bill > :nth-child(3) { animation-range: entry 40% cover 55%; }
+      .step-bill { animation: rule-draw linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
     }
   }
+  @keyframes bill-down {
+    from { clip-path: inset(0 0 100% 0); translate: 0 -1.5rem; }
+    to { clip-path: inset(0 0 -10% 0); translate: 0 0; }
+  }
+  /* the rule grows from the left edge before the copy drops in */
+  .step-bill { border-image: linear-gradient(90deg, var(--line) var(--rule, 100%), transparent var(--rule, 100%)) 1; border-image-width: 1px 0 0 0; }
+  @property --rule { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
+  @keyframes rule-draw { from { --rule: 0%; } to { --rule: 100%; } }
   @keyframes title-breathe {
-    0%   { font-stretch: 125%; font-weight: 200; letter-spacing: 0.04em; opacity: 0; }
-    30%  { font-stretch: 75%;  font-weight: 900; letter-spacing: -0.012em; opacity: 1; }
-    70%  { font-stretch: 75%;  font-weight: 900; letter-spacing: -0.012em; opacity: 1; }
-    100% { font-stretch: 125%; font-weight: 200; letter-spacing: 0.04em; opacity: 0; }
+    0%   { font-stretch: 125%; font-weight: 200; letter-spacing: 0.04em; opacity: 0; translate: 0 -18svh; }
+    30%  { font-stretch: 75%;  font-weight: 900; letter-spacing: -0.012em; opacity: 1; translate: 0 0; }
+    70%  { font-stretch: 75%;  font-weight: 900; letter-spacing: -0.012em; opacity: 1; translate: 0 0; }
+    100% { font-stretch: 125%; font-weight: 200; letter-spacing: 0.04em; opacity: 0; translate: 0 18svh; }
   }
 </style>

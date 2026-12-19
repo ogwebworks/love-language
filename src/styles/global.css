@@ -1,9 +1,9 @@
 /* ==========================================================================
-   Love Language Lab — "One-sheet" design system (Tailwind CSS v4)
-   Every love language is a film; every screen is its poster. Drenched
-   cinema red from edge to edge, cream type only, enormous condensed titles
-   (Mona Sans 75% width, 900) that real 3D key art stands in front of, and
-   copy set small in a billing block. No cards or boxes on the stage.
+   Love Language Lab — "Daylight one-sheet" design system (Tailwind CSS v4)
+   Every love language is a summer film poster. Each page is one day: open
+   sky at the top, pale horizon at the bottom. Enormous condensed titles in
+   poster red (Mona Sans 75% width, 900) that real 3D key art passes
+   through, ink copy set small in a billing block, no cards on the stage.
    ========================================================================== */
 @import 'tailwindcss';
 
@@ -31,38 +31,39 @@
   --font-sans: 'Mona Sans', 'Mona Fallback', ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-sans);
 
-  /* Night studio: a dark wine-black stage, rose light, five coloured lamps */
-  --color-plum: #b3202f; /* cinema red: text on cream fills */
-  --color-plum-900: #5c0b16; /* oxblood: the vignette */
-  --color-plum-700: #9a1826;
-  --color-plum-500: #ffd6cf;
-  --color-plum-300: #ffd6cf; /* secondary text on red */
-  --color-cream: #fff3ef; /* all text on red */
-  --color-blush: #fff3ef;
-  --color-blush-50: #a11b2a;
-  --color-coral: #fff3ef;
-  --color-gold: #fff3ef;
-  --color-denim: #9a1826;
-  --color-denim-dark: #5c0b16;
-  --color-paper: #b3202f;
+  /* Daylight: clear sky at the top of every page, pale horizon at the bottom,
+     deep ink for reading, poster red for titles and the one action. */
+  --color-plum: #14233a; /* ink: text on coloured chips and dark panels */
+  --color-plum-900: #0b1626;
+  --color-plum-700: #22344f;
+  --color-plum-500: #45566d;
+  --color-plum-300: #45566d;
+  --color-cream: #fffaf3; /* text on ink panels */
+  --color-blush: #c8202f; /* poster red: focus, fills, selection */
+  --color-blush-50: #fbe3e1;
+  --color-coral: #c8202f;
+  --color-gold: #ffcf6b; /* sunlight */
+  --color-denim: #e8f1f5;
+  --color-denim-dark: #d6e4ec;
+  --color-paper: #e3f0f9;
   --color-grid: transparent;
 
-  /* Five lamps: rim light / text on red (cream, so AA holds) / soft tint */
+  /* Five lamps: rim light / text on light (AA) / soft tint for chips */
   --color-words: #f2473b;
-  --color-words-ink: #fff3ef;
-  --color-words-soft: #9a1826;
+  --color-words-ink: #b3261e;
+  --color-words-soft: #fde0dc;
   --color-time: #f6b800;
-  --color-time-ink: #fff3ef;
-  --color-time-soft: #9a1826;
+  --color-time-ink: #7a5600;
+  --color-time-soft: #fdefc4;
   --color-gifts: #ec5aa0;
-  --color-gifts-ink: #fff3ef;
-  --color-gifts-soft: #9a1826;
+  --color-gifts-ink: #a3245f;
+  --color-gifts-soft: #fbdcea;
   --color-acts: #16a86e;
-  --color-acts-ink: #fff3ef;
-  --color-acts-soft: #9a1826;
+  --color-acts-ink: #0b6e46;
+  --color-acts-soft: #d3f1e3;
   --color-touch: #a98be6;
-  --color-touch-ink: #fff3ef;
-  --color-touch-soft: #9a1826;
+  --color-touch-ink: #5a3ca6;
+  --color-touch-soft: #e9e0fb;
 
   --text-display: clamp(3.4rem, 1.6rem + 7vw, 8rem);
   --text-display--line-height: 0.9;
@@ -87,24 +88,28 @@
   --duration-ui: 300ms;
   --duration-hero: 800ms;
 
-  --shadow-card: 0 18px 40px -24px rgb(60 0 10 / 0.55);
-  --shadow-lift: 0 30px 70px -36px rgb(60 0 10 / 0.7);
+  --shadow-card: 0 18px 40px -24px rgb(20 35 58 / 0.35);
+  --shadow-lift: 0 30px 70px -36px rgb(20 35 58 / 0.45);
 }
 
 :root {
-  color-scheme: dark;
-  --bg: #b3202f;
-  --bg-alt: #a11b2a;
-  --surface: #9a1826;
-  --panel: #9a1826;
-  --ink: #fff3ef;
-  --muted: #ffd6cf;
-  --line: rgb(255 243 239 / 0.28);
+  color-scheme: light;
+  --sky-top: #a9d2ef;
+  --sky: #e3f0f9;
+  --haze: #eef5f3;
+  --bg: #e3f0f9;
+  --bg-alt: #e8f1f5;
+  --surface: #ffffff;
+  --panel: #ffffff;
+  --ink: #14233a;
+  --muted: #45566d;
+  --line: rgb(20 35 58 / 0.2);
   --grid: transparent;
-  --accent: #fff3ef;
-  --accent-ink: #b3202f;
-  --stitch: #fff3ef;
-  --stage-bg: #b3202f;
+  --title: #c8202f;
+  --accent: #c8202f;
+  --accent-ink: #ffffff;
+  --stitch: #14233a;
+  --stage-bg: #e3f0f9;
 }
 
 @layer base {
@@ -117,7 +122,8 @@
     accent-color: var(--color-blush);
     caret-color: var(--color-blush);
   }
-  body { min-height: 100dvh; overflow-x: clip; background-color: var(--bg); }
+  /* The page is one day: open sky where it starts, warm haze where it ends */
+  body { min-height: 100dvh; overflow-x: clip; background: linear-gradient(180deg, var(--sky-top) 0, var(--sky) min(60rem, 35%), var(--haze) 100%); }
   h1, h2, .font-display {
     font-family: var(--font-sans);
     font-stretch: 110%;
@@ -129,9 +135,9 @@
   p { text-wrap: pretty; }
   a { text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
   :focus-visible { outline: 2px solid var(--color-blush); outline-offset: 3px; border-radius: 6px; }
-  ::selection { background: var(--color-blush); color: var(--color-plum); }
+  ::selection { background: var(--color-blush); color: #fff; }
   em { font-style: normal; }
-  * { scrollbar-color: #e6a9a2 transparent; }
+  * { scrollbar-color: #9fb6cc transparent; }
 }
 
 @layer components {
@@ -146,9 +152,9 @@
     -webkit-tap-highlight-color: transparent;
   }
   .btn:active { transform: scale(0.97); }
-  .btn-primary { background: var(--ink); color: var(--bg); }
-  .btn-primary:hover { background: #ffffff; }
-  .btn-ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px rgb(255 243 239 / 0.5); }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); }
+  .btn-primary:hover { background: #a8141f; }
+  .btn-ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px rgb(20 35 58 / 0.45); }
   .btn-ghost:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 
   .card { background: var(--surface); border-radius: var(--radius-card); border: 1px solid var(--line); box-shadow: var(--shadow-card); }
@@ -178,12 +184,11 @@
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-lift);
   color: var(--ink);
-  --surface: #2a1820;
 }
 .denim { background: var(--bg-alt); color: var(--ink); }
 .display-xl { font-stretch: 75%; font-weight: 900; letter-spacing: -0.01em; line-height: 0.86; }
 /* The poster title: condensed, enormous, one line per thought */
-.poster-title { font-family: var(--font-sans); font-stretch: 75%; font-weight: 900; line-height: 0.84; letter-spacing: -0.012em; text-transform: uppercase; color: var(--ink); text-wrap: balance; }
+.poster-title { font-family: var(--font-sans); font-stretch: 75%; font-weight: 900; line-height: 0.84; letter-spacing: -0.012em; text-transform: uppercase; color: var(--title); text-wrap: balance; }
 /* On the poster there are no boxes: a "card" or "glass" panel is a
    billing block, a thin cream rule with the copy hanging under it. */
 .card, .glass { background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; padding-inline: 0 !important; padding-bottom: 0 !important; }
@@ -192,7 +197,7 @@
    outline copy sits over it, so the object looks threaded through the letters. */
 .title-pair { display: grid; }
 .title-pair > * { grid-area: 1 / 1; position: relative; z-index: 1; }
-.title-pair > .title-ghost { z-index: 3; pointer-events: none; user-select: none; color: transparent; -webkit-text-stroke: max(1px, 0.008em) var(--ink); }
+.title-pair > .title-ghost { z-index: 3; pointer-events: none; user-select: none; color: transparent; -webkit-text-stroke: max(1px, 0.008em) var(--title); }
 /* The billing block: a thin cream rule, then small, tall, quiet copy */
 .billing { border-top: 1px solid var(--line); padding-top: 1rem; }
 
@@ -244,8 +249,7 @@ html.lenis, html.lenis body { height: auto; }
 .agree-dot:nth-of-type(5) { --s: 3.8rem; }
 .agree-dot:hover, .agree-dot:focus-visible { border-color: var(--color-blush); transform: scale(1.06); }
 .agree-dot[aria-checked='true'], .agree-dot.is-picked {
-  color: var(--color-plum); border-color: var(--color-blush); background: var(--color-blush); transform: scale(1.06);
-  
+  color: #fff; border-color: var(--color-blush); background: var(--color-blush); transform: scale(1.06);
 }
 .agree-ends { display: flex; justify-content: space-between; margin-top: 0.6rem; font-size: 0.85rem; font-weight: 500; color: var(--muted); }
 .agree:has(.agree-dot:nth-of-type(1):hover) .agree-fill { width: 0%; }
@@ -260,7 +264,6 @@ html.lenis, html.lenis body { height: auto; }
 .pair-card[aria-pressed='true'] { border-color: var(--t) !important; background: color-mix(in oklab, var(--t) 16%, var(--panel)); box-shadow: 0 0 48px -16px var(--t); }
 .pair-glow { display: none; }
 
-body:has(.backdrop) { background-color: var(--bg); }
 
 /* Keep tabbed-to elements clear of the sticky header (and the report's section bar) */
 html:has(nav[aria-label='Report sections']) { scroll-padding-top: 8.5rem; }

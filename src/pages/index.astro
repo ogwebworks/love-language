@@ -25,10 +25,19 @@ const faq = [
   path="/"
   bodyClass="has-stage"
 >
-  <div class="sweep" aria-hidden="true"></div>
+  <div class="sun" aria-hidden="true"></div>
   <div class="stage" aria-hidden="true" data-stage>
     <canvas data-stage-canvas></canvas>
   </div>
+
+  <nav class="rail" aria-label="The five love languages" data-rail>
+    <span class="rail-line" aria-hidden="true"><span class="rail-fill"></span><span class="rail-dot"></span></span>
+    <ol>
+      {LANGUAGE_LIST.map((l) => (
+        <li><a href={`#lang-${l.id}`} data-rail-link><i style={`background:${l.color}`}></i>{l.short}</a></li>
+      ))}
+    </ol>
+  </nav>
 
   <div class="stage-content">
     <Hero />
@@ -99,22 +108,37 @@ const faq = [
 </script>
 
 <style>
-  /* Layers: red sweep (z 0) → poster titles (z 1) → 3D key art (z 2) → copy (z 3) → rest of page (z 4) */
-  .sweep { position: fixed; inset: 0; z-index: 0; pointer-events: none;
-    background: radial-gradient(120% 90% at 50% 45%, #c62a3a 0%, var(--stage-bg) 45%, #7d1220 100%); }
+  /* Layers: sky (body) + sun (z 0) → poster titles (z 1) → 3D key art (z 2) → copy (z 3) → rest of page (z 4) */
+  /* The sun sets as you read: high and white at the hero, low and gold by the last poster.
+     --day (0 → 1) is the scroll position, set by scripts/home-stage.ts. */
+  .sun { --day: 0; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(42vmax 42vmax at 78% calc(6% + var(--day) * 82%), rgb(255 250 235 / 0.95), rgb(255 226 168 / calc(0.25 + var(--day) * 0.35)) 38%, transparent 70%); }
+  /* Rail: where you are in the day, top to bottom */
+  .rail { position: fixed; z-index: 6; right: max(1.5vw, 0.75rem); top: 50%; translate: 0 -50%; display: none; transition: opacity 400ms; }
+  @media (min-width: 1100px) { .rail { display: flex; gap: 0.9rem; } }
+  .rail.is-off { opacity: 0; pointer-events: none; }
+  .rail-line { position: relative; width: 2px; border-radius: 2px; background: var(--line); }
+  .rail-fill { position: absolute; inset: 0 0 auto 0; height: calc(var(--day, 0) * 100%); background: var(--title); border-radius: 2px; }
+  .rail-dot { position: absolute; left: 50%; top: calc(var(--day, 0) * 100%); width: 0.9rem; height: 0.9rem; translate: -50% -50%; border-radius: 50%; background: var(--color-gold); box-shadow: 0 0 0 3px var(--title), 0 0 18px 4px rgb(255 207 107 / 0.8); }
+  .rail ol { display: grid; gap: 1.6rem; padding-block: 0.2rem; }
+  .rail a { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; font-weight: 600; color: var(--muted); text-decoration: none; transition: color 200ms, translate 300ms var(--ease-out-expo); }
+  .rail a i { width: 0.5rem; height: 0.5rem; border-radius: 50%; opacity: 0.5; transition: opacity 200ms, scale 300ms var(--ease-spring); }
+  .rail a:hover, .rail a[aria-current='step'] { color: var(--ink); }
+  .rail a[aria-current='step'] { translate: -0.3rem 0; }
+  .rail a[aria-current='step'] i { opacity: 1; scale: 1.5; }
   .stage { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
   .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1400ms var(--ease-out-expo); }
   .stage.is-live canvas { opacity: 1; }
   .stage-content { position: relative; }
   [data-stage-exit] { height: 12svh; }
-  .after { position: relative; z-index: 4; background: var(--bg); }
+  .after { position: relative; z-index: 4; }
   .compare { padding-top: 1.25rem; border-top: 1px solid var(--line); }
   .compare-row { display: grid; grid-template-columns: 10rem minmax(0, 1fr); align-items: center; gap: 1rem; }
   .compare-row + .compare-row { margin-top: 1rem; }
   @media (max-width: 480px) { .compare-row { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; } }
   .key { display: inline-block; width: 1rem; height: 0.4rem; border-radius: 1rem; background: var(--ink); margin-right: 0.45rem; vertical-align: middle; }
   .key-b { opacity: 0.45; }
-  .science-band { margin-top: 1rem; padding-block: clamp(4rem, 8vw, 7rem); background: var(--bg-alt); border-block: 1px solid var(--line); }
+  .science-band { margin-top: 1rem; padding-block: clamp(4rem, 8vw, 7rem); border-block: 1px solid var(--line); }
   .science { display: grid; gap: 2rem; }
   .final-h { font-size: clamp(4.5rem, 19vw, 16rem); }
 </style>

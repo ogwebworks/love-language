@@ -14,6 +14,9 @@ const canvas = document.querySelector<HTMLCanvasElement>('[data-stage-canvas]');
 const hero = document.querySelector<HTMLElement>('[data-stage-hero]');
 const steps = [...document.querySelectorAll<HTMLElement>('[data-stage-step]')];
 const exit = document.querySelector<HTMLElement>('[data-stage-exit]');
+const sun = document.querySelector<HTMLElement>('.sun');
+const rail = document.querySelector<HTMLElement>('[data-rail]');
+const railLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-rail-link]')];
 
 let lenis: Lenis | null = null;
 if (!reduced) {
@@ -68,6 +71,12 @@ const update = () => {
   stage?.setActive(fade < 1);
   const now = Math.round(p);
   steps.forEach((s, i) => s.toggleAttribute('data-active', now === i + 1));
+  // one day, top to bottom: the sun and the rail follow the same number
+  const day = Math.min(1, Math.max(0, (p - 1) / 4));
+  sun?.style.setProperty('--day', String(Math.min(1, p / 5)));
+  rail?.style.setProperty('--day', String(day));
+  rail?.classList.toggle('is-off', p < 0.5 || fade > 0.5);
+  railLinks.forEach((a, i) => { if (now === i + 1) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
 };
 
 measure();
