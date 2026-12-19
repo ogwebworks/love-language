@@ -23,15 +23,14 @@ const PLAUSIBLE = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN;
 const PLAUSIBLE_SRC = import.meta.env.PUBLIC_PLAUSIBLE_SRC || 'https://plausible.io/js/script.tagged-events.js';
 ---
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <!-- Theme + motion flags before first paint (no FOUC, no CLS) -->
+    <!-- Motion flags before first paint (no FOUC, no CLS) -->
     <script is:inline>
       (function () {
         var d = document.documentElement;
-        try { var t = localStorage.getItem('lll-theme'); if (t === 'dark' || t === 'light') d.dataset.theme = t; } catch (e) {}
         d.classList.add('js');
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
           d.classList.add('motion-ok');
@@ -43,11 +42,12 @@ const PLAUSIBLE_SRC = import.meta.env.PUBLIC_PLAUSIBLE_SRC || 'https://plausible
       })();
     </script>
     <link rel="preload" href="/fonts/mona-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin />
     {preloadImage && (
       <link rel="preload" as="image" href={preloadImage.href} imagesrcset={preloadImage.srcset} imagesizes={preloadImage.sizes} type={preloadImage.type} fetchpriority="high" />
     )}
     <SEO {...seo} />
-    <meta name="theme-color" content="#FAF9F5" />
+    <meta name="theme-color" content="#13090F" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />

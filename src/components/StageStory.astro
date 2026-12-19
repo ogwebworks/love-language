@@ -1,0 +1,61 @@
+---
+/**
+ * The five languages, told on the 3D stage. Each step is a full screen; the
+ * fixed stage canvas (pages/index.astro) frames that language's object while
+ * its step is in view. Without WebGL the text reads as a plain list.
+ */
+import { LANGUAGE_LIST } from '../data/languages';
+const objects: Record<string, string> = {
+  words: 'A boombox. Some people need to hear it, out loud and often.',
+  time: 'A cup of tea. Ten unhurried minutes, phones face down.',
+  gifts: 'Flowers in a glass vase. Proof someone thought of you while you were apart.',
+  acts: 'A dish someone made. The chore done before you had to ask.',
+  touch: 'A velvet sofa. Close enough that your shoulders touch.',
+};
+---
+<section class="story" aria-labelledby="story-h">
+  <div class="container-page story-intro">
+    <h2 id="story-h" class="text-h2 reveal">Five ways people feel loved</h2>
+    <p class="reveal">Most people value all five. Your result shows the order they come in for you, and whether you give love the same way you like to receive it.</p>
+  </div>
+  {LANGUAGE_LIST.map((l) => (
+    <article class="step" data-stage-step aria-labelledby={`step-${l.id}`} style={`--lamp:${l.color};--lamp-ink:var(--color-${l.id}-ink)`}>
+      <div class="container-page">
+        <div class="step-card">
+          <p class="step-object">{objects[l.id]}</p>
+          <h3 id={`step-${l.id}`} class="step-name">{l.name}</h3>
+          <p class="step-tag">{l.tagline}</p>
+          <p class="step-body">{l.summary}</p>
+          <a href={`/${l.slug}/`} class="step-link">Read the guide to {l.short.toLowerCase()}</a>
+        </div>
+      </div>
+    </article>
+  ))}
+</section>
+
+<style>
+  .story { position: relative; }
+  .story-intro { padding-block: 22svh 6svh; }
+  .story-intro p { margin-top: 1.25rem; max-width: 34rem; font-size: var(--text-lead); color: var(--muted); }
+  .step { min-height: 100svh; display: grid; align-items: center; }
+  @media (max-width: 1023px) { .step { align-items: end; padding-bottom: 6svh; } }
+  .step-card { max-width: 28rem; padding: clamp(1.25rem, 3vw, 2rem); border-radius: var(--radius-xl);
+    background: color-mix(in srgb, var(--bg) 80%, transparent); border: 1px solid var(--line); }
+  @media (min-width: 1024px) { .step-card { background: none; border: 0; padding: 0; } }
+  .step-object { font-size: 0.95rem; color: var(--lamp-ink); }
+  .step-name { margin-top: 0.75rem; font-family: var(--font-serif); font-weight: 400; font-size: clamp(2.6rem, 1.6rem + 3.6vw, 4.8rem); line-height: 0.95; letter-spacing: -0.02em; }
+  .step-tag { margin-top: 1rem; font-size: 1.15rem; font-weight: 600; }
+  .step-body { margin-top: 0.6rem; line-height: 1.6; color: var(--muted); }
+  .step-link { display: inline-block; margin-top: 1.25rem; color: var(--ink); text-decoration: underline; text-decoration-color: var(--lamp); text-decoration-thickness: 2px; font-weight: 500; }
+  .step-link:hover { color: var(--lamp-ink); }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .step-card { animation: step-in linear both; animation-timeline: view(); animation-range: cover 10% cover 90%; }
+    }
+  }
+  @keyframes step-in {
+    0% { opacity: 0; transform: translateY(3rem); }
+    25%, 75% { opacity: 1; transform: none; }
+    100% { opacity: 0; transform: translateY(-3rem); }
+  }
+</style>

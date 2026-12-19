@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import RisoKnot from '../../components/RisoKnot.astro';
 import FAQ from '../../components/FAQ.astro';
 const faq = [
   { q: 'Is the couples love language test free?', a: 'Yes. Both partners take the same free test and the comparison is free too. No accounts, no email.' },
@@ -8,6 +7,7 @@ const faq = [
   { q: 'How long does the couples link last?', a: 'Couples links expire automatically after 90 days. Results links last a year.' },
   { q: 'Does a mismatch mean we’re incompatible?', a: 'No. Research hasn’t found that matching love languages reliably predicts happier relationships. Gaps are simply things to talk about — see <a href="/science/">what the science says</a>.' },
 ];
+import ObjectStage from '../../components/ObjectStage.astro';
 ---
 <BaseLayout
   title="Couples Love Language Test — Compare With Your Partner"
@@ -18,9 +18,9 @@ const faq = [
       <p class="eyebrow">Couples mode</p>
       <h1 class="mt-3 text-h1">Compare love languages with your partner</h1>
       <p class="mt-6 text-lead text-[var(--muted)]">You take the test, your partner takes the test, and you both get one shared view of how you give and receive care — privately, with no accounts.</p>
-      <a href="/test/" class="btn btn-primary mt-8 !min-h-14 !px-8 text-lg" data-magnetic>Start with your test →</a>
+      <a href="/test/" class="btn btn-primary mt-8 !min-h-14 !px-8 text-lg" data-magnetic>Start with your test</a>
     </div>
-    <div class="mx-auto w-full max-w-md"><RisoKnot printIn label="Five ink ribbons overlapping into a heart" /></div>
+    <ObjectStage id="touch" color="#A98BE6" class="mx-auto w-full max-w-md" />
   </section>
 
   <section class="container-page" aria-labelledby="steps-h">

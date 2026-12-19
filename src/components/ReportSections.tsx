@@ -150,7 +150,7 @@ export function SelfRadar({ result }: { result: Result }) {
             </g>
           );
         })}
-        <m.polygon points={poly('receiving')} fill="#F15060" fillOpacity={0.25} stroke="#F15060" strokeWidth={2.5} strokeLinejoin="round"
+        <m.polygon points={poly('receiving')} fill="#F2473B" fillOpacity={0.25} stroke="#F2473B" strokeWidth={2.5} strokeLinejoin="round"
           style={{ transformOrigin: `${c}px ${c}px` }} variants={{ hidden: reduce ? { opacity: 0 } : { scale: 0, opacity: 0 }, show: { scale: 1, opacity: 1 } }} transition={{ duration: 1, ease: EXPO }} />
         <m.polygon points={poly('giving')} fill="none" stroke="var(--ink)" strokeWidth={2} strokeDasharray="6 5" strokeLinejoin="round"
           variants={{ hidden: reduce ? { opacity: 0 } : { pathLength: 0, opacity: 0 }, show: { pathLength: 1, opacity: 1 } }} transition={{ duration: 1.4, delay: 0.4, ease: EXPO }} />
@@ -160,7 +160,7 @@ export function SelfRadar({ result }: { result: Result }) {
         })}
       </m.svg>
       <div className="mt-2 flex gap-5 text-sm text-[var(--muted)]">
-        <span className="flex items-center gap-2"><span className="h-2.5 w-6 rounded-full bg-[#F15060]" /> Receive</span>
+        <span className="flex items-center gap-2"><span className="h-2.5 w-6 rounded-full bg-[#F2473B]" /> Receive</span>
         <span className="flex items-center gap-2"><span className="h-0 w-6 border-t-2 border-dashed border-[var(--ink)]" /> Give</span>
       </div>
     </div>

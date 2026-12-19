@@ -79,7 +79,7 @@ export default function ResultView() {
           <div className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
             <div>
               <m.p className="eyebrow" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: intro ? 3 : 0.1 }}>Your love style, just for fun</m.p>
-              <h2 id="arch-h" className="display-xl riso-print mt-3 text-[clamp(2.9rem,1.4rem+5.4vw,6.6rem)]">
+              <h2 id="arch-h" className="display-xl mt-3 text-[clamp(2.9rem,1.4rem+5.4vw,6.6rem)]">
                 {arch.name.split(' ').map((w, i) => (
                   <m.span key={i} className="mr-[0.25em] inline-block" initial={reduce ? false : { opacity: 0, y: '0.6em', rotateX: -70, filter: 'blur(10px)' }}
                     animate={{ opacity: 1, y: 0, rotateX: 0, filter: 'blur(0px)' }} transition={{ duration: 1, ease: EXPO, delay: (intro ? 3 : 0.2) + i * 0.1 }}>{w}</m.span>

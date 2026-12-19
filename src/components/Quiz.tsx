@@ -15,7 +15,7 @@ const MILESTONES: Record<number, string> = {
   20: 'Two thirds there. Keep going!',
   29: 'Last one. Make it count ✨',
 };
-const BURST_COLORS = ['#F15060', '#FFE800', '#FF48B0', '#00A95C', '#0078BF'];
+const BURST_COLORS = ['#F2473B', '#F6B800', '#EC5AA0', '#16A86E', '#A98BE6'];
 const SPRING = { type: 'spring', stiffness: 260, damping: 24 } as const;
 const EXPO = [0.16, 1, 0.3, 1] as const;
 
@@ -302,7 +302,7 @@ function PairView({ item, value, onChoose, headingRef, hid, h2 }: {
   item: PairItem; value: Answer | undefined; onChoose: (a: Answer) => void; headingRef: React.RefObject<HTMLHeadingElement | null>; hid: string; h2: string;
 }) {
   const reduce = useReducedMotion();
-  const tint = { a: '#F15060', b: '#0078BF' } as const;
+  const tint = { a: '#F2473B', b: '#A98BE6' } as const;
   return (
     <fieldset aria-labelledby={hid}>
       <p className="eyebrow">This or that</p>

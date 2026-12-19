@@ -1,23 +1,21 @@
 ---
 /**
- * Hero — a riso poster. The headline is printed in two ink passes (blue-black
- * over a slightly misregistered pink); question 1 of the test sits on a printed
- * sheet so people can start immediately; the heart knot is printed in the five
- * love-language inks beside it. Answering Q1 saves it and continues at /test/.
+ * Hero: the night studio. The five objects stand in a row behind the copy
+ * (the stage canvas lives in pages/index.astro); question 1 of the test sits
+ * on a raised panel so people start straight away. Answering saves it and
+ * opens /test/.
  */
 import quiz from '../data/quiz.json';
-import RisoKnot from './RisoKnot.astro';
 
 const first = quiz.items[0] as { id: string; text: string };
 const labels = quiz.scale.labels;
 ---
-<section class="hero" aria-labelledby="hero-h" data-hero>
+<section class="hero" aria-labelledby="hero-h" data-stage-hero>
   <div class="container-page hero-grid">
-    <h1 id="hero-h" class="hero-title">
-      <span class="riso-print hero-big">Free Love Language Test</span>
-      <span class="sr-only"> — </span>
-      <span class="hero-sub">No email. Results in 3 minutes.</span>
-    </h1>
+    <div class="hero-copy">
+      <h1 id="hero-h" class="hero-title word-rise"><span class="w" style="--i:0">Free</span> <span class="w" style="--i:1">love</span> <span class="w" style="--i:2">language</span> <span class="w" style="--i:3">test</span></h1>
+      <p class="hero-lead">How do you like to be loved, and how do you show it? Thirty questions, about three minutes, no email.</p>
+    </div>
 
     <form class="qs glass" action="/test/" method="get" data-quick-start aria-labelledby="qs-q">
       <div class="qs-top">
@@ -37,56 +35,27 @@ const labels = quiz.scale.labels;
       </div>
       <p class="qs-foot">Pick a number to start. Your answer carries over. <a href="/test/" class="link">Open the full test</a></p>
     </form>
-
-    <div class="hero-art">
-      <RisoKnot printIn label="Five overlapping ribbons in red, yellow, pink, green and blue ink, knotted into a heart — one ribbon per love language." />
-    </div>
-
-    <p class="hero-lead">
-      Thirty original questions about how you give and receive love. You get all five scores, a love style, and a private link to compare with your partner. Free, and nothing to sign up for.
-    </p>
   </div>
 </section>
 
 <style>
-  .hero { position: relative; overflow: hidden; }
-  .hero-grid {
-    display: grid; gap: 1.25rem 2.5rem; padding-block: 1.25rem 3rem;
-    grid-template-areas: 'title' 'qs' 'art' 'lead';
-  }
+  .hero { position: relative; }
+  .hero-grid { display: grid; gap: 1.25rem; padding-block: 30svh 3rem; }
   @media (min-width: 1024px) {
-    .hero-grid {
-      min-height: calc(100svh - 4rem); align-content: center; padding-block: 2rem;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-      grid-template-areas: 'title title' 'qs art' 'lead art';
-      align-items: start;
-    }
+    .hero-grid { min-height: calc(100svh - 4rem); align-content: center; grid-template-columns: minmax(0, 33rem); gap: 1.75rem; padding-block: 2rem 4rem; }
   }
-  .hero-title { grid-area: title; margin: 0; position: relative; z-index: 2; }
-  .hero-big { display: block; font-size: clamp(2.9rem, 1rem + 7.4vw, 8.25rem); font-stretch: 125%; font-weight: 820; line-height: 0.86; letter-spacing: -0.04em; max-width: 12ch; }
-  .hero-sub { display: block; margin-top: 1.1rem; font-size: clamp(1.15rem, 0.95rem + 0.8vw, 1.6rem); font-stretch: 112%; font-weight: 650; letter-spacing: -0.01em; color: var(--ink); }
+  .hero-title { margin: 0; font-size: clamp(3rem, 1.6rem + 5.6vw, 6.6rem); line-height: 0.9; letter-spacing: -0.02em; }
+  .hero-lead { margin-top: 1rem; max-width: 30rem; font-size: var(--text-lead); line-height: 1.5; color: var(--muted); }
 
-  .hero-art { grid-area: art; position: relative; width: min(100%, 34rem); justify-self: center; margin-top: -1rem; }
-  @media (min-width: 1024px) { .hero-art { margin-top: -10rem; justify-self: end; } }
-  .hero-lead { grid-area: lead; max-width: 34rem; font-size: 1.075rem; line-height: 1.6; color: var(--muted); }
-
-  .qs { grid-area: qs; position: relative; z-index: 3; width: min(100%, 33rem); padding: clamp(1.1rem, 2.4vw, 1.75rem); }
+  .qs { position: relative; width: min(100%, 31rem); padding: clamp(1.15rem, 2.4vw, 1.75rem); }
   .qs-top { display: flex; align-items: center; gap: 1rem; }
-  .qs-badge { font-size: 0.9rem; font-weight: 650; white-space: nowrap; }
-  .qs-bar { flex: 1; height: 4px; background: var(--line); }
-  .qs-bar span { display: block; width: 3.3%; height: 100%; background: var(--color-gifts); transition: width 500ms var(--ease-out-expo); }
-  .qs-question { margin-top: 1rem; font-size: clamp(1.3rem, 1.05rem + 1vw, 1.9rem); font-stretch: 110%; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
+  .qs-badge { font-size: 0.9rem; font-weight: 600; white-space: nowrap; color: var(--muted); }
+  .qs-bar { position: relative; flex: 1; height: 2px; border-radius: 2px; background: rgb(246 236 232 / 0.14); overflow: hidden; }
+  .qs-bar span { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--color-blush); transition: width 400ms var(--ease-out-expo); }
+  .qs-bar.is-on span { width: 3.33%; }
+  .qs-question { margin-top: 1rem; font-family: var(--font-serif); font-size: clamp(1.7rem, 1.3rem + 1.3vw, 2.35rem); line-height: 1.08; letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; }
   .qs-foot { margin-top: 1.1rem; font-size: 0.9rem; color: var(--muted); }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-big { animation: title-print 900ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both; }
-    :global(html.is-loading) .hero-big { animation-play-state: paused; }
-  }
-  @keyframes title-print {
-    from { text-shadow: 0.16em -0.1em 0 var(--misreg); opacity: 0.01; }
-    30% { opacity: 1; }
-    to { text-shadow: 0.035em 0.03em 0 var(--misreg); opacity: 1; }
-  }
 </style>
 
 <script>
@@ -110,10 +79,9 @@ const labels = quiz.scale.labels;
     btn.setAttribute('aria-checked', 'true');
     const fill = form.querySelector<HTMLElement>('.agree-fill');
     if (fill) fill.style.width = `${(v - 1) * 25}%`;
-    const bar = form.querySelector<HTMLElement>('.qs-bar span');
-    if (bar) bar.style.width = '6.6%';
+    form.querySelector('.qs-bar')?.classList.add('is-on');
     try { sessionStorage.setItem('lll-quiz-v1', JSON.stringify({ answers: { q01: v }, index: 1 })); } catch {}
     track('test_start', { from: 'hero' });
-    setTimeout(() => location.assign(u('/test/')), 350);
+    setTimeout(() => location.assign(u('/test/')), 420);
   });
 </script>

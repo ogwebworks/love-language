@@ -1,8 +1,8 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import RisoKnot from '../components/RisoKnot.astro';
 import FAQ from '../components/FAQ.astro';
+import ObjectStage from '../components/ObjectStage.astro';
 import Icon from '../components/Icon.astro';
 import { LANGUAGE_LIST, LANGUAGES, type LanguageId } from '../data/languages';
 import { SITE, abs } from '../lib/site';
@@ -38,28 +38,21 @@ const article = {
 };
 const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 const others = LANGUAGE_LIST.filter((l) => l.id !== language);
+const objectId = lang ? lang.id : path.includes('couples') ? 'touch' : 'gifts';
 ---
 <BaseLayout title={title} description={description} ogType="article" jsonLd={[article]}>
   <article style={lang ? `--lang:${lang.color}` : ''}>
     <header class="container-page pt-10 sm:pt-14">
       <Breadcrumbs items={crumbs} />
-      <div class="mt-8 grid items-end gap-10 lg:grid-cols-[1.15fr_1fr]">
+      <div class="mt-8 grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
         <div>
-          {lang && (
-            <p class="eyebrow flex items-center gap-2" style={`color:var(--color-${lang.id}-ink)`}>
-              <span class="grid size-9 place-items-center rounded-full" style={`background:var(--color-${lang.id}-soft);color:var(--color-${lang.id}-ink)`}><Icon id={lang.id} size={20} /></span>
-              Love language guide
-            </p>
-          )}
-          <h1 class="mt-4 text-h1">{h1}</h1>
+          <h1 class="text-h1">{h1}</h1>
           <p class="mt-6 max-w-xl text-lead text-[var(--muted)]">{intro}</p>
           <p class="mt-6 text-sm text-[var(--muted)]">
             Updated <time datetime={updated.toISOString()}>{fmt(updated)}</time>. A {readingMinutes}-minute read by the {SITE.name} team.
           </p>
         </div>
-        <div class="mx-auto w-full max-w-md lg:max-w-none">
-          <RisoKnot printIn only={language} label={lang ? `${lang.name}, printed as one ribbon of ${lang.name.toLowerCase()} ink` : 'The five love languages printed as five overlapping ink ribbons'} />
-        </div>
+        <ObjectStage id={objectId} color={lang?.color} class="mx-auto w-full max-w-md lg:max-w-none" />
       </div>
     </header>
 
@@ -105,3 +98,4 @@ const others = LANGUAGE_LIST.filter((l) => l.id !== language);
     </section>
   </article>
 </BaseLayout>
+

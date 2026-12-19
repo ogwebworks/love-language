@@ -1,9 +1,5 @@
 ---
-/** Quiet shared backdrop for the test, result and couples pages: one faint riso print of the knot. */
-import RisoKnot from './RisoKnot.astro';
+/** Shared backdrop hook for the test, result and couples pages. The chart-paper grid on <body> carries the material, so this stays empty. */
 ---
-<div class="backdrop" aria-hidden="true"><div class="bd-knot"><RisoKnot /></div></div>
-<style>
-  .backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--bg); }
-  .bd-knot { position: absolute; right: -14vmin; bottom: -16vmin; width: 70vmin; opacity: 0.22; rotate: -12deg; }
-</style>
+<div class="backdrop" aria-hidden="true"></div>
+<style>.backdrop { display: none; }</style>

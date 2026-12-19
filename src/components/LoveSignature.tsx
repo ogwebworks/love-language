@@ -94,7 +94,7 @@ function SaveButton({ svgRef }: { svgRef: React.RefObject<SVGSVGElement | null> 
     const clone = svg.cloneNode(true) as SVGSVGElement;
     clone.setAttribute('width', '1200');
     clone.setAttribute('height', '1200');
-    clone.style.color = '#1E2757';
+    clone.style.color = '#1B2B4E';
     const xml = new XMLSerializer().serializeToString(clone).replace(/var\(--surface, #fff\)/g, '#ffffff');
     const img = new Image();
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
@@ -102,7 +102,7 @@ function SaveButton({ svgRef }: { svgRef: React.RefObject<SVGSVGElement | null> 
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 1200;
     const ctx = canvas.getContext('2d')!;
-    ctx.fillStyle = '#FAF9F5';
+    ctx.fillStyle = '#FDFDFA';
     ctx.fillRect(0, 0, 1200, 1200);
     ctx.drawImage(img, 0, 0, 1200, 1200);
     canvas.toBlob((b) => {

@@ -1,69 +1,77 @@
 ---
 /**
- * "How it works" — a real three-step sequence, so it is numbered.
- * Each step shows a small printed proof of what you'll see.
+ * "How it works": a real three-step sequence, so it is numbered. Each step
+ * carries a small preview of what you will see. Steps rise in with native
+ * scroll-driven animation where the browser supports it.
  */
-const pt = (i: number, v: number) => {
-  const a = -Math.PI / 2 + (i / 5) * Math.PI * 2;
-  return `${(60 + Math.cos(a) * 50 * v).toFixed(1)},${(60 + Math.sin(a) * 50 * v).toFixed(1)}`;
-};
-const polyA = [0.9, 0.55, 0.4, 0.7, 0.95].map((v, i) => pt(i, v)).join(' ');
-const polyB = [0.5, 0.95, 0.6, 0.45, 0.7].map((v, i) => pt(i, v)).join(' ');
 const bars = [
-  ['Quality Time', 92, '#FFE800'], ['Words of Affirmation', 74, '#F15060'], ['Physical Touch', 61, '#0078BF'], ['Receiving Gifts', 48, '#FF48B0'], ['Acts of Service', 33, '#00A95C'],
+  ['Quality Time', 92, '#F6B800'], ['Words of Affirmation', 74, '#F2473B'], ['Physical Touch', 61, '#A98BE6'], ['Receiving Gifts', 48, '#EC5AA0'], ['Acts of Service', 33, '#16A86E'],
+] as const;
+const pair = [
+  ['Time', 92, 70, '#F6B800'], ['Words', 74, 40, '#F2473B'], ['Touch', 61, 88, '#A98BE6'],
 ] as const;
 ---
-<section id="how" class="container-page py-16 sm:py-24" aria-labelledby="how-h">
-  <h2 id="how-h" class="text-h2 max-w-2xl">How it works</h2>
-  <ol class="steps mt-10">
-    <li>
+<section id="how" class="container-page py-20 sm:py-32" aria-labelledby="how-h">
+  <h2 id="how-h" class="text-h2 max-w-2xl reveal">How it works</h2>
+  <ol class="steps mt-12">
+    <li class="reveal">
       <span class="num" aria-hidden="true">1</span>
       <h3 class="text-h3">Answer 30 questions</h3>
       <p>Some ask you to choose between two moments, some ask how true a sentence is for you. One per screen, about three minutes.</p>
       <div class="proof" aria-hidden="true">
-        <p class="font-bold leading-tight">“A sincere compliment can lift my mood for the rest of the day.”</p>
+        <p class="proof-q">“A sincere compliment can lift my mood for the rest of the day.”</p>
+        <div class="pbar"><span style="width:33%"></span></div>
         <div class="mt-4 flex items-center justify-between">
           {[1, 2, 3, 4, 5].map((n) => <span class:list={['pdot', n === 4 && 'on']} style={`--s:${1.4 + n * 0.22}rem`}>{n}</span>)}
         </div>
       </div>
     </li>
-    <li>
+    <li class="reveal">
       <span class="num" aria-hidden="true">2</span>
       <h3 class="text-h3">See your mix</h3>
       <p>All five scores, how you give love compared with how you like to receive it, and a love style built from your top two.</p>
       <div class="proof" aria-hidden="true">
         {bars.map(([n, v, c]) => (
-          <div class="mt-2 first:mt-0">
-            <div class="flex justify-between text-xs font-semibold"><span>{n}</span><span>{v}</span></div>
-            <div class="mt-1 h-2 bg-[var(--line)]"><div class="h-full" style={`width:${v}%;background:${c}`}></div></div>
+          <div class="mt-2.5 first:mt-0">
+            <div class="flex justify-between text-xs font-medium"><span>{n}</span><span class="tabular-nums">{v}</span></div>
+            <div class="mt-1 h-1.5 rounded-full bg-[var(--line)]"><div class="h-full rounded-full" style={`width:${v}%;background:${c}`}></div></div>
           </div>
         ))}
       </div>
     </li>
-    <li>
+    <li class="reveal">
       <span class="num" aria-hidden="true">3</span>
       <h3 class="text-h3">Compare with your partner</h3>
       <p>Send a private link. When they finish, you both see where you overlap, where you differ, and three small things to try.</p>
       <div class="proof" aria-hidden="true">
-        <svg viewBox="0 0 120 120" class="mx-auto w-40" style="isolation:isolate">
-          {[1, 0.66, 0.33].map((r) => <polygon points={[0, 1, 2, 3, 4].map((i) => pt(i, r)).join(' ')} fill="none" stroke="var(--line)" />)}
-          <polygon points={polyA} fill="#FF48B0" style="mix-blend-mode:multiply" />
-          <polygon points={polyB} fill="#0078BF" style="mix-blend-mode:multiply" opacity="0.85" />
-        </svg>
+        <div class="mb-3 flex gap-4 text-xs text-[var(--muted)]"><span><i class="key"></i>You</span><span><i class="key key-b"></i>Your partner</span></div>
+        {pair.map(([n, a, b, c]) => (
+          <div class="mt-2.5 first:mt-0">
+            <div class="text-xs font-medium">{n}</div>
+            <div class="mt-1 grid gap-1">
+              <div class="h-1.5 rounded-full" style={`width:${a}%;background:${c}`}></div>
+              <div class="h-1.5 rounded-full opacity-45" style={`width:${b}%;background:${c}`}></div>
+            </div>
+          </div>
+        ))}
       </div>
     </li>
   </ol>
-  <a href="/test/" class="btn btn-primary mt-12">Start the test</a>
+  <a href="/test/" class="btn btn-primary mt-14">Start the test</a>
 </section>
 
 <style>
-  .steps { display: grid; gap: 2.5rem 2rem; counter-reset: step; }
-  @media (min-width: 900px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+  .steps { display: grid; gap: 3rem 2rem; }
+  @media (min-width: 900px) { .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .steps li { display: flex; flex-direction: column; gap: 0.75rem; }
-  .steps p { color: var(--muted); line-height: 1.55; max-width: 34ch; }
-  .num { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--color-gold); color: var(--color-plum); font-weight: 800; font-stretch: 115%; font-size: 1.15rem; }
-  .proof { margin-top: auto; padding: 1.1rem; background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius-card); }
-  .steps li > .proof { margin-top: 0.75rem; }
-  .pdot { display: grid; place-items: center; width: var(--s); height: var(--s); border-radius: 50%; border: 2px solid var(--ink); font-size: 0.75rem; font-weight: 700; }
-  .pdot.on { background: var(--color-gifts); color: var(--color-plum); box-shadow: 2px 2px 0 var(--color-plum); }
+  .steps p { color: var(--muted); line-height: 1.6; max-width: 34ch; }
+  .num { font-family: var(--font-serif); font-size: 3.5rem; line-height: 0.9; color: var(--color-blush); }
+  .proof { margin-top: 0.75rem; padding: 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+  .proof-q { font-family: var(--font-serif); font-size: 1.35rem; line-height: 1.15; }
+  .pbar { margin-top: 0.9rem; height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  .pbar span { display: block; height: 100%; background: var(--color-blush); }
+  .pdot { display: grid; place-items: center; width: var(--s); height: var(--s); border-radius: 50%; border: 1px solid rgb(246 236 232 / 0.35); font-size: 0.75rem; font-weight: 600; }
+  .pdot.on { background: var(--color-blush); color: var(--color-plum); border-color: var(--color-blush); }
+  .key { display: inline-block; width: 0.9rem; height: 0.35rem; border-radius: 1rem; background: var(--ink); margin-right: 0.4rem; vertical-align: middle; }
+  .key-b { opacity: 0.45; }
 </style>

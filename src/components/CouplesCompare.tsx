@@ -18,8 +18,8 @@ type State =
   | { kind: 'ready'; a: Result; b: Result; side: 'a' | 'b' | null };
 
 const EXPO = [0.16, 1, 0.3, 1] as const;
-const A_COLOR = '#F15060';
-const B_COLOR = '#005B92';
+const A_COLOR = '#F2473B';
+const B_COLOR = '#6243AE';
 
 export default function CouplesCompare() {
   const [state, setState] = useState<State>({ kind: 'loading' });
@@ -71,7 +71,7 @@ function Waiting({ pairId, mine }: { pairId: string; mine: boolean }) {
         <p className="eyebrow">You’ve been invited</p>
         <h2 className="mt-3 font-display text-h2">Your partner wants to compare love languages</h2>
         <p className="mx-auto mt-4 max-w-md text-[var(--muted)]">Take the free 3-minute test. When you finish, you’ll both see where you overlap and where you differ. No sign-up, no names.</p>
-        <a href={u(`/test/?pair=${pairId}`)} className="btn btn-primary mt-8 !min-h-14 !px-8 text-lg">Start the test →</a>
+        <a href={u(`/test/?pair=${pairId}`)} className="btn btn-primary mt-8 !min-h-14 !px-8 text-lg">Start the test</a>
       </div>
     );
   return (

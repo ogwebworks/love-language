@@ -10,14 +10,14 @@ import { join } from 'node:path';
 const DIR = 'public/images';
 mkdirSync(DIR, { recursive: true });
 const SPECS = {
-  'hero-couple-kitchen': [1600, 1067, ['#F15060', '#FFE800', '#FFE0F1']],
-  'quality-time-walk': [1600, 2000, ['#FFE800', '#FAF9F5', '#FFE0F1']],
-  'words-note-mirror': [1600, 2000, ['#F15060', '#FDE0E3', '#FAF9F5']],
-  'gifts-small-box': [1600, 2000, ['#FF48B0', '#FFE0F1', '#FFE800']],
-  'acts-coffee-morning': [1600, 2000, ['#00A95C', '#D7F2E3', '#FFE800']],
-  'touch-hands-sofa': [1600, 2000, ['#0078BF', '#D9ECF8', '#FFE0F1']],
-  'couples-phone-compare': [1600, 1067, ['#0078BF', '#F15060', '#FAF9F5']],
-  'science-desk': [1600, 1067, ['#1E2757', '#A9ADC8', '#FFE800']],
+  'hero-couple-kitchen': [1600, 1067, ['#F2473B', '#F6B800', '#FCE2EF']],
+  'quality-time-walk': [1600, 2000, ['#F6B800', '#FDFDFA', '#FCE2EF']],
+  'words-note-mirror': [1600, 2000, ['#F2473B', '#FDE3E1', '#FDFDFA']],
+  'gifts-small-box': [1600, 2000, ['#EC5AA0', '#FCE2EF', '#F6B800']],
+  'acts-coffee-morning': [1600, 2000, ['#16A86E', '#D9F2E6', '#F6B800']],
+  'touch-hands-sofa': [1600, 2000, ['#A98BE6', '#ECE5FA', '#FCE2EF']],
+  'couples-phone-compare': [1600, 1067, ['#A98BE6', '#F2473B', '#FDFDFA']],
+  'science-desk': [1600, 1067, ['#1B2B4E', '#B9C4DA', '#F6B800']],
 };
 
 const svg = (w, h, [a, b, c]) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">

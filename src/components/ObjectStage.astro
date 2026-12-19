@@ -1,0 +1,42 @@
+---
+/**
+ * One love-language object on a turntable under its lamp (3D, lib/stage.ts).
+ * Loads when the box nears the viewport; decorative, so hidden from AT.
+ */
+import type { LanguageId } from '../data/languages';
+export interface Props { id: LanguageId; color?: string; class?: string }
+const { id, color, class: cls = '' } = Astro.props;
+---
+<div class:list={['object-stage', cls]} aria-hidden="true" data-object={id} style={color ? `--lamp:${color}` : undefined}>
+  <canvas data-object-canvas></canvas>
+</div>
+
+<style>
+  .object-stage { position: relative; aspect-ratio: 1; border-radius: var(--radius-xl); overflow: hidden;
+    background: radial-gradient(60% 40% at 50% 78%, color-mix(in oklab, var(--lamp, #f2b8a8) 22%, transparent), transparent 70%), #13090f;
+    border: 1px solid var(--line); }
+  .object-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1200ms var(--ease-out-expo); }
+  .object-stage.is-live canvas { opacity: 1; }
+</style>
+
+<script>
+  // One object on a turntable, loaded once the box is near the viewport.
+  const box = document.querySelector<HTMLElement>('[data-object]');
+  const canvas = box?.querySelector<HTMLCanvasElement>('[data-object-canvas]');
+  if (box && canvas) {
+    const io = new IntersectionObserver(async ([e]) => {
+      if (!e?.isIntersecting) return;
+      io.disconnect();
+      const { createStage, webglOK } = await import('../lib/stage');
+      if (!webglOK()) return;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const stage = createStage(canvas, { base: document.documentElement.dataset.base ?? '/', only: box.dataset.object as never, reduced, onModel: () => box.classList.add('is-live') });
+      new IntersectionObserver(([v]) => stage.setActive(Boolean(v?.isIntersecting))).observe(box);
+      if (!reduced && matchMedia('(pointer: fine)').matches) {
+        box.addEventListener('pointermove', (ev) => { const r = box.getBoundingClientRect(); stage.setPointer((ev.clientX - r.left) / r.width - 0.5, 0.5 - (ev.clientY - r.top) / r.height); });
+        box.addEventListener('pointerleave', () => stage.setPointer(0, 0));
+      }
+    }, { rootMargin: '200px' });
+    io.observe(box);
+  }
+</script>

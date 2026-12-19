@@ -2,9 +2,11 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import ScrollStory from '../components/ScrollStory.astro';
-import LanguageCards from '../components/LanguageCards.astro';
+import StageStory from '../components/StageStory.astro';
 import FAQ from '../components/FAQ.astro';
-import Manifesto from '../components/Manifesto.astro';
+import { LANGUAGE_LIST } from '../data/languages';
+const sample = [92, 74, 61, 48, 33];
+const partner = [70, 40, 88, 55, 64];
 
 const faq = [
   { q: 'Is this love language test really free?', a: 'Yes. The full test, your results, the share card and couples mode are all free. There’s no paywall and no email required to see your results.' },
@@ -21,77 +23,107 @@ const faq = [
   title="Free Love Language Test — No Email, Results in 3 Minutes"
   description="Take the free love language test: 30 original questions, results in 3 minutes, no email. See all 5 scores, giving vs receiving, and compare with your partner."
   path="/"
+  bodyClass="has-stage"
 >
-  <Hero />
-
-  <Manifesto />
-
-  <LanguageCards />
-
-  <ScrollStory />
-
-  <section class="container-page py-20 sm:py-28" aria-labelledby="couples-h">
-    <div class="grid items-center gap-12 lg:grid-cols-[1fr_1.1fr]">
-      <figure class="overlap" aria-hidden="true">
-        <span class="ov ov-a"></span>
-        <span class="ov ov-b"></span>
-        <figcaption><span>You</span><span>Where you overlap</span><span>Your partner</span></figcaption>
-      </figure>
-      <div>
-        <h2 id="couples-h" class="text-h2">Take it with your partner</h2>
-        <p class="mt-5 max-w-xl text-lead text-[var(--muted)]">
-          Send one private link. When your partner finishes, you both see your two profiles laid over each other: where you match, where you differ most, and three small things to try this week.
-        </p>
-        <p class="mt-4 max-w-xl text-[var(--muted)]">No accounts and no names. The link holds two sets of scores and expires after 90 days.</p>
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a href="/test/" class="btn btn-primary">Take the test first</a>
-          <a href="/couples/" class="btn btn-ghost">How couples mode works</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="container-page" aria-labelledby="science-h">
-    <div class="science">
-      <h2 id="science-h" class="text-h2">What the research actually says</h2>
-      <div class="grid gap-8 md:grid-cols-[1.3fr_1fr]">
-        <p class="text-lead">
-          A 2024 review in <cite>Current Directions in Psychological Science</cite> found that most people value all five ways of showing love, and that couples who “match” aren’t clearly happier. So we show your whole mix, and treat it as the start of a conversation rather than a label.
-        </p>
-        <div class="self-end">
-          <a href="/science/" class="btn btn-ghost">Read our summary of the review</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="container-page mt-24 max-w-4xl">
-    <FAQ items={faq} />
+  <div class="stage" aria-hidden="true" data-stage>
+    <div class="stage-poster"></div>
+    <canvas data-stage-canvas></canvas>
+    <div class="stage-scrim"></div>
   </div>
 
-  <section class="container-page mt-24" aria-labelledby="final-h">
-    <h2 id="final-h" class="display-xl riso-print max-w-[14ch] text-[clamp(2.4rem,1rem+5vw,6rem)]">Three minutes. Thirty questions. Your mix.</h2>
-    <a href="/test/" class="btn btn-primary mt-10 !min-h-14 !px-8 text-lg">Start the test</a>
-  </section>
+  <div class="stage-content">
+    <Hero />
+    <StageStory />
+    <div data-stage-exit></div>
+  </div>
+
+  <div class="after">
+    <ScrollStory />
+
+    <section class="container-page py-20 sm:py-28" aria-labelledby="couples-h">
+      <div class="grid items-center gap-12 lg:grid-cols-[1fr_1.1fr]">
+        <figure class="compare reveal" aria-label="Example couples comparison with sample scores">
+          <div class="mb-5 flex gap-5 text-sm text-[var(--muted)]"><span><i class="key"></i>You</span><span><i class="key key-b"></i>Your partner</span></div>
+          {LANGUAGE_LIST.map((l, i) => (
+            <div class="compare-row">
+              <span class="text-sm">{l.name}</span>
+              <div class="grid gap-1.5">
+                <div class="h-2 rounded-full" style={`width:${sample[i]}%;background:${l.color}`}></div>
+                <div class="h-2 rounded-full opacity-45" style={`width:${partner[i]}%;background:${l.color}`}></div>
+              </div>
+            </div>
+          ))}
+          <figcaption class="mt-5 text-xs text-[var(--muted)]">Sample scores</figcaption>
+        </figure>
+        <div class="reveal">
+          <h2 id="couples-h" class="text-h2">Take it with your partner</h2>
+          <p class="mt-5 max-w-xl text-lead text-[var(--muted)]">
+            Send one private link. When your partner finishes, you both see your two profiles side by side: where you match, where you differ most, and three small things to try this week.
+          </p>
+          <p class="mt-4 max-w-xl text-[var(--muted)]">No accounts and no names. The link holds two sets of scores and expires after 90 days.</p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href="/test/" class="btn btn-primary">Take the test first</a>
+            <a href="/couples/" class="btn btn-ghost">How couples mode works</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="science-band" aria-labelledby="science-h">
+      <div class="container-page science reveal">
+        <h2 id="science-h" class="text-h2">What the research actually says</h2>
+        <div class="grid gap-8 md:grid-cols-[1.3fr_1fr]">
+          <p class="text-lead">
+            A 2024 review in <cite>Current Directions in Psychological Science</cite> found that most people value all five ways of showing love, and that couples who “match” aren’t clearly happier. So we show your whole mix, and treat it as the start of a conversation rather than a label.
+          </p>
+          <div class="self-end">
+            <a href="/science/" class="btn btn-ghost">Read our summary of the review</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container-page mt-24 max-w-4xl">
+      <FAQ items={faq} />
+    </div>
+
+    <section class="container-page mt-24 final reveal" aria-labelledby="final-h">
+      <h2 id="final-h" class="final-h">Find your mix</h2>
+      <p class="mt-6 max-w-md text-lead text-[var(--muted)]">Thirty questions, about three minutes, and a result that’s yours to keep or share.</p>
+      <a href="/test/" class="btn btn-primary mt-8 !min-h-14 !px-8 text-lg">Start the test</a>
+    </section>
+  </div>
 </BaseLayout>
 
-<style>
-  /* Two inks overprinting: the overlap literally prints a third colour */
-  .overlap { position: relative; aspect-ratio: 1.45; max-width: 34rem; isolation: isolate; }
-  .ov { position: absolute; top: 4%; width: 58%; aspect-ratio: 1; border-radius: 50%; mix-blend-mode: multiply; }
-  :global([data-theme='dark']) .ov { mix-blend-mode: screen; }
-  .ov-a { left: 0; background: var(--color-gifts); }
-  .ov-b { right: 0; background: var(--color-touch); }
-  .overlap figcaption { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; font-weight: 650; font-size: 0.95rem; }
-  .overlap figcaption span:nth-child(2) { color: var(--muted); }
-  @media (prefers-reduced-motion: no-preference) {
-    .ov-a { animation: ov-in 1.1s var(--ease-out-expo) both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
-    .ov-b { animation: ov-in-b 1.1s var(--ease-out-expo) both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
-  }
-  @keyframes ov-in { from { transform: translateX(-14%); } to { transform: none; } }
-  @keyframes ov-in-b { from { transform: translateX(14%); } to { transform: none; } }
+<script>
+  import '../scripts/home-stage';
+</script>
 
-  .science { display: grid; gap: 2rem; padding: clamp(1.75rem, 4vw, 3.5rem); background: var(--color-gold); color: var(--color-plum); border-radius: var(--radius-xl); }
-  .science :global(.btn-ghost) { box-shadow: inset 0 0 0 2px var(--color-plum); color: var(--color-plum); }
-  .science :global(.btn-ghost:hover) { background: var(--color-plum); color: var(--color-gold); }
+<style>
+  .stage { position: fixed; inset: 0; z-index: 0; pointer-events: none; transition: opacity 300ms linear; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1200ms var(--ease-out-expo); }
+  .stage.is-live canvas { opacity: 1; }
+  /* Shown until (or instead of) the 3D stage: five lamp pools on a dark floor */
+  .stage-poster { position: absolute; inset: 0;
+    background:
+      radial-gradient(18% 14% at 58% 78%, rgb(242 71 59 / 0.22), transparent 70%),
+      radial-gradient(14% 11% at 70% 72%, rgb(246 184 0 / 0.16), transparent 70%),
+      radial-gradient(11% 9% at 79% 68%, rgb(236 90 160 / 0.16), transparent 70%),
+      radial-gradient(9% 7% at 86% 65%, rgb(22 168 110 / 0.14), transparent 70%),
+      var(--bg); }
+  /* keeps text readable over the stage: from the left on wide screens, from below on phones */
+  .stage-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 18%, color-mix(in srgb, var(--bg) 55%, transparent) 42%, color-mix(in srgb, var(--bg) 92%, transparent) 70%); }
+  @media (min-width: 1024px) { .stage-scrim { background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 92%, transparent) 0%, color-mix(in srgb, var(--bg) 60%, transparent) 30%, transparent 55%); } }
+  .stage-content { position: relative; z-index: 1; }
+  [data-stage-exit] { height: 60svh; }
+  .after { position: relative; z-index: 1; background: var(--bg); }
+  .compare { padding: clamp(1.25rem, 3vw, 2rem); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-xl); box-shadow: var(--shadow-lift); }
+  .compare-row { display: grid; grid-template-columns: 10rem minmax(0, 1fr); align-items: center; gap: 1rem; }
+  .compare-row + .compare-row { margin-top: 1rem; }
+  @media (max-width: 480px) { .compare-row { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; } }
+  .key { display: inline-block; width: 1rem; height: 0.4rem; border-radius: 1rem; background: var(--ink); margin-right: 0.45rem; vertical-align: middle; }
+  .key-b { opacity: 0.45; }
+  .science-band { margin-top: 1rem; padding-block: clamp(4rem, 8vw, 7rem); background: var(--bg-alt); border-block: 1px solid var(--line); }
+  .science { display: grid; gap: 2rem; }
+  .final-h { font-size: var(--text-display); line-height: 0.9; }
 </style>
