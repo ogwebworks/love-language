@@ -46,8 +46,8 @@ const objectId = lang ? lang.id : path.includes('couples') ? 'touch' : 'gifts';
       <Breadcrumbs items={crumbs} />
       <div class="mt-8 grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
         <div>
-          <h1 class="text-h1">{h1}</h1>
-          <p class="mt-6 max-w-xl text-lead text-[var(--muted)]">{intro}</p>
+          <h1 class="poster-title text-[clamp(3rem,1.4rem+5.2vw,6.75rem)]">{h1}</h1>
+          <p class="billing mt-8 max-w-xl text-lead text-[var(--muted)]">{intro}</p>
           <p class="mt-6 text-sm text-[var(--muted)]">
             Updated <time datetime={updated.toISOString()}>{fmt(updated)}</time>. A {readingMinutes}-minute read by the {SITE.name} team.
           </p>

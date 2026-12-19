@@ -63,22 +63,17 @@ export function ReportIntro({ top, onDone }: { top: LanguageId; onDone: () => vo
 /* ------------------------------------------------------------------ */
 /* Section wrapper with reveal + anchor                               */
 /* ------------------------------------------------------------------ */
-export function Section({ id, eyebrow, title, intro, children, className = '' }: { id: string; eyebrow: string; title: string; intro?: string; children: React.ReactNode; className?: string }) {
+export function Section({ id, title, intro, children, className = '' }: { id: string; eyebrow?: string; title: string; intro?: string; children: React.ReactNode; className?: string }) {
+  const reduce = useReducedMotion();
   return (
-    <m.section
-      id={id}
-      aria-labelledby={`${id}-h`}
-      className={`scroll-mt-24 ${className}`}
-      initial={{ opacity: 0, y: 48 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.9, ease: EXPO }}
-    >
-      <p className="eyebrow">{eyebrow}</p>
-      <h2 id={`${id}-h`} className="mt-2 text-h2">{title}</h2>
-      {intro && <p className="mt-3 max-w-2xl text-[var(--muted)]">{intro}</p>}
-      <div className="mt-8">{children}</div>
-    </m.section>
+    <section id={id} aria-labelledby={`${id}-h`} className={`scroll-mt-44 md:scroll-mt-36 ${className}`}>
+      {/* The title is unmasked bottom-up, like a poster pulled off the press */}
+      <m.h2 id={`${id}-h`} className="poster-title max-w-[14ch] text-[clamp(3rem,1.6rem+6vw,8rem)]"
+        initial={reduce ? false : { clipPath: 'inset(100% 0 0 0)' }} whileInView={{ clipPath: 'inset(0% 0 0 0)' }}
+        viewport={{ once: true, amount: 0.6 }} transition={{ duration: 1.1, ease: EXPO }}>{title}</m.h2>
+      {intro && <p className="billing mt-6 max-w-2xl text-[var(--muted)]">{intro}</p>}
+      <div className="mt-10">{children}</div>
+    </section>
   );
 }
 
@@ -90,6 +85,7 @@ export function Mirror({ result }: { result: Result }) {
   return (
     <div className="card p-6 sm:p-8">
       <div className="mb-5 grid grid-cols-[1fr_auto_1fr] text-sm font-semibold text-[var(--muted)]">
+        {/* avoid-ai-design-ignore: CP3 (chart axis labels, not a CTA) */}
         <span className="text-right">← You give</span><span className="w-28 sm:w-36" /><span>You receive →</span>
       </div>
       <m.ul className="space-y-4" initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }}>
@@ -260,17 +256,17 @@ export function WeekPlan({ result }: { result: Result }) {
   const plan = weekPlan(result);
   return (
     <div className="-mx-4 overflow-x-auto px-4 pb-4 [scrollbar-width:thin]">
-      <ol className="flex snap-x snap-mandatory gap-4" style={{ minWidth: 'max-content' }}>
+      <ol className="flex snap-x snap-mandatory gap-8" style={{ minWidth: 'max-content' }}>
         {plan.map((l, i) => {
           const L = LANGUAGES[l];
           return (
-            <m.li key={i} className="relative flex w-56 shrink-0 snap-start flex-col overflow-hidden rounded-[var(--radius-card)] p-5 text-[var(--color-plum)]"
-              style={{ background: `var(--color-${L.id}-soft)`, boxShadow: `inset 0 6px 0 ${L.color}` }}
+            <m.li key={i} className="relative flex w-56 shrink-0 snap-start flex-col border-t-[3px] pt-4 text-[var(--ink)]"
+              style={{ borderColor: L.color }}
               initial={{ opacity: 0, x: 60 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ ...SPRING, delay: i * 0.06 }}
-              whileHover={{ y: -6, rotate: i % 2 ? 1 : -1 }}>
-              <span className="font-display text-4xl opacity-80">{DAYS[i]}</span>
+              >
+              <span className="poster-title text-6xl">{DAYS[i]}</span>
               <span className="mt-1 flex items-center gap-1.5 text-sm font-semibold"><LangIcon id={l} size={14} />{L.short}</span>
-              <p className="mt-4 text-[0.95rem] leading-snug">{FILLS[l].dayIdea}</p>
+              <p className="mt-4 text-[0.95rem] leading-snug text-[var(--muted)]">{FILLS[l].dayIdea}</p>
             </m.li>
           );
         })}

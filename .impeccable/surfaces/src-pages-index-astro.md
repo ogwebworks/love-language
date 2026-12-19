@@ -10,19 +10,19 @@ related_targets: ["src/pages/test/index.astro","src/pages/result/index.astro"]
 Scope: home page (`src/pages/index.astro`), test page, result report, couples view; guides inherit.
 Mode: Persuade (home); Operate (test, result).
 Audience/job: people on their phone, usually evening on the couch, often beside a partner, who want an insightful answer about how they give and receive love.
-Proof: real quiz items, real scoring (giving vs receiving), real result artifacts. No testimonials or stats exist; none are invented.
-Constraints: question 1 stays in the hero above the fold; every quiz and result feature stays; not clinical, not cutesy; WCAG AA; reduced motion respected.
+Proof: real quiz items, real scoring (giving vs receiving), real result artifacts, five real CC0/CC-BY 3D objects. No testimonials or stats exist; none are invented.
+Constraints: question 1 stays in the hero above the fold; every quiz and result feature stays; not clinical, not cutesy; not congested; WCAG AA; reduced motion respected.
 
 ## Direction contract
 
-THESIS: Your love language is a pattern you make with someone, so the site is a friendship-bracelet and cross-stitch chart: every answer is a stitch, every result a pattern. It refuses the category's pink-hearts couple-photo page and its clinical-assessment opposite.
+THESIS: Every love language is a film, and each screen is its one-sheet: one object lit like key art, one enormous title, a billing block underneath. It refuses the category's pink-hearts couple-photo page, its clinical quiz-app opposite, and the crowded card grid that both share.
 
-OWN-WORLD: Two materials. Denim twill (indigo ground, gold topstitching) carries persuasive bands; cross-stitch chart paper (white, fine blue grid, colour key with floss numbers) carries anything read or answered. Five floss colours, one per language: red, golden yellow, cyclamen pink, emerald, lavender. Components are stitched: progress is a row of X stitches, labels are floss-card tags, rules are running stitches.
+OWN-WORLD: Drenched cinema red (#B3202F) from edge to edge, darkening to oxblood at the vignette. Cream (#FFF3EF) type only. Titles are Mona Sans at 75% width and weight 900, set huge, sitting behind the 3D object so the object overlaps the title. Each object stands on an infinite red sweep under a cream key light, with a rim light in its language colour. Copy lives in a billing block: narrow, tall, small, under a thin cream rule. No cards, no boxes, no borders on the stage.
 
-STORY: The visitor sees their own pattern-to-be in the hero, answers question 1 on chart paper, watches stitches accumulate across 30 questions, receives a bracelet pattern knotted from their scores, and shares or weaves it with a partner.
+STORY: The visitor meets the poster for the test and answers question 1 in its billing block; scrolling runs five one-sheets, one per language, each object turning under its own light; then a calm close on how it works, couples mode, the science, and a final poster.
 
-FIRST VIEWPORT: Denim field. The headline "Free Love Language Test" embroidered in X stitches at display scale, five-colour threads, stitching in once on load. Beside/below it, a chart-paper card with question 1 and the 1-5 scale as the primary action. A finished bracelet strip crosses the bottom edge.
+FIRST VIEWPORT: Full red field. "Free love language test" spans the width in two condensed lines; a glass vase of flowers stands in front of it, centred, lit from above. The billing block at the bottom carries "Question 1 of 30", the statement, and the 1–5 scale as the primary action.
 
-FORM: Thread chart, position 1 of my grounded list (user picked IMPECCABLE'S PICK over assigned 6), seed:a26efda6a19d521a.
+FORM: Movie poster series on red. seed: none (pinned) "all of it should look like a movie poster use those skills and blow my mind away.. keep red as main"
 
 FINISH: "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"

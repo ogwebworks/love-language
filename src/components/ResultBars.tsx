@@ -75,29 +75,29 @@ export function TopCard({ result }: { result: Result }) {
       >
         {/* back (pre-flip) — removed once the card has flipped */}
         {!backGone && <div
-          className="col-start-1 row-start-1 grid min-h-72 place-items-center rounded-[var(--radius-xl)] bg-[var(--color-plum)] p-8 text-center text-[var(--color-cream)] [backface-visibility:hidden]"
+          className="col-start-1 row-start-1 grid min-h-72 place-items-center border-t border-[var(--line)] p-8 text-center text-[var(--ink)] [backface-visibility:hidden]"
           aria-hidden={flipped}
           style={reduce ? { display: 'none' } : undefined}
         >
           <div>
-            <p className="eyebrow !text-[var(--color-plum-300)]">Your top love language is…</p>
+            <p className="text-[var(--muted)]">Your top love language is…</p>
             <div className="mx-auto mt-6 size-16 animate-pulse rounded-full" style={{ background: l.color }} />
           </div>
         </div>}
         {/* front (revealed) */}
         <div
-          className="col-start-1 row-start-1 min-h-72 rounded-[var(--radius-xl)] p-8 [backface-visibility:hidden]"
-          style={{ background: `var(--color-${l.id}-soft)`, transform: reduce ? undefined : 'rotateY(180deg)' }}
+          className="col-start-1 row-start-1 min-h-72 border-t-[3px] pt-6 [backface-visibility:hidden]"
+          style={{ borderColor: l.color, transform: reduce ? undefined : 'rotateY(180deg)' }}
           aria-hidden={!flipped}
         >
-          <p className="eyebrow" style={{ color: `var(--color-${l.id}-ink)` }}>{result.blended ? 'Your top two are a close blend' : 'Your top love language'}</p>
+          <p className="text-sm text-[var(--muted)]">{result.blended ? 'Your top two are a close blend' : 'Your top love language'}</p>
           <div className="mt-4 flex items-center gap-4">
             <span className="vt-blob grid size-16 shrink-0 place-items-center rounded-full text-[var(--color-plum)]" style={{ background: l.color }}>
               <LangIcon id={l.id} size={30} />
             </span>
-            <h2 className="font-display text-h2 leading-tight">{l.name}</h2>
+            <h2 className="poster-title text-[clamp(2.75rem,1.6rem+3.6vw,4.5rem)]">{l.name}</h2>
           </div>
-          <p className="mt-4 font-display text-xl italic" style={{ color: `var(--color-${l.id}-ink)` }}>{l.tagline}</p>
+          <p className="mt-4 font-display text-xl [font-stretch:85%]">{l.tagline}</p>
           <p className="mt-3 leading-relaxed text-[var(--muted)]">{l.summary}</p>
           <p className="mt-5 text-sm">
             Runner-up: <a className="link font-semibold" href={u(`/${r.slug}/`)}>{r.name}</a> ({result.overall[r.id]})

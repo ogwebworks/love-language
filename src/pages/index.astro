@@ -25,10 +25,9 @@ const faq = [
   path="/"
   bodyClass="has-stage"
 >
+  <div class="sweep" aria-hidden="true"></div>
   <div class="stage" aria-hidden="true" data-stage>
-    <div class="stage-poster"></div>
     <canvas data-stage-canvas></canvas>
-    <div class="stage-scrim"></div>
   </div>
 
   <div class="stage-content">
@@ -88,7 +87,7 @@ const faq = [
     </div>
 
     <section class="container-page mt-24 final reveal" aria-labelledby="final-h">
-      <h2 id="final-h" class="final-h">Find your mix</h2>
+      <h2 id="final-h" class="poster-title final-h">Find your mix</h2>
       <p class="mt-6 max-w-md text-lead text-[var(--muted)]">Thirty questions, about three minutes, and a result that’s yours to keep or share.</p>
       <a href="/test/" class="btn btn-primary mt-8 !min-h-14 !px-8 text-lg">Start the test</a>
     </section>
@@ -100,23 +99,15 @@ const faq = [
 </script>
 
 <style>
-  .stage { position: fixed; inset: 0; z-index: 0; pointer-events: none; transition: opacity 300ms linear; }
-  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1200ms var(--ease-out-expo); }
+  /* Layers: red sweep (z 0) → poster titles (z 1) → 3D key art (z 2) → copy (z 3) → rest of page (z 4) */
+  .sweep { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(120% 90% at 50% 45%, #c62a3a 0%, var(--stage-bg) 45%, #7d1220 100%); }
+  .stage { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1400ms var(--ease-out-expo); }
   .stage.is-live canvas { opacity: 1; }
-  /* Shown until (or instead of) the 3D stage: five lamp pools on a dark floor */
-  .stage-poster { position: absolute; inset: 0;
-    background:
-      radial-gradient(18% 14% at 58% 78%, rgb(242 71 59 / 0.22), transparent 70%),
-      radial-gradient(14% 11% at 70% 72%, rgb(246 184 0 / 0.16), transparent 70%),
-      radial-gradient(11% 9% at 79% 68%, rgb(236 90 160 / 0.16), transparent 70%),
-      radial-gradient(9% 7% at 86% 65%, rgb(22 168 110 / 0.14), transparent 70%),
-      var(--bg); }
-  /* keeps text readable over the stage: from the left on wide screens, from below on phones */
-  .stage-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 18%, color-mix(in srgb, var(--bg) 55%, transparent) 42%, color-mix(in srgb, var(--bg) 92%, transparent) 70%); }
-  @media (min-width: 1024px) { .stage-scrim { background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 92%, transparent) 0%, color-mix(in srgb, var(--bg) 60%, transparent) 30%, transparent 55%); } }
-  .stage-content { position: relative; z-index: 1; }
-  [data-stage-exit] { height: 60svh; }
-  .after { position: relative; z-index: 1; background: var(--bg); }
+  .stage-content { position: relative; }
+  [data-stage-exit] { height: 12svh; }
+  .after { position: relative; z-index: 4; background: var(--bg); }
   .compare { padding: clamp(1.25rem, 3vw, 2rem); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-xl); box-shadow: var(--shadow-lift); }
   .compare-row { display: grid; grid-template-columns: 10rem minmax(0, 1fr); align-items: center; gap: 1rem; }
   .compare-row + .compare-row { margin-top: 1rem; }
@@ -125,5 +116,5 @@ const faq = [
   .key-b { opacity: 0.45; }
   .science-band { margin-top: 1rem; padding-block: clamp(4rem, 8vw, 7rem); background: var(--bg-alt); border-block: 1px solid var(--line); }
   .science { display: grid; gap: 2rem; }
-  .final-h { font-size: var(--text-display); line-height: 0.9; }
+  .final-h { font-size: clamp(4.5rem, 19vw, 16rem); }
 </style>

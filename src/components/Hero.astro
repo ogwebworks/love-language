@@ -1,8 +1,9 @@
 ---
 /**
- * Hero: the night studio. The five objects stand in a row behind the copy
- * (the stage canvas lives in pages/index.astro); question 1 of the test sits
- * on a raised panel so people start straight away. Answering saves it and
+ * Hero: the one-sheet for the test. The title fills the width; the 3D key
+ * art (a glass vase of flowers, from the fixed stage canvas in
+ * pages/index.astro) stands in front of it; question 1 sits in the billing
+ * block at the bottom so people start straight away. Answering saves it and
  * opens /test/.
  */
 import quiz from '../data/quiz.json';
@@ -11,51 +12,58 @@ const first = quiz.items[0] as { id: string; text: string };
 const labels = quiz.scale.labels;
 ---
 <section class="hero" aria-labelledby="hero-h" data-stage-hero>
-  <div class="container-page hero-grid">
-    <div class="hero-copy">
-      <h1 id="hero-h" class="hero-title word-rise"><span class="w" style="--i:0">Free</span> <span class="w" style="--i:1">love</span> <span class="w" style="--i:2">language</span> <span class="w" style="--i:3">test</span></h1>
-      <p class="hero-lead">How do you like to be loved, and how do you show it? Thirty questions, about three minutes, no email.</p>
-    </div>
+  <!-- avoid-ai-design-ignore: SD5 (three lines of one title, one colour) -->
+  <h1 id="hero-h" class="poster-title hero-title word-rise">
+    <span class="w l" style="--i:0">Free love</span>
+    <span class="w l" style="--i:1">language</span>
+    <span class="w l" style="--i:2">test</span>
+  </h1>
 
-    <form class="qs glass" action="/test/" method="get" data-quick-start aria-labelledby="qs-q">
+  <form class="container-page billing hero-bill" action="/test/" method="get" data-quick-start aria-labelledby="qs-q">
+    <div class="bill-q">
       <div class="qs-top">
         <span class="qs-badge">Question 1 of 30</span>
         <span class="qs-bar" aria-hidden="true"><span></span></span>
       </div>
       <p id="qs-q" class="qs-question">“{first.text}”</p>
-      <div class="agree mt-5" role="radiogroup" aria-labelledby="qs-q" data-agree>
-        <p class="agree-now" aria-hidden="true" data-agree-now>How true is this for you?</p>
-        <div class="agree-row">
-          <span class="agree-track" aria-hidden="true"><span class="agree-fill"></span></span>
-          {labels.map((label, k) => (
-            <button type="submit" name="q1" value={k + 1} class="agree-dot" role="radio" aria-checked="false" aria-label={`${k + 1}: ${label}`} data-value={k + 1} data-label={label}>{k + 1}</button>
-          ))}
-        </div>
-        <div class="agree-ends" aria-hidden="true"><span>{labels[0]}</span><span>{labels[4]}</span></div>
+    </div>
+    <div class="agree" role="radiogroup" aria-labelledby="qs-q" data-agree>
+      <p class="agree-now" aria-hidden="true" data-agree-now>How true is this for you?</p>
+      <div class="agree-row">
+        <span class="agree-track" aria-hidden="true"><span class="agree-fill"></span></span>
+        {labels.map((label, k) => (
+          <button type="submit" name="q1" value={k + 1} class="agree-dot" role="radio" aria-checked="false" aria-label={`${k + 1}: ${label}`} data-value={k + 1} data-label={label}>{k + 1}</button>
+        ))}
       </div>
-      <p class="qs-foot">Pick a number to start. Your answer carries over. <a href="/test/" class="link">Open the full test</a></p>
-    </form>
-  </div>
+      <div class="agree-ends" aria-hidden="true"><span>{labels[0]}</span><span>{labels[4]}</span></div>
+    </div>
+    <p class="qs-foot">Pick a number to start: 30 questions, about 3 minutes, no email. <a href="/test/" class="link">Open the full test</a></p>
+  </form>
 </section>
 
 <style>
-  .hero { position: relative; }
-  .hero-grid { display: grid; gap: 1.25rem; padding-block: 30svh 3rem; }
-  @media (min-width: 1024px) {
-    .hero-grid { min-height: calc(100svh - 4rem); align-content: center; grid-template-columns: minmax(0, 33rem); gap: 1.75rem; padding-block: 2rem 4rem; }
+  .hero { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: calc(100svh - 6.3rem); padding-bottom: clamp(1rem, 3svh, 2rem); }
+  @media (min-width: 768px) { .hero { min-height: calc(100svh - 4rem); } }
+  /* sits under the stage canvas (z 2) so the key art stands in front of it */
+  .hero-title { position: relative; z-index: 1; margin: 0; padding: 2svh max(5vw, 1rem) 0; text-align: center; font-size: clamp(3.5rem, 20vw, 30svh); }
+  .hero-title .l { display: block; }
+  @media (min-width: 768px) {
+    .hero-title { font-size: clamp(4rem, 13.6vw, 27svh); }
+    .hero-title .l:nth-child(2), .hero-title .l:nth-child(3) { display: inline-block; }
+    .hero-title .l:nth-child(3) { margin-left: 0.22em; }
   }
-  .hero-title { margin: 0; font-size: clamp(3rem, 1.6rem + 5.6vw, 6.6rem); line-height: 0.9; letter-spacing: -0.02em; }
-  .hero-lead { margin-top: 1rem; max-width: 30rem; font-size: var(--text-lead); line-height: 1.5; color: var(--muted); }
 
-  .qs { position: relative; width: min(100%, 31rem); padding: clamp(1.15rem, 2.4vw, 1.75rem); }
+  .hero-bill { position: relative; z-index: 3; display: grid; gap: 1rem 3rem; align-items: end; }
+  @media (min-width: 1024px) { .hero-bill { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } }
   .qs-top { display: flex; align-items: center; gap: 1rem; }
   .qs-badge { font-size: 0.9rem; font-weight: 600; white-space: nowrap; color: var(--muted); }
-  .qs-bar { position: relative; flex: 1; height: 2px; border-radius: 2px; background: rgb(246 236 232 / 0.14); overflow: hidden; }
-  .qs-bar span { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--color-blush); transition: width 400ms var(--ease-out-expo); }
+  .qs-bar { position: relative; flex: 1; max-width: 10rem; height: 2px; border-radius: 2px; background: var(--line); overflow: hidden; }
+  .qs-bar span { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--ink); transition: width 400ms var(--ease-out-expo); }
   .qs-bar.is-on span { width: 3.33%; }
-  .qs-question { margin-top: 1rem; font-family: var(--font-serif); font-size: clamp(1.7rem, 1.3rem + 1.3vw, 2.35rem); line-height: 1.08; letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; }
-  .qs-foot { margin-top: 1.1rem; font-size: 0.9rem; color: var(--muted); }
-
+  .qs-question { margin-top: 0.6rem; font-stretch: 85%; font-weight: 750; font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2.2rem); line-height: 1.05; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
+  .hero-bill .agree-now { display: none; }
+  @media (min-width: 1024px) { .hero-bill .agree-now { display: block; text-align: left; font-size: 0.9rem; color: var(--muted); font-weight: 500; } }
+  .qs-foot { grid-column: 1 / -1; font-size: 0.85rem; color: var(--muted); }
 </style>
 
 <script>

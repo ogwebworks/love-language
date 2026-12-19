@@ -30,15 +30,6 @@ export default function LoveSignature({ result, size = 400, animate = true, labe
     <figure className="relative mx-auto" style={{ width: '100%', maxWidth: size }}>
       <svg ref={ref} viewBox="0 0 400 400" className="block h-auto w-full overflow-visible" role="img"
         aria-label={`Love Signature: ${LANGUAGE_IDS.map((l) => `${LANGUAGES[l].name} receive ${result.receiving[l]}, give ${result.giving[l]}`).join('; ')}`}>
-        <defs>
-          <filter id={`${uid}-ink`} x="-10%" y="-10%" width="120%" height="120%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="warp" />
-            <feDisplacementMap in="SourceGraphic" in2="warp" scale="4" xChannelSelector="R" yChannelSelector="G" result="rough" />
-            <feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="1" seed="11" result="speck" />
-            <feColorMatrix in="speck" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.45" result="mask" />
-            <feComposite in="rough" in2="mask" operator="in" />
-          </filter>
-        </defs>
 
         {/* guide rings */}
         {[0.25, 0.5, 0.75, 1].map((k, i) => (
@@ -55,13 +46,13 @@ export default function LoveSignature({ result, size = 400, animate = true, labe
             const give = maxR * (0.3 + 0.7 * result.giving[l] / 100);
             return (
               <g key={l} transform={`rotate(${i * 72} ${C} ${C})`}>
-                <m.path d={petalPath(len, width)} fill={LANGUAGES[l].color} filter={`url(#${uid}-ink)`} style={{ mixBlendMode: 'multiply', transformOrigin: `${C}px ${C}px` }}
-                  initial={reduce ? false : { scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 0.92 }}
+                <m.path d={petalPath(len, width)} fill="var(--ink)" style={{ transformOrigin: `${C}px ${C}px` }}
+                  initial={reduce ? false : { scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 0.14 + 0.62 * result.receiving[l] / 100 }}
                   transition={{ type: 'spring', stiffness: 120, damping: 14, delay: 0.35 + i * 0.12 }} />
-                <m.path d={petalPath(give, width * 0.55)} fill="none" stroke={LANGUAGES[l].color} strokeWidth={2} strokeDasharray="5 5" strokeLinecap="round"
+                <m.path d={petalPath(give, width * 0.55)} fill="none" stroke="var(--ink)" strokeWidth={1.5} strokeDasharray="5 5" strokeLinecap="round"
                   initial={reduce ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }}
                   transition={{ duration: 1.2, delay: 1 + i * 0.1, ease: EXPO }} />
-                <m.circle cx={C} cy={C - give} r={5} fill={LANGUAGES[l].color} stroke="var(--surface, #fff)" strokeWidth={2}
+                <m.circle cx={C} cy={C - give} r={5} fill={LANGUAGES[l].color} stroke="var(--ink)" strokeWidth={2}
                   initial={reduce ? false : { scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 15, delay: 1.5 + i * 0.08 }} />
               </g>
             );
