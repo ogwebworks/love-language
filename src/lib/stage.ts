@@ -20,7 +20,6 @@ import {
   Vector3, WebGLRenderer, type Material, type Object3D,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 export type LangId = 'words' | 'time' | 'gifts' | 'acts' | 'touch';
@@ -102,12 +101,16 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
 
   // Models load top-down; a model used twice (the hero's flowers) is cloned
   const loader = new GLTFLoader();
-  loader.setMeshoptDecoder(MeshoptDecoder);
+  // The site's models are meshopt-compressed, which needs WebAssembly. Previews ship
+  // them decoded, because artifact hosts block WebAssembly, so they skip the decoder.
+  const decoder = isPreview()
+    ? Promise.resolve()
+    : import('three/examples/jsm/libs/meshopt_decoder.module.js').then(({ MeshoptDecoder }) => { loader.setMeshoptDecoder(MeshoptDecoder); });
   const appear: { obj: Object3D; t: number }[] = [];
   const cache = new Map<LangId, Promise<Object3D>>();
   const load = (id: LangId) => {
     if (!cache.has(id)) {
-      cache.set(id, loader.loadAsync(`${opts.base}models/${id}${isPreview() ? '.gltf.json' : '.glb'}`).then((gltf) => {
+      cache.set(id, decoder.then(() => loader.loadAsync(`${opts.base}models/${id}${isPreview() ? '.gltf.json' : '.glb'}`).then((gltf) => {
         const root = gltf.scene;
         // the journals lie flat on a desk; tip them up so the open pages face the viewer
         if (id === 'words') root.rotation.x = 1.05;
@@ -121,7 +124,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
         const wrap = new Group();
         wrap.add(root);
         return wrap;
-      }));
+      })));
     }
     return cache.get(id)!;
   };

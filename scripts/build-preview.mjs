@@ -4,6 +4,9 @@
  *   PREVIEW=1 astro build && node scripts/build-preview.mjs <outDir>
  * Results/couples use the stateless (scores-in-URL) fallback in this mode.
  */
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { MeshoptDecoder } from 'meshoptimizer';
 import { cpSync, readdirSync, readFileSync, writeFileSync, statSync, rmSync, mkdirSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 
@@ -34,10 +37,16 @@ for (const file of walk(out).filter((f) => f.endsWith('.html'))) {
   s = s.replace('<html lang="en"', `<html lang="en" data-base="${base}"`);
   writeFileSync(file, s);
 }
-// Artifact hosts don't serve .glb: re-pack each model as glTF JSON with its
-// binary chunk embedded as a data URI (same geometry, textures and extensions).
+// Artifact hosts don't serve .glb, and their content policy blocks WebAssembly,
+// which the meshopt decoder needs. So each model is decoded here and re-packed
+// as plain glTF JSON with its binary chunk embedded as a data URI (same
+// geometry and textures; only the meshopt compression is removed).
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+await MeshoptDecoder.ready;
 for (const f of readdirSync(join(out, 'models')).filter((f) => f.endsWith('.glb'))) {
-  const b = readFileSync(join(out, 'models', f));
+  const doc = await io.read(join(out, 'models', f));
+  for (const ext of doc.getRoot().listExtensionsUsed()) if (ext.extensionName === 'EXT_meshopt_compression') ext.dispose();
+  const b = Buffer.from(await io.writeBinary(doc));
   const jsonLen = b.readUInt32LE(12);
   const json = JSON.parse(b.subarray(20, 20 + jsonLen).toString('utf8'));
   const binStart = 20 + jsonLen;
