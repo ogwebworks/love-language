@@ -37,23 +37,26 @@ for (const file of walk(out).filter((f) => f.endsWith('.html'))) {
   s = s.replace('<html lang="en"', `<html lang="en" data-base="${base}"`);
   writeFileSync(file, s);
 }
-// Artifact hosts don't serve .glb, and their content policy blocks WebAssembly,
-// which the meshopt decoder needs. So each model is decoded here and re-packed
-// as plain glTF JSON with its binary chunk embedded as a data URI (same
-// geometry and textures; only the meshopt compression is removed).
+// Artifact hosts don't serve .glb, and their content policy can block
+// WebAssembly (the meshopt decoder), data: fetches (embedded buffers) and blob:
+// fetches (embedded textures). So each model is decoded here and split into
+// plain glTF JSON with its geometry as base64 in "_bin" (decoded by the page
+// itself, see lib/stage.ts) and each texture as its own image file.
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
 await MeshoptDecoder.ready;
 for (const f of readdirSync(join(out, 'models')).filter((f) => f.endsWith('.glb'))) {
+  const id = f.replace(/\.glb$/, '');
   const doc = await io.read(join(out, 'models', f));
   for (const ext of doc.getRoot().listExtensionsUsed()) if (ext.extensionName === 'EXT_meshopt_compression') ext.dispose();
-  const b = Buffer.from(await io.writeBinary(doc));
-  const jsonLen = b.readUInt32LE(12);
-  const json = JSON.parse(b.subarray(20, 20 + jsonLen).toString('utf8'));
-  const binStart = 20 + jsonLen;
-  const binLen = b.readUInt32LE(binStart);
-  const bin = b.subarray(binStart + 8, binStart + 8 + binLen);
-  json.buffers[0].uri = 'data:application/octet-stream;base64,' + bin.toString('base64');
-  writeFileSync(join(out, 'models', f.replace(/\.glb$/, '.gltf.json')), JSON.stringify(json));
+  doc.getRoot().listTextures().forEach((t, i) => t.setURI(`${id}-tex${i}.${t.getMimeType() === 'image/webp' ? 'webp' : t.getMimeType() === 'image/png' ? 'png' : 'jpg'}`));
+  const { json, resources } = await io.writeJSON(doc, { basename: id });
+  for (const [uri, data] of Object.entries(resources)) {
+    if (uri.endsWith('.bin')) continue;
+    writeFileSync(join(out, 'models', uri), data);
+  }
+  const bin = resources[json.buffers[0].uri];
+  json.buffers[0] = { byteLength: bin.byteLength, _bin: Buffer.from(bin).toString('base64') };
+  writeFileSync(join(out, 'models', `${id}.gltf.json`), JSON.stringify(json));
   rmSync(join(out, 'models', f));
 }
 console.log('preview written to', out, walk(out).length, 'files');

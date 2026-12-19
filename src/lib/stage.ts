@@ -57,6 +57,33 @@ function clearGlass(root: Object3D) {
   });
 }
 
+/**
+ * Previews ship each model as glTF JSON with its geometry as base64 ("_bin")
+ * and textures as separate image files, because artifact hosts may block
+ * data: and blob: fetches. Rebuild a GLB in memory and parse it, so the only
+ * requests are the JSON file and plain image files.
+ */
+async function loadPreview(loader: GLTFLoader, dir: string, id: string) {
+  const res = await fetch(`${dir}${id}.gltf.json`);
+  if (!res.ok) throw new Error(`model ${id}: ${res.status}`);
+  const json = await res.json();
+  const raw = atob(json.buffers[0]._bin as string);
+  delete json.buffers[0]._bin;
+  const bin = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bin[i] = raw.charCodeAt(i);
+  const enc = new TextEncoder().encode(JSON.stringify(json));
+  const jsonLen = Math.ceil(enc.length / 4) * 4, binLen = Math.ceil(bin.length / 4) * 4;
+  const glb = new Uint8Array(12 + 8 + jsonLen + 8 + binLen);
+  const dv = new DataView(glb.buffer);
+  dv.setUint32(0, 0x46546c67, true); dv.setUint32(4, 2, true); dv.setUint32(8, glb.length, true);
+  dv.setUint32(12, jsonLen, true); dv.setUint32(16, 0x4e4f534a, true);
+  glb.fill(0x20, 20, 20 + jsonLen); glb.set(enc, 20);
+  const b0 = 20 + jsonLen;
+  dv.setUint32(b0, binLen, true); dv.setUint32(b0 + 4, 0x004e4942, true);
+  glb.set(bin, b0 + 8);
+  return loader.parseAsync(glb.buffer, dir);
+}
+
 export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
   const single = Boolean(opts.only);
   // Home: the hero's flowers sit at the top of the column, then the five posters in page order
@@ -110,7 +137,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
   const cache = new Map<LangId, Promise<Object3D>>();
   const load = (id: LangId) => {
     if (!cache.has(id)) {
-      cache.set(id, decoder.then(() => loader.loadAsync(`${opts.base}models/${id}${isPreview() ? '.gltf.json' : '.glb'}`).then((gltf) => {
+      cache.set(id, decoder.then(() => (isPreview() ? loadPreview(loader, `${opts.base}models/`, id) : loader.loadAsync(`${opts.base}models/${id}.glb`)).then((gltf) => {
         const root = gltf.scene;
         // the journals lie flat on a desk; tip them up so the open pages face the viewer
         if (id === 'words') root.rotation.x = 1.05;
