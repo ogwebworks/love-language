@@ -1,7 +1,9 @@
 /**
- * Key art for the poster series: one object per love language (built in
- * ./props.ts), hanging in the light with no floor or shadow. Credits for the
- * hand models are in public/models/CREDITS.md.
+ * Key art for the poster series: one real scanned/modelled object per love
+ * language (CC0, from Poly Haven and the Khronos sample models; see
+ * public/models/CREDITS.md), hanging in the light with no floor or shadow.
+ * The lighting comes from the red: a red bounce from below, a red-tinted
+ * environment and a red rim, so each object belongs to the poster.
  *
  * The canvas is transparent: the red sweep is CSS behind it, and poster
  * titles sit between the two, so each object stands in front of its title.
@@ -11,7 +13,6 @@
  * Single mode: one object on a turntable, for guide pages.
  */
 import { isPreview } from './url';
-import { buildProp, type Prop } from './props';
 import {
   ACESFilmicToneMapping, Box3, Color, DirectionalLight, Fog, Group, HemisphereLight, MathUtils,
   Mesh, PerspectiveCamera, PMREMGenerator, Scene, SpotLight, SRGBColorSpace,
@@ -25,14 +26,14 @@ export type LangId = 'words' | 'time' | 'gifts' | 'acts' | 'touch';
 export const ORDER: LangId[] = ['words', 'time', 'gifts', 'acts', 'touch'];
 const LAMP: Record<LangId, number> = { words: 0xf2473b, time: 0xf6b800, gifts: 0xec5aa0, acts: 0x16a86e, touch: 0xa98be6 };
 /** largest dimension of each object, in scene units */
-const SIZE: Record<LangId, number> = { words: 1.45, time: 1.15, gifts: 1.2, acts: 1.6, touch: 2.4 };
+const SIZE: Record<LangId, number> = { words: 1.75, time: 1.15, gifts: 1.35, acts: 1.7, touch: 1.9 };
 /** each object faces the camera a little differently */
-const TURN: Record<LangId, number> = { words: -0.25, time: 0, gifts: 0.6, acts: 0.25, touch: 0 };
+const TURN: Record<LangId, number> = { words: -0.3, time: 0, gifts: 0.4, acts: 0.35, touch: -0.2 };
 const GAP = 4.2;
 /** wide, low objects come closer so each one fills its poster */
-const ZOOM: Record<LangId, number> = { words: 1, time: 1, gifts: 1.05, acts: 0.62, touch: 0.72 };
+const ZOOM: Record<LangId, number> = { words: 0.95, time: 1, gifts: 1, acts: 0.6, touch: 0.8 };
 // With no floor, each object is lifted into the lower half of its title
-const LIFT: Record<LangId, number> = { words: 0.05, time: 0.02, gifts: 0.08, acts: 0.5, touch: 0.36 };
+const LIFT: Record<LangId, number> = { words: 0.22, time: 0.02, gifts: 0.05, acts: 0.4, touch: 0.25 };
 
 interface Shot { pos: Vector3; target: Vector3; ay: number }
 export interface StageOptions { base: string; only?: LangId; reduced?: boolean; onModel?: (loaded: number, total: number) => void }
@@ -47,11 +48,22 @@ function clearGlass(root: Object3D) {
       if (mm.transmission && mm.transmission > 0) {
         mm.transmission = 0;
         mm.transparent = true;
-        mm.opacity = 0.28;
+        mm.opacity = 0.42;
         mm.depthWrite = false;
         mm.needsUpdate = true;
       }
     }
+  });
+}
+
+/** The pillows ship in a loud zigzag print; plain cream linen keeps the weave and sits in the red. */
+function creamLinen(root: Object3D) {
+  root.traverse((o) => {
+    const m = (o as Mesh).material as (Material & { map?: unknown; color?: Color }) | undefined;
+    if (!m || !m.color) return;
+    m.map = null;
+    m.color.set(0xdcc3b6);
+    m.needsUpdate = true;
   });
 }
 
@@ -70,17 +82,27 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
   const scene = new Scene();
   // neighbours fade into the red as they recede
   scene.fog = new Fog(sweep.getHex(), 9, 17);
+  // The environment is a white room lit red: reflections pick up the sweep, not a grey studio.
   const pmrem = new PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.55;
+  const room = new RoomEnvironment();
+  room.traverse((o) => {
+    const m = (o as Mesh).material as (Material & { color?: Color; emissive?: Color }) | undefined;
+    if (m?.color) m.color.lerp(sweep, 0.55);
+    if (m?.emissive) m.emissive.lerp(new Color(0xffd8cc), 0.4);
+  });
+  scene.environment = pmrem.fromScene(room, 0.04).texture;
+  scene.environmentIntensity = 0.7;
 
   const camera = new PerspectiveCamera(28, 1, 0.1, 80);
 
-  // light bouncing off the red sweep, plus a cream key from above
-  scene.add(new HemisphereLight(0xfff3ef, sweep.getHex(), 0.9));
-  const key = new DirectionalLight(0xfff1e8, 1.4);
+  // Red bounces up from the sweep; a warm cream key from above-left keeps the object readable
+  scene.add(new HemisphereLight(0xfff0ea, sweep.clone().multiplyScalar(1.2).getHex(), 1.1));
+  const key = new DirectionalLight(0xffeadf, 1.6);
   key.position.set(-3, 8, 6);
   scene.add(key);
+  const bounce = new DirectionalLight(0xff3a3a, 0.9);
+  bounce.position.set(1, -4, 3);
+  scene.add(bounce);
 
   const holders: Group[] = [];
   let dirty = true, active = true;
@@ -99,7 +121,8 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
     spot.position.set(x - 0.6, 6, 2.6);
     spot.target = holder;
     scene.add(spot);
-    const rim = new SpotLight(LAMP[id], 90, 9, 0.6, 0.6, 1.3);
+    // rim: the sweep's own red, warmed by the language's colour
+    const rim = new SpotLight(new Color(0xff2b2b).lerp(new Color(LAMP[id]), 0.3), 110, 9, 0.6, 0.6, 1.3);
     rim.position.set(x + 1.6, 2.6, -3);
     rim.target = holder;
     scene.add(rim);
@@ -109,7 +132,6 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
   const appear: { obj: Object3D; t: number }[] = [];
-  const updaters: Prop['update'][] = [];
   const queue = single ? [0] : [2, 0, 1, 3, 4];
   (async () => {
     let n = 0;
@@ -117,9 +139,11 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
       const id = ids[i]!;
       try {
         // Static previews can't serve .glb, so they ship the same model as embedded glTF JSON.
-        const prop = await buildProp(id, loader, (name) => `${opts.base}models/${name}${isPreview() ? '.gltf.json' : '.glb'}`);
-        const root = prop.root;
-        if (prop.update) updaters.push(prop.update);
+        const gltf = await loader.loadAsync(`${opts.base}models/${id}${isPreview() ? '.gltf.json' : '.glb'}`);
+        const root = gltf.scene;
+        if (id === 'touch') creamLinen(root);
+        // the journals lie flat on a desk; tip them up so the open pages face the viewer
+        if (id === 'words') root.rotation.x = 1.05;
         clearGlass(root);
         const box = new Box3().setFromObject(root);
         const size = box.getSize(new Vector3());
@@ -218,7 +242,6 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
         hd.rotation.y = TURN[id] + Math.sin(t * 0.35 + i) * 0.38; // a slow sway, so flat things never go edge-on
         hd.position.y = (LIFT[id] + Math.sin(t * 0.8 + i * 1.7) * 0.04) * SIZE[id];
       });
-      for (const u of updaters) u?.(t);
       moving = true;
     }
     if (moving || dirty) { apply(); renderer.render(scene, camera); dirty = false; }

@@ -91,7 +91,7 @@ components:
 
 **Creative North Star: "The One-Sheet"**
 
-Every love language is a film, and every screen is its poster. A one-sheet has three parts and nothing else: key art lit like a product shot, a title too big to ignore, and a billing block of small, tall copy under a thin rule. The site keeps to that. The home page is a run of five posters, each with a 3D object that is plainly about its language: a love letter, an hourglass, a wrapped gift, breakfast on a tray, and two hands reaching for each other. Each object passes through its own title. The test, the result report and the guides are printed on the same red stock.
+Every love language is a film, and every screen is its poster. A one-sheet has three parts and nothing else: key art lit like a product shot, a title too big to ignore, and a billing block of small, tall copy under a thin rule. The site keeps to that. The home page is a run of five posters, each with a 3D object that is plainly about its language: a worn journal, a pocket watch, flowers in glass, a tea set already poured, and two cushions side by side. All five are real CC0 models, lit by the red around them. Each object passes through its own title. The test, the result report and the guides are printed on the same red stock.
 
 The red is drenched, not accented: it is the paper, not a highlight. Cream is the only ink. The five language colours appear only where a language is being identified (score bars, a rule over a day in the plan, a rim light on an object), never as decoration. The world rejects pink hearts and cupid motifs, clinical dashboards, and grids of rounded cards.
 
@@ -180,7 +180,7 @@ Square by default. Panels have no corners because they have no box: a "card" is 
 
 **Object stage (guides, couples).** One object swaying slowly in the light, its canvas masked to a soft radial so there is no frame edge.
 
-**Key-art objects.** Modelled in code (`src/lib/props.ts`): an opened letter with a handwritten note and a wax seal in the Words colour; a gold-framed glass hourglass whose sand falls over forty seconds; a cream box with a satin bow in the Gifts colour; a breakfast tray with coffee, toast, juice and a napkin in the Acts colour; two plaster-cream hands almost touching (WebXR Input Profiles hands, MIT).
+**Key-art objects.** Real CC0 models, never code-drawn stand-ins (credits in `public/models/CREDITS.md`): a pair of worn leather journals tipped toward the viewer (Words); a gold vintage pocket watch (Time); flowers in two glass vases (Gifts); an English tea set (Acts); two throw pillows in plain cream linen (Touch). **Lit by the red:** the environment is a room tinted with the sweep, a red light bounces up from below, the hemisphere ground is the sweep colour, and each rim light is red warmed by the language colour. A model whose own print fights the red is re-tinted to cream rather than shown as shipped. Budget: under 900 KB per model (meshopt + WebP 1024).
 
 ## Do's and Don'ts
 
