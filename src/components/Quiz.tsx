@@ -15,7 +15,7 @@ const MILESTONES: Record<number, string> = {
   20: 'Two thirds there. Keep going!',
   29: 'Last one. Make it count ✨',
 };
-const BURST_COLORS = ['#FF5A4E', '#F2A93B', '#EE5F94', '#4FB283', '#9172F2'];
+const BURST_COLORS = ['#F15060', '#FFE800', '#FF48B0', '#00A95C', '#0078BF'];
 const SPRING = { type: 'spring', stiffness: 260, damping: 24 } as const;
 const EXPO = [0.16, 1, 0.3, 1] as const;
 
@@ -160,7 +160,7 @@ export default function Quiz() {
             >
               <span aria-hidden="true">←</span> Back
             </button>
-            <span aria-live="polite">Question {index + 1} of {ITEMS.length} · <span className="tabular-nums font-semibold text-[var(--ink)]">{Math.round(progress * 100)}%</span></span>
+            <span aria-live="polite">Question {index + 1} of {ITEMS.length} <span className="tabular-nums font-semibold text-[var(--ink)]">({Math.round(progress * 100)}%)</span></span>
           </div>
           <div
             className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--line)]"
@@ -171,7 +171,7 @@ export default function Quiz() {
             aria-valuenow={answered}
           >
             <m.div
-              className="h-full rounded-full bg-[linear-gradient(90deg,#FF5A4E,#F2A93B,#EE5F94,#4FB283,#9172F2)]"
+              className="h-full bg-[var(--color-gifts)]"
               style={{ originX: 0, width: '100%' }}
               initial={false}
               animate={{ scaleX: Math.max(0.02, progress) }}
@@ -181,19 +181,6 @@ export default function Quiz() {
 
           {/* Question */}
           <div className="relative mt-6 min-h-[24rem] sm:mt-10 sm:min-h-[21rem]">
-            <AnimatePresence initial={false}>
-              <m.span
-                key={index}
-                aria-hidden="true"
-                className="ghost-num pointer-events-none absolute -top-10 right-0 select-none font-display leading-none"
-                initial={{ opacity: 0, y: 40, rotate: -6 }}
-                animate={{ opacity: 1, y: 0, rotate: 0 }}
-                exit={{ opacity: 0, y: -40 }}
-                transition={{ duration: 0.7, ease: EXPO }}
-              >
-                {String(index + 1).padStart(2, '0')}
-              </m.span>
-            </AnimatePresence>
             <AnimatePresence mode="wait" custom={dir} initial={false}>
               <m.div
                 key={item.id}
@@ -315,7 +302,7 @@ function PairView({ item, value, onChoose, headingRef, hid, h2 }: {
   item: PairItem; value: Answer | undefined; onChoose: (a: Answer) => void; headingRef: React.RefObject<HTMLHeadingElement | null>; hid: string; h2: string;
 }) {
   const reduce = useReducedMotion();
-  const tint = { a: '#FF5A4E', b: '#9172F2' } as const;
+  const tint = { a: '#F15060', b: '#0078BF' } as const;
   return (
     <fieldset aria-labelledby={hid}>
       <p className="eyebrow">This or that</p>

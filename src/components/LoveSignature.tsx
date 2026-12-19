@@ -31,14 +31,13 @@ export default function LoveSignature({ result, size = 400, animate = true, labe
       <svg ref={ref} viewBox="0 0 400 400" className="block h-auto w-full overflow-visible" role="img"
         aria-label={`Love Signature: ${LANGUAGE_IDS.map((l) => `${LANGUAGES[l].name} receive ${result.receiving[l]}, give ${result.giving[l]}`).join('; ')}`}>
         <defs>
-          {LANGUAGE_IDS.map((l) => (
-            <radialGradient key={l} id={`${uid}-g-${l}`} cx="50%" cy="100%" r="100%" fx="50%" fy="100%">
-              <stop offset="0" stopColor={LANGUAGES[l].color} stopOpacity="0.15" />
-              <stop offset="0.7" stopColor={LANGUAGES[l].color} stopOpacity="0.85" />
-              <stop offset="1" stopColor={LANGUAGES[l].color} stopOpacity="1" />
-            </radialGradient>
-          ))}
-          <filter id={`${uid}-soft`} x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14" /></filter>
+          <filter id={`${uid}-ink`} x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="warp" />
+            <feDisplacementMap in="SourceGraphic" in2="warp" scale="4" xChannelSelector="R" yChannelSelector="G" result="rough" />
+            <feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="1" seed="11" result="speck" />
+            <feColorMatrix in="speck" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.45" result="mask" />
+            <feComposite in="rough" in2="mask" operator="in" />
+          </filter>
         </defs>
 
         {/* guide rings */}
@@ -47,12 +46,6 @@ export default function LoveSignature({ result, size = 400, animate = true, labe
             initial={reduce ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ duration: 1.4, delay: 0.1 * i, ease: EXPO }} />
         ))}
 
-        {/* glow */}
-        <m.g filter={`url(#${uid}-soft)`} opacity={0.55} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 0.55 }} transition={{ duration: 1.5, delay: 0.6 }}>
-          {LANGUAGE_IDS.map((l, i) => (
-            <path key={l} d={petalPath(maxR * (0.3 + 0.7 * result.receiving[l] / 100), 30 + result.overall[l] * 0.4)} fill={LANGUAGES[l].color} transform={`rotate(${i * 72} ${C} ${C})`} />
-          ))}
-        </m.g>
 
         {/* slowly rotating bloom */}
         <m.g style={{ transformOrigin: `${C}px ${C}px` }} animate={reduce ? undefined : { rotate: 360 }} transition={{ duration: 120, repeat: Infinity, ease: 'linear' }}>
@@ -62,7 +55,7 @@ export default function LoveSignature({ result, size = 400, animate = true, labe
             const give = maxR * (0.3 + 0.7 * result.giving[l] / 100);
             return (
               <g key={l} transform={`rotate(${i * 72} ${C} ${C})`}>
-                <m.path d={petalPath(len, width)} fill={`url(#${uid}-g-${l})`} style={{ mixBlendMode: 'multiply', transformOrigin: `${C}px ${C}px` }}
+                <m.path d={petalPath(len, width)} fill={LANGUAGES[l].color} filter={`url(#${uid}-ink)`} style={{ mixBlendMode: 'multiply', transformOrigin: `${C}px ${C}px` }}
                   initial={reduce ? false : { scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 0.92 }}
                   transition={{ type: 'spring', stiffness: 120, damping: 14, delay: 0.35 + i * 0.12 }} />
                 <m.path d={petalPath(give, width * 0.55)} fill="none" stroke={LANGUAGES[l].color} strokeWidth={2} strokeDasharray="5 5" strokeLinecap="round"
@@ -101,7 +94,7 @@ function SaveButton({ svgRef }: { svgRef: React.RefObject<SVGSVGElement | null> 
     const clone = svg.cloneNode(true) as SVGSVGElement;
     clone.setAttribute('width', '1200');
     clone.setAttribute('height', '1200');
-    clone.style.color = '#24132F';
+    clone.style.color = '#1E2757';
     const xml = new XMLSerializer().serializeToString(clone).replace(/var\(--surface, #fff\)/g, '#ffffff');
     const img = new Image();
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
@@ -109,7 +102,7 @@ function SaveButton({ svgRef }: { svgRef: React.RefObject<SVGSVGElement | null> 
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 1200;
     const ctx = canvas.getContext('2d')!;
-    ctx.fillStyle = '#FFF9F4';
+    ctx.fillStyle = '#FAF9F5';
     ctx.fillRect(0, 0, 1200, 1200);
     ctx.drawImage(img, 0, 0, 1200, 1200);
     canvas.toBlob((b) => {

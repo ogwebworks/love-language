@@ -28,7 +28,7 @@ export function ReportIntro({ top, onDone }: { top: LanguageId; onDone: () => vo
   }, [onDone]);
   return (
     <m.div
-      className="fixed inset-0 z-[110] grid place-items-center bg-[var(--color-plum)] text-[var(--color-cream)]"
+      className="fixed inset-0 z-[110] grid place-items-center bg-[var(--bg)] text-[var(--ink)]"
       initial={{ opacity: 1 }}
       exit={{ clipPath: 'circle(0% at 50% 45%)', transition: { duration: 0.9, ease: [0.83, 0, 0.17, 1] } }}
       style={{ clipPath: 'circle(150% at 50% 45%)' }}
@@ -40,7 +40,7 @@ export function ReportIntro({ top, onDone }: { top: LanguageId; onDone: () => vo
           {COLORS.map((c, i) => (
             <m.span
               key={c}
-              className="absolute left-1/2 top-1/2 size-14 rounded-full mix-blend-screen blur-[2px]"
+              className="absolute left-1/2 top-1/2 size-14 rounded-full mix-blend-multiply"
               style={{ background: c, marginLeft: -28, marginTop: -28 }}
               animate={phase < 2
                 ? { x: [Math.cos((i / 5) * 6.283) * 60, Math.cos((i / 5) * 6.283 + 3.14) * 60, Math.cos((i / 5) * 6.283) * 60], y: [Math.sin((i / 5) * 6.283) * 60, Math.sin((i / 5) * 6.283 + 3.14) * 60, Math.sin((i / 5) * 6.283) * 60], scale: [1, 1.2, 1] }
@@ -54,7 +54,7 @@ export function ReportIntro({ top, onDone }: { top: LanguageId; onDone: () => vo
             {lines[phase]}
           </m.p>
         </AnimatePresence>
-        <button type="button" onClick={onDone} className="mt-8 text-sm text-[var(--color-plum-300)] underline underline-offset-4">Skip</button>
+        <button type="button" onClick={onDone} className="mt-8 text-sm text-[var(--muted)] underline underline-offset-4">Skip</button>
       </div>
     </m.div>
   );
@@ -89,7 +89,7 @@ export function Mirror({ result }: { result: Result }) {
   const reduce = useReducedMotion();
   return (
     <div className="card p-6 sm:p-8">
-      <div className="mb-5 grid grid-cols-[1fr_auto_1fr] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
+      <div className="mb-5 grid grid-cols-[1fr_auto_1fr] text-sm font-semibold text-[var(--muted)]">
         <span className="text-right">← You give</span><span className="w-28 sm:w-36" /><span>You receive →</span>
       </div>
       <m.ul className="space-y-4" initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }}>
@@ -150,7 +150,7 @@ export function SelfRadar({ result }: { result: Result }) {
             </g>
           );
         })}
-        <m.polygon points={poly('receiving')} fill="#FF5A4E" fillOpacity={0.25} stroke="#FF5A4E" strokeWidth={2.5} strokeLinejoin="round"
+        <m.polygon points={poly('receiving')} fill="#F15060" fillOpacity={0.25} stroke="#F15060" strokeWidth={2.5} strokeLinejoin="round"
           style={{ transformOrigin: `${c}px ${c}px` }} variants={{ hidden: reduce ? { opacity: 0 } : { scale: 0, opacity: 0 }, show: { scale: 1, opacity: 1 } }} transition={{ duration: 1, ease: EXPO }} />
         <m.polygon points={poly('giving')} fill="none" stroke="var(--ink)" strokeWidth={2} strokeDasharray="6 5" strokeLinejoin="round"
           variants={{ hidden: reduce ? { opacity: 0 } : { pathLength: 0, opacity: 0 }, show: { pathLength: 1, opacity: 1 } }} transition={{ duration: 1.4, delay: 0.4, ease: EXPO }} />
@@ -160,7 +160,7 @@ export function SelfRadar({ result }: { result: Result }) {
         })}
       </m.svg>
       <div className="mt-2 flex gap-5 text-sm text-[var(--muted)]">
-        <span className="flex items-center gap-2"><span className="h-2.5 w-6 rounded-full bg-[#FF5A4E]" /> Receive</span>
+        <span className="flex items-center gap-2"><span className="h-2.5 w-6 rounded-full bg-[#F15060]" /> Receive</span>
         <span className="flex items-center gap-2"><span className="h-0 w-6 border-t-2 border-dashed border-[var(--ink)]" /> Give</span>
       </div>
     </div>
@@ -194,7 +194,6 @@ export function Insights({ result }: { result: Result }) {
           <m.article key={ins.kind} className="card group relative overflow-hidden p-6"
             initial={{ opacity: 0, y: 40, rotate: i % 2 ? 1.5 : -1.5 }} whileInView={{ opacity: 1, y: 0, rotate: 0 }} viewport={{ once: true, amount: 0.3 }}
             transition={{ ...SPRING, delay: i * 0.08 }} whileHover={{ y: -4 }} data-cursor-color={L.color}>
-            <span className="absolute -right-10 -top-10 size-36 rounded-full opacity-40 blur-2xl transition-opacity group-hover:opacity-70" style={{ background: L.color }} aria-hidden="true" />
             <span className="relative grid size-11 place-items-center rounded-2xl" style={{ background: `var(--color-${L.id}-soft)`, color: `var(--color-${L.id}-ink)` }}><LangIcon id={L.id} size={22} /></span>
             <h3 className="relative mt-4 font-display text-xl leading-snug">{title}</h3>
             <p className="relative mt-2 leading-relaxed text-[var(--muted)]">{body}</p>
@@ -241,7 +240,7 @@ export function DeepDives({ result }: { result: Result }) {
                       <ul className="mt-3 space-y-2">{FILLS[l].drains.map((f) => <li key={f} className="flex gap-2 text-[var(--muted)]"><span aria-hidden="true">○</span>{f}</li>)}</ul>
                     </div>
                     <p className="text-sm sm:col-span-2">
-                      Receiving {result.receiving[l]} · Giving {result.giving[l]} · <a className="link" href={u(`/${L.slug}/`)}>Read the full guide to {L.name}</a>
+                      Receiving {result.receiving[l]}, giving {result.giving[l]}. <a className="link" href={u(`/${L.slug}/`)}>Read the full guide to {L.name}</a>
                     </p>
                   </div>
                 </m.div>
@@ -266,11 +265,11 @@ export function WeekPlan({ result }: { result: Result }) {
           const L = LANGUAGES[l];
           return (
             <m.li key={i} className="relative flex w-56 shrink-0 snap-start flex-col overflow-hidden rounded-[var(--radius-card)] p-5 text-[var(--color-plum)]"
-              style={{ background: `linear-gradient(160deg, ${L.color}, ${L.soft})` }}
+              style={{ background: `var(--color-${L.id}-soft)`, boxShadow: `inset 0 6px 0 ${L.color}` }}
               initial={{ opacity: 0, x: 60 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ ...SPRING, delay: i * 0.06 }}
               whileHover={{ y: -6, rotate: i % 2 ? 1 : -1 }}>
               <span className="font-display text-4xl opacity-80">{DAYS[i]}</span>
-              <span className="mt-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.1em]"><LangIcon id={l} size={14} />{L.short}</span>
+              <span className="mt-1 flex items-center gap-1.5 text-sm font-semibold"><LangIcon id={l} size={14} />{L.short}</span>
               <p className="mt-4 text-[0.95rem] leading-snug">{FILLS[l].dayIdea}</p>
             </m.li>
           );

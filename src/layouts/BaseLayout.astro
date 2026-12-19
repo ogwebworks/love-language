@@ -3,7 +3,6 @@ import '../styles/global.css';
 import SEO from '../components/SEO.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import DevReactPreamble from '../components/DevReactPreamble.astro';
 import Loader from '../components/Loader.astro';
 
 export interface Props {
@@ -41,25 +40,14 @@ const PLAUSIBLE_SRC = import.meta.env.PUBLIC_PLAUSIBLE_SRC || 'https://plausible
           // Safety net: never let the loader hold content hostage.
           setTimeout(function () { if (d.classList.contains('is-loading')) { d.classList.remove('is-loading'); dispatchEvent(new Event('lll:loader-done')); } }, 4200);
         }
-        // Circular page transition that grows from the point you clicked.
-        try {
-          var o = JSON.parse(sessionStorage.getItem('lll-vt') || 'null');
-          if (o && Date.now() - o.t < 4000) { d.style.setProperty('--vt-x', o.x + 'px'); d.style.setProperty('--vt-y', o.y + 'px'); }
-          sessionStorage.removeItem('lll-vt');
-        } catch (e) {}
-        addEventListener('click', function (e) {
-          try { sessionStorage.setItem('lll-vt', JSON.stringify({ x: e.clientX, y: e.clientY, t: Date.now() })); } catch (err) {}
-        }, true);
       })();
     </script>
-    <link rel="preload" href="/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/mona-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />
     {preloadImage && (
       <link rel="preload" as="image" href={preloadImage.href} imagesrcset={preloadImage.srcset} imagesizes={preloadImage.sizes} type={preloadImage.type} fetchpriority="high" />
     )}
-    <DevReactPreamble />
     <SEO {...seo} />
-    <meta name="theme-color" content="#FFF9F4" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#170C20" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#FAF9F5" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -70,7 +58,6 @@ const PLAUSIBLE_SRC = import.meta.env.PUBLIC_PLAUSIBLE_SRC || 'https://plausible
   </head>
   <body class={bodyClass}>
     <Loader />
-    <div class="scroll-progress" aria-hidden="true"></div>
     <Header />
     <main id="main">
       <slot />

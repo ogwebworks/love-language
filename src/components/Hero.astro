@@ -1,177 +1,106 @@
 ---
 /**
- * Hero — headline on the left (never covered), and the test itself above the
- * fold on the right: question 1 on a frosted-glass card floating in front of
- * the 3D heart knot (you see the knot blurred through the glass).
- * Answering here saves the answer and continues at /test/ (question 2).
- * LCP = static AVIF poster of the knot; WebGL (Hero3D.tsx) mounts on idle on
- * capable devices, ties itself together after the loader, unravels on scroll.
+ * Hero — a riso poster. The headline is printed in two ink passes (blue-black
+ * over a slightly misregistered pink); question 1 of the test sits on a printed
+ * sheet so people can start immediately; the heart knot is printed in the five
+ * love-language inks beside it. Answering Q1 saves it and continues at /test/.
  */
 import quiz from '../data/quiz.json';
-import { LANGUAGE_LIST } from '../data/languages';
-import Icon from './Icon.astro';
+import RisoKnot from './RisoKnot.astro';
 
 const first = quiz.items[0] as { id: string; text: string };
 const labels = quiz.scale.labels;
-const words = ['Free', 'Love', 'Language', 'Test'];
-let i = 0;
-const poster = (ext: string) => [480, 640, 800, 1200].map((w) => `/images/hero-poster-${w}.${ext} ${w}w`).join(', ');
-const sizes = '(min-width: 1024px) 640px, 92vw';
 ---
 <section class="hero" aria-labelledby="hero-h" data-hero>
-  <div class="hero-light" aria-hidden="true"></div>
+  <div class="container-page hero-grid">
+    <h1 id="hero-h" class="hero-title">
+      <span class="riso-print hero-big">Free Love Language Test</span>
+      <span class="sr-only"> — </span>
+      <span class="hero-sub">No email. Results in 3 minutes.</span>
+    </h1>
 
-  <div class="hero-grid container-page">
-    <!-- Copy -->
-    <div class="hero-copy" data-hero-copy>
-      <p class="hero-pill"><span class="pulse" aria-hidden="true"></span>Free · No email · About 3 minutes</p>
-      <h1 id="hero-h" class="hero-title word-rise" data-proximity>
-        <span class="block">{words.slice(0, 2).map((w) => <><span class="w" style={`--i:${i++}`}>{w}</span>{' '}</>)}</span>
-        <span class="block">{words.slice(2).map((w, k) => <><span class:list={['w', k === 1 && 'w-accent']} style={`--i:${i++}`}>{w}</span>{' '}</>)}</span>
-        <span class="hero-sub"><span class="w" style={`--i:${i++}`}>— No Email, Results in 3 Minutes</span></span>
-      </h1>
-      <p class="hero-lead">
-        30 original questions about how you give and receive love. Get your love style, a one-of-a-kind Love Signature, and a private link to compare with your partner.
-      </p>
-      <ul class="hero-trust" aria-label="The five love languages">
-        {LANGUAGE_LIST.map((l) => (
-          <li>
-            <a href={`/${l.slug}/`} class="lang-dot" style={`--c:${l.color};background:var(--color-${l.id}-soft);color:var(--color-${l.id}-ink)`} data-cursor={l.name} aria-label={l.name}>
-              <Icon id={l.id} size={16} />
-            </a>
-          </li>
-        ))}
-        <li class="ml-1 text-sm text-[var(--muted)]">Words · Time · Gifts · Acts · Touch</li>
-      </ul>
-    </div>
-
-    <!-- Stage: knot behind, glass quiz card in front -->
-    <div class="hero-stage">
-      <div class="hero-visual" data-hero3d data-hero-visual>
-        <div class="hero-halo" aria-hidden="true"></div>
-        <picture>
-          <source type="image/avif" srcset={poster('avif')} sizes={sizes} />
-          <source type="image/webp" srcset={poster('webp')} sizes={sizes} />
-          <img
-            src="/images/hero-poster-800.webp"
-            width="1200"
-            height="1200"
-            alt="A glossy, glass-like knot of five intertwined ribbons in coral, gold, rose, sage and lavender — one for each love language."
-            fetchpriority="high"
-            decoding="async"
-            class="hero-poster"
-          />
-        </picture>
-        <div class="hero-canvas" aria-hidden="true"></div>
+    <form class="qs glass" action="/test/" method="get" data-quick-start aria-labelledby="qs-q">
+      <div class="qs-top">
+        <span class="qs-badge">Question 1 of 30</span>
+        <span class="qs-bar" aria-hidden="true"><span></span></span>
       </div>
+      <p id="qs-q" class="qs-question">“{first.text}”</p>
+      <div class="agree mt-5" role="radiogroup" aria-labelledby="qs-q" data-agree>
+        <p class="agree-now" aria-hidden="true" data-agree-now>How true is this for you?</p>
+        <div class="agree-row">
+          <span class="agree-track" aria-hidden="true"><span class="agree-fill"></span></span>
+          {labels.map((label, k) => (
+            <button type="submit" name="q1" value={k + 1} class="agree-dot" role="radio" aria-checked="false" aria-label={`${k + 1}: ${label}`} data-value={k + 1} data-label={label}>{k + 1}</button>
+          ))}
+        </div>
+        <div class="agree-ends" aria-hidden="true"><span>{labels[0]}</span><span>{labels[4]}</span></div>
+      </div>
+      <p class="qs-foot">Pick a number to start. Your answer carries over. <a href="/test/" class="link">Open the full test</a></p>
+    </form>
 
-      <form class="qs glass" action="/test/" method="get" data-quick-start aria-labelledby="qs-q">
-        <div class="qs-top">
-          <span class="qs-badge">Question 1 <span class="text-[var(--muted)]">/ 30</span></span>
-          <span class="qs-bar" aria-hidden="true"><span></span></span>
-        </div>
-        <p class="eyebrow mt-5">How much does this sound like you?</p>
-        <p id="qs-q" class="qs-question">“{first.text}”</p>
-        <div class="agree mt-4" role="radiogroup" aria-labelledby="qs-q" data-agree>
-          <p class="agree-now" aria-hidden="true" data-agree-now>Pick a number</p>
-          <div class="agree-row">
-            <span class="agree-track" aria-hidden="true"><span class="agree-fill"></span></span>
-            {labels.map((label, k) => (
-              <button type="submit" name="q1" value={k + 1} class="agree-dot" role="radio" aria-checked="false" aria-label={`${k + 1} — ${label}`} data-value={k + 1} data-label={label}>{k + 1}</button>
-            ))}
-          </div>
-          <div class="agree-ends" aria-hidden="true"><span>{labels[0]}</span><span>{labels[4]}</span></div>
-        </div>
-        <p class="qs-foot">Answer to start — your progress is kept. <a href="/test/" class="link">Or open the full test →</a></p>
-      </form>
+    <div class="hero-art">
+      <RisoKnot printIn label="Five overlapping ribbons in red, yellow, pink, green and blue ink, knotted into a heart — one ribbon per love language." />
     </div>
+
+    <p class="hero-lead">
+      Thirty original questions about how you give and receive love. You get all five scores, a love style, and a private link to compare with your partner. Free, and nothing to sign up for.
+    </p>
   </div>
 </section>
 
 <style>
-  .hero { position: relative; isolation: isolate; overflow: hidden; }
-  .hero-light {
-    position: absolute; inset: 0; z-index: -2; pointer-events: none;
-    background:
-      radial-gradient(42rem 42rem at calc(70% + var(--mx, 0) * 40%) calc(45% + var(--my, 0) * 40%), color-mix(in oklab, var(--color-blush) 90%, transparent), transparent 70%),
-      radial-gradient(50rem 36rem at 0% 0%, rgb(255 90 78 / 0.12), transparent 70%),
-      radial-gradient(60rem 40rem at 100% 100%, rgb(145 114 242 / 0.22), transparent 70%);
+  .hero { position: relative; overflow: hidden; }
+  .hero-grid {
+    display: grid; gap: 1.25rem 2.5rem; padding-block: 1.25rem 3rem;
+    grid-template-areas: 'title' 'qs' 'art' 'lead';
   }
-  :global([data-theme='dark']) .hero-light { opacity: 0.45; }
-
-  .hero-grid { display: grid; gap: 0.5rem; align-items: center; min-height: calc(100svh - 7rem); padding-block: 1rem 2rem; }
-  @media (max-width: 767px) { .hero-pill { font-size: 0.72rem; } .hero-title { margin-top: 0.7rem; } .hero-sub { margin-top: 0.5rem; } }
-  @media (min-width: 768px) { .hero-grid { min-height: calc(100svh - 4rem); } }
-  @media (min-width: 1024px) { .hero-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2rem; padding-block: 2rem; } }
-
-  /* ---------- Copy ---------- */
-  .hero-copy { position: relative; z-index: 2; }
-  .hero-pill {
-    display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.9rem 0.4rem 0.7rem; border-radius: 999px;
-    font-size: 0.82rem; font-weight: 550; background: color-mix(in oklab, var(--surface) 70%, transparent); border: 1px solid var(--line);
+  @media (min-width: 1024px) {
+    .hero-grid {
+      min-height: calc(100svh - 4rem); align-content: center; padding-block: 2rem;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      grid-template-areas: 'title title' 'qs art' 'lead art';
+      align-items: start;
+    }
   }
-  .pulse { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #4FB283; }
-  .pulse::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid #4FB283; opacity: 0; }
-  @media (prefers-reduced-motion: no-preference) { .pulse::after { animation: ping 2s var(--ease-out-expo) infinite; } }
-  @keyframes ping { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(2.2); opacity: 0; } }
+  .hero-title { grid-area: title; margin: 0; position: relative; z-index: 2; }
+  .hero-big { display: block; font-size: clamp(2.9rem, 1rem + 7.4vw, 8.25rem); font-stretch: 125%; font-weight: 820; line-height: 0.86; letter-spacing: -0.04em; max-width: 12ch; }
+  .hero-sub { display: block; margin-top: 1.1rem; font-size: clamp(1.15rem, 0.95rem + 0.8vw, 1.6rem); font-stretch: 112%; font-weight: 650; letter-spacing: -0.01em; color: var(--ink); }
 
-  .hero-title { margin-top: 1rem; font-size: clamp(2.6rem, 1rem + 5vw, 6.4rem); line-height: 0.92; letter-spacing: -0.045em; font-weight: 560; }
-  .hero-title :global(.w) { display: inline-block; white-space: nowrap; }
-  .hero-title :global(.w-accent) { font-style: italic; color: var(--color-words-ink); }
-  .hero-sub { display: block; margin-top: 0.9rem; font-family: var(--font-sans); font-size: clamp(1rem, 0.85rem + 0.6vw, 1.4rem); font-weight: 550; letter-spacing: -0.01em; line-height: 1.3; color: var(--muted); }
-  .hero-lead { margin-top: 1.1rem; max-width: 34rem; font-size: 1.05rem; line-height: 1.6; color: var(--muted); }
-  @media (max-width: 767px) { .hero-lead, .hero-trust { display: none !important; } }
-  .hero-trust { margin-top: 1.4rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
-  .lang-dot { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; transition: transform 400ms var(--ease-spring), box-shadow 300ms; }
-  .lang-dot:hover { transform: translateY(-3px) scale(1.12); box-shadow: 0 10px 24px -8px var(--c); }
+  .hero-art { grid-area: art; position: relative; width: min(100%, 34rem); justify-self: center; margin-top: -1rem; }
+  @media (min-width: 1024px) { .hero-art { margin-top: -10rem; justify-self: end; } }
+  .hero-lead { grid-area: lead; max-width: 34rem; font-size: 1.075rem; line-height: 1.6; color: var(--muted); }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-title { perspective: 900px; }
-    .hero-title :global(.w) { transform-origin: 50% 100%; animation-name: word-flip !important; animation-duration: 1100ms !important; }
-    :global(html.is-loading) .hero-title :global(.w) { animation-play-state: paused; }
-  }
-  @keyframes word-flip {
-    from { opacity: 0.01; transform: translateY(0.45em) rotateX(-80deg); filter: blur(14px); }
-    to { opacity: 1; transform: none; filter: none; }
-  }
-
-  /* ---------- Stage ---------- */
-  .hero-stage { position: relative; display: grid; place-items: center; }
-  .hero-visual { position: absolute; z-index: 0; width: min(62vw, 340px); aspect-ratio: 1; top: 0; left: 50%; translate: -50% -6%; pointer-events: none; }
-  @media (min-width: 1024px) { .hero-visual { width: min(46vw, 640px, 78vh); top: 50%; translate: -50% -62%; } }
-  .hero-visual picture, .hero-poster { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .hero-poster { object-fit: contain; }
-  .hero-canvas { position: absolute; inset: -30%; opacity: 0; transition: opacity 900ms var(--ease-out-expo); }
-  .hero-canvas[data-ready] { opacity: 1; }
-  [data-hero3d]:has(.hero-canvas[data-ready]) .hero-poster { opacity: 0; transition: opacity 600ms var(--ease-out-expo); }
-  .hero-halo { position: absolute; inset: 14%; border-radius: 50%; background: conic-gradient(from 0deg, #FF5A4E, #F2A93B, #EE5F94, #4FB283, #9172F2, #FF5A4E); filter: blur(70px); opacity: 0.35; }
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-halo { animation: spin-slow 20s linear infinite; }
-    .hero-visual > picture, .hero-canvas { transform: translate(calc(var(--mx, 0) * 24px), calc(var(--my, 0) * 24px)); transition: transform 700ms var(--ease-out-expo), opacity 900ms; }
-  }
-
-  /* ---------- Quick-start glass card ---------- */
-  .qs { position: relative; z-index: 1; width: min(100%, 31rem); padding: clamp(1rem, 2.5vw, 1.75rem); margin-top: min(32vw, 12rem); }
-  .qs .eyebrow { font-size: 0.7rem; }
-  @media (min-width: 1024px) { .qs { margin-top: min(16rem, 30vh); margin-left: auto; } }
+  .qs { grid-area: qs; position: relative; z-index: 3; width: min(100%, 33rem); padding: clamp(1.1rem, 2.4vw, 1.75rem); }
   .qs-top { display: flex; align-items: center; gap: 1rem; }
-  .qs-badge { font-size: 0.8rem; font-weight: 650; white-space: nowrap; }
-  .qs-bar { flex: 1; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
-  .qs-bar span { display: block; width: 3.3%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #FF5A4E, #F2A93B); transition: width 600ms var(--ease-out-expo); }
-  .qs-question { margin-top: 0.5rem; font-family: var(--font-serif); font-size: clamp(1.25rem, 1.05rem + 1vw, 1.85rem); line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
-  .qs-foot { margin-top: 0.9rem; font-size: 0.85rem; color: var(--muted); }
+  .qs-badge { font-size: 0.9rem; font-weight: 650; white-space: nowrap; }
+  .qs-bar { flex: 1; height: 4px; background: var(--line); }
+  .qs-bar span { display: block; width: 3.3%; height: 100%; background: var(--color-gifts); transition: width 500ms var(--ease-out-expo); }
+  .qs-question { margin-top: 1rem; font-size: clamp(1.3rem, 1.05rem + 1vw, 1.9rem); font-stretch: 110%; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
+  .qs-foot { margin-top: 1.1rem; font-size: 0.9rem; color: var(--muted); }
+
   @media (prefers-reduced-motion: no-preference) {
-    .qs { animation: qs-in 1s var(--ease-out-expo) 0.5s both; }
-    :global(html.is-loading) .qs { animation-play-state: paused; }
+    .hero-big { animation: title-print 900ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both; }
+    :global(html.is-loading) .hero-big { animation-play-state: paused; }
   }
-  @keyframes qs-in { from { opacity: 0.01; transform: translateY(40px) scale(0.97); } to { opacity: 1; transform: none; } }
+  @keyframes title-print {
+    from { text-shadow: 0.16em -0.1em 0 var(--misreg); opacity: 0.01; }
+    30% { opacity: 1; }
+    to { text-shadow: 0.035em 0.03em 0 var(--misreg); opacity: 1; }
+  }
 </style>
 
 <script>
-  /* ---------- Quick start: answer Q1 here, continue at /test/ ---------- */
   import { track } from '../lib/analytics';
   import { u } from '../lib/url';
   const form = document.querySelector<HTMLFormElement>('[data-quick-start]');
+  const now = form?.querySelector<HTMLElement>('[data-agree-now]');
+  const idle = now?.textContent ?? '';
+  form?.querySelectorAll<HTMLButtonElement>('.agree-dot').forEach((d) => {
+    const show = () => { if (now) now.textContent = d.dataset.label ?? ''; };
+    d.addEventListener('pointerenter', show);
+    d.addEventListener('focus', show);
+  });
+  form?.querySelector('.agree-row')?.addEventListener('pointerleave', () => { if (now && !form.querySelector('.is-picked')) now.textContent = idle; });
   form?.addEventListener('submit', (e) => {
     e.preventDefault();
     const btn = (e as SubmitEvent).submitter as HTMLButtonElement | null;
@@ -185,55 +114,6 @@ const sizes = '(min-width: 1024px) 640px, 92vw';
     if (bar) bar.style.width = '6.6%';
     try { sessionStorage.setItem('lll-quiz-v1', JSON.stringify({ answers: { q01: v }, index: 1 })); } catch {}
     track('test_start', { from: 'hero' });
-    setTimeout(() => location.assign(u('/test/')), 380);
+    setTimeout(() => location.assign(u('/test/')), 350);
   });
-
-  const now = form?.querySelector<HTMLElement>('[data-agree-now]');
-  form?.querySelectorAll<HTMLButtonElement>('.agree-dot').forEach((d) => {
-    const show = () => { if (now) now.textContent = d.dataset.label ?? ''; };
-    d.addEventListener('pointerenter', show);
-    d.addEventListener('focus', show);
-  });
-  form?.querySelector('.agree-row')?.addEventListener('pointerleave', () => { if (now && !form.querySelector('.is-picked')) now.textContent = 'Pick a number'; });
-
-  /* ---------- 3D knot mount (capable devices only) ---------- */
-  const host = document.querySelector<HTMLElement>('[data-hero3d]');
-  const canvasHost = host?.querySelector<HTMLElement>('.hero-canvas');
-
-  function capable() {
-    if (location.search.includes('force3d')) return true; // QA override
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-    const nav = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string }; deviceMemory?: number };
-    if (nav.connection?.saveData) return false;
-    if (nav.connection?.effectiveType && /(^|-)2g$|^3g$/.test(nav.connection.effectiveType)) return false;
-    if (nav.deviceMemory !== undefined && nav.deviceMemory < 4) return false;
-    if (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4) return false;
-    try {
-      const c = document.createElement('canvas');
-      const gl = (c.getContext('webgl2') || c.getContext('webgl')) as WebGLRenderingContext | null;
-      if (!gl) return false;
-      const dbg = gl.getExtension('WEBGL_debug_renderer_info');
-      const renderer = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
-      if (/swiftshader|llvmpipe|software|basic render/i.test(renderer)) return false;
-    } catch { return false; }
-    return true;
-  }
-
-  async function mount() {
-    if (!host || !canvasHost || !capable()) return;
-    const { mountHero3D } = await import('./hero3d-mount');
-    mountHero3D(canvasHost, host);
-  }
-  const start = () => ('requestIdleCallback' in window ? requestIdleCallback(() => mount(), { timeout: 2500 }) : setTimeout(mount, 300));
-  if (host) {
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) {
-        io.disconnect();
-        if (document.readyState === 'complete') start();
-        else addEventListener('load', start, { once: true });
-      }
-    });
-    io.observe(host);
-  }
 </script>

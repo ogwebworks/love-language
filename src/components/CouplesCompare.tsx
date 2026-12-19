@@ -18,8 +18,8 @@ type State =
   | { kind: 'ready'; a: Result; b: Result; side: 'a' | 'b' | null };
 
 const EXPO = [0.16, 1, 0.3, 1] as const;
-const A_COLOR = '#FF5A4E';
-const B_COLOR = '#6A47D6';
+const A_COLOR = '#F15060';
+const B_COLOR = '#005B92';
 
 export default function CouplesCompare() {
   const [state, setState] = useState<State>({ kind: 'loading' });
@@ -232,9 +232,9 @@ function PairBars({ a, b }: { a: Result; b: Result }) {
     <ul className="mt-6 space-y-5">
       {LANGUAGE_IDS.map((l, i) => (
         <li key={l}>
-          <div className="flex items-center justify-between text-sm"><span className="flex items-center gap-2 font-medium"><Dot id={l} />{LANGUAGES[l].name}</span><span className="tabular-nums text-[var(--muted)]">{a.overall[l]} · {b.overall[l]}</span></div>
+          <div className="flex items-center justify-between text-sm"><span className="flex items-center gap-2 font-medium"><Dot id={l} />{LANGUAGES[l].name}</span><span className="tabular-nums text-[var(--muted)]">{a.overall[l]} vs {b.overall[l]}</span></div>
           {([[a, A_COLOR], [b, B_COLOR]] as const).map(([r, col], k) => (
-            <div key={k} className="mt-1.5 h-2 overflow-hidden rounded-full bg-[var(--line)]" aria-hidden="true">
+            <div key={k} className="mt-1.5 h-2 overflow-hidden bg-[var(--line)]" aria-hidden="true">
               <m.div className="h-full rounded-full" style={{ background: col, originX: 0 }} initial={reduce ? { opacity: 0, scaleX: r.overall[l] / 100 } : { scaleX: 0 }} animate={{ scaleX: Math.max(0.02, r.overall[l] / 100), opacity: 1 }} transition={{ duration: 0.8, delay: 0.2 + i * 0.1 + k * 0.05, ease: EXPO }} />
             </div>
           ))}

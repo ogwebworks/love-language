@@ -1,0 +1,75 @@
+---
+/**
+ * RisoKnot — the heart knot as a risograph print. Five ribbons, one per love
+ * language, each printed as its own spot-ink layer. Layers multiply where they
+ * cross (that's the "mix"), edges are roughened and speckled like real riso
+ * ink, and a yellow halftone pass sits underneath. Pure inline SVG: renders
+ * instantly, no JavaScript, crisp at any size.
+ *
+ * Props: `only` prints a single language (guide pages); `printIn` runs the
+ * one-time print-in (layers slide into register) on load.
+ */
+import { LANGUAGE_LIST, type LanguageId } from '../data/languages';
+
+export interface Props { only?: LanguageId; printIn?: boolean; class?: string; label?: string }
+const { only, printIn = false, class: cls = '', label } = Astro.props;
+const uid = `rk${Math.random().toString(36).slice(2, 7)}`;
+
+// One heart, drawn as a ribbon path in a 120-unit box.
+const heart = 'M60 104 C 26 80, 6 58, 14 34 C 22 12, 50 10, 60 30 C 70 10, 98 12, 106 34 C 114 58, 94 80, 60 104 Z';
+const layers = [
+  { rot: -9, s: 1.0, dx: -6, dy: 2 },
+  { rot: -3, s: 0.92, dx: 7, dy: -4 },
+  { rot: 4, s: 0.85, dx: -4, dy: 6 },
+  { rot: 10, s: 0.78, dx: 8, dy: 3 },
+  { rot: 16, s: 0.7, dx: -2, dy: -6 },
+];
+const inks = only ? LANGUAGE_LIST.filter((l) => l.id === only) : LANGUAGE_LIST;
+---
+<svg viewBox="0 0 600 600" class:list={['riso-knot', printIn && 'riso-print-in', cls]} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
+  <defs>
+    <filter id={`${uid}-ink`} x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="warp" />
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="5" xChannelSelector="R" yChannelSelector="G" result="rough" />
+      <feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="1" seed="11" result="speck" />
+      <feColorMatrix in="speck" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.45" result="mask" />
+      <feComposite in="rough" in2="mask" operator="in" />
+    </filter>
+    <pattern id={`${uid}-dots`} width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(18)">
+      <circle cx="5" cy="5" r="2.4" fill="#FFE800" />
+    </pattern>
+  </defs>
+
+  <!-- yellow halftone pass -->
+  <circle class="rk-layer" cx="300" cy="318" r="205" fill={`url(#${uid}-dots)`} style="--k:0" />
+
+  {inks.map((l, i) => {
+    const L = layers[only ? 0 : i]!;
+    const t = `translate(${300 + L.dx} ${300 + L.dy}) rotate(${L.rot}) scale(${L.s * 4.4}) translate(-60 -60)`;
+    return (
+      <g class="rk-layer" style={`--k:${i + 1}`} filter={`url(#${uid}-ink)`}>
+        <path d={heart} transform={t} fill="none" stroke={l.color} stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="none" />
+      </g>
+    );
+  })}
+</svg>
+
+<style>
+  .riso-knot { display: block; width: 100%; height: auto; overflow: visible; isolation: isolate; }
+  .rk-layer { mix-blend-mode: multiply; }
+  :global([data-theme='dark']) .rk-layer { mix-blend-mode: screen; }
+  @media (prefers-reduced-motion: no-preference) {
+    .riso-print-in .rk-layer {
+      opacity: 0;
+      animation: rk-print 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation-delay: calc(var(--k) * 140ms + 120ms);
+    }
+    :global(html.is-loading) .riso-print-in .rk-layer { animation-play-state: paused; }
+  }
+  /* each ink pass lands slightly out of register, then settles */
+  @keyframes rk-print {
+    0% { opacity: 0; transform: translate(18px, -14px); }
+    60% { opacity: 1; }
+    100% { opacity: 1; transform: none; }
+  }
+</style>

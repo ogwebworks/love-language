@@ -1,12 +1,11 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import Picture from '../components/Picture.astro';
+import RisoKnot from '../components/RisoKnot.astro';
 import FAQ from '../components/FAQ.astro';
 import Icon from '../components/Icon.astro';
 import { LANGUAGE_LIST, LANGUAGES, type LanguageId } from '../data/languages';
 import { SITE, abs } from '../lib/site';
-import type { ImageName } from '../data/images';
 
 export interface Props {
   title: string;
@@ -55,15 +54,12 @@ const others = LANGUAGE_LIST.filter((l) => l.id !== language);
           <h1 class="mt-4 text-h1">{h1}</h1>
           <p class="mt-6 max-w-xl text-lead text-[var(--muted)]">{intro}</p>
           <p class="mt-6 text-sm text-[var(--muted)]">
-            Updated <time datetime={updated.toISOString()}>{fmt(updated)}</time> · {readingMinutes} min read · By the {SITE.name} team
+            Updated <time datetime={updated.toISOString()}>{fmt(updated)}</time>. A {readingMinutes}-minute read by the {SITE.name} team.
           </p>
         </div>
-        {image && (
-          <div class="relative overflow-hidden rounded-[var(--radius-xl)] aspect-[4/3]">
-            <Picture name={image as ImageName} eager sizes="(min-width: 1024px) 40vw, 100vw" class="block h-full" parallax />
-            {lang && <span class="vt-blob absolute -bottom-10 -right-10 size-40 rounded-full blur-2xl opacity-70" style={`background:${lang.color}`} aria-hidden="true" />}
-          </div>
-        )}
+        <div class="mx-auto w-full max-w-md lg:max-w-none">
+          <RisoKnot printIn only={language} label={lang ? `${lang.name}, printed as one ribbon of ${lang.name.toLowerCase()} ink` : 'The five love languages printed as five overlapping ink ribbons'} />
+        </div>
       </div>
     </header>
 
@@ -74,7 +70,7 @@ const others = LANGUAGE_LIST.filter((l) => l.id !== language);
       <aside class="hidden lg:block" aria-label="Take the test">
         <div class="sticky top-24 card p-6">
           <p class="font-display text-xl leading-snug">What’s your love language?</p>
-          <p class="mt-2 text-sm text-[var(--muted)]">Free · No email · 3 minutes</p>
+          <p class="mt-2 text-sm text-[var(--muted)]">Free, no email, about three minutes.</p>
           <a href="/test/" class="btn btn-primary mt-5 w-full">Start the test</a>
           <hr class="my-6 border-[var(--line)]" />
           <p class="eyebrow">Other languages</p>

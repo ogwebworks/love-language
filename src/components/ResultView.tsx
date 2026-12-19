@@ -76,11 +76,10 @@ export default function ResultView() {
         {/* ---------- Report hero ---------- */}
         <section className="report-hero glass relative overflow-hidden p-6 sm:p-10 lg:p-14" aria-labelledby="arch-h"
           style={{ ['--c1' as string]: top.color, ['--c2' as string]: runner.color }}>
-          <div className="report-aurora" aria-hidden="true"><span /><span /></div>
           <div className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
             <div>
-              <m.p className="eyebrow" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: intro ? 3 : 0.1 }}>Your love style · just for fun</m.p>
-              <h2 id="arch-h" className="display-xl mt-3 text-[clamp(2.9rem,1.4rem+5.4vw,6.6rem)]">
+              <m.p className="eyebrow" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: intro ? 3 : 0.1 }}>Your love style, just for fun</m.p>
+              <h2 id="arch-h" className="display-xl riso-print mt-3 text-[clamp(2.9rem,1.4rem+5.4vw,6.6rem)]">
                 {arch.name.split(' ').map((w, i) => (
                   <m.span key={i} className="mr-[0.25em] inline-block" initial={reduce ? false : { opacity: 0, y: '0.6em', rotateX: -70, filter: 'blur(10px)' }}
                     animate={{ opacity: 1, y: 0, rotateX: 0, filter: 'blur(0px)' }} transition={{ duration: 1, ease: EXPO, delay: (intro ? 3 : 0.2) + i * 0.1 }}>{w}</m.span>
@@ -92,14 +91,13 @@ export default function ResultView() {
                 {[top, runner].map((L, i) => (
                   <a key={L.id} href={u(`/${L.slug}/`)} className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--bg)] py-1.5 pl-1.5 pr-4 text-sm font-semibold no-underline transition-transform hover:-translate-y-0.5" data-cursor-color={L.color}>
                     <span className="grid size-8 place-items-center rounded-full text-[var(--color-plum)]" style={{ background: L.color }}><LangIcon id={L.id} size={16} /></span>
-                    {i === 0 ? 'Top' : 'Runner-up'}: {L.name} · {result.overall[L.id]}
+                    {i === 0 ? 'Top' : 'Runner-up'}: {L.name} ({result.overall[L.id]})
                   </a>
                 ))}
               </m.div>
               {result.blended && <p className="mt-4 text-sm text-[var(--muted)]"><strong className="text-[var(--ink)]">A close blend:</strong> your top two are within a few points — treat them as joint favorites.</p>}
             </div>
             <div className="relative text-[var(--ink)]">
-              <div className="absolute inset-[6%] -z-10 rounded-full bg-[color-mix(in_oklab,var(--surface)_70%,transparent)] shadow-[0_40px_90px_-40px_rgb(43_27_61/0.45)] backdrop-blur-xl" aria-hidden="true" />
               {!intro && <LoveSignature result={result} />}
               {intro && <div className="aspect-square w-full" />}
             </div>
@@ -182,7 +180,7 @@ function SectionNav() {
   }, []);
   return (
     <nav aria-label="Report sections" className="sticky top-[4.25rem] z-30 mt-8">
-      <ul className="mx-auto flex w-max max-w-full gap-1 overflow-x-auto rounded-full border border-[var(--line)] bg-[color-mix(in_oklab,var(--surface)_85%,transparent)] p-1 shadow-[var(--shadow-card)] backdrop-blur-md [scrollbar-width:none]">
+      <ul className="mx-auto flex w-max max-w-full gap-1 overflow-x-auto rounded-full border-2 border-[var(--ink)] bg-[var(--surface)] p-1 [scrollbar-width:none]">
         {NAV.map(([id, label]) => (
           <li key={id} className="relative">
             {active === id && <m.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-[var(--color-plum)]" transition={{ type: 'spring', stiffness: 400, damping: 34 }} />}

@@ -4,8 +4,6 @@ import Hero from '../components/Hero.astro';
 import ScrollStory from '../components/ScrollStory.astro';
 import LanguageCards from '../components/LanguageCards.astro';
 import FAQ from '../components/FAQ.astro';
-import Picture from '../components/Picture.astro';
-import Marquee from '../components/Marquee.astro';
 import Manifesto from '../components/Manifesto.astro';
 
 const faq = [
@@ -18,83 +16,51 @@ const faq = [
   { q: 'Are love languages scientifically valid?', a: 'Partly. A 2024 review found most people value all five and that “matching” isn’t clearly linked to happier relationships. We present results as conversation starters, not a diagnosis. Read <a href="/science/">what the science says</a>.' },
   { q: 'Can my love language change?', a: 'Yes. Needs often shift with stress, parenthood, health or distance. Retaking the test after a big life change is a good idea.' },
 ];
-
-const stats = [
-  { n: 30, label: 'original questions' },
-  { n: 5, label: 'languages scored, giving & receiving' },
-  { n: 3, label: 'minutes, give or take' },
-  { n: 0, label: 'emails required' },
-];
 ---
 <BaseLayout
   title="Free Love Language Test — No Email, Results in 3 Minutes"
   description="Take the free love language test: 30 original questions, results in 3 minutes, no email. See all 5 scores, giving vs receiving, and compare with your partner."
   path="/"
-  preloadImage={{ href: '/images/hero-poster-800.avif', srcset: '/images/hero-poster-480.avif 480w, /images/hero-poster-640.avif 640w, /images/hero-poster-800.avif 800w, /images/hero-poster-1200.avif 1200w', sizes: '(min-width: 1024px) 700px, 96vw', type: 'image/avif' }}
 >
   <Hero />
 
-  <Marquee />
-
-  <section class="border-y border-[var(--line)]" aria-label="At a glance">
-    <ul class="container-page grid grid-cols-2 gap-y-8 py-10 md:grid-cols-4">
-      {stats.map((s) => (
-        <li class="text-center">
-          <span class="block font-display text-5xl sm:text-6xl" data-count={s.n}>{s.n}</span>
-          <span class="mt-1 block text-sm text-[var(--muted)]">{s.label}</span>
-        </li>
-      ))}
-    </ul>
-  </section>
-
   <Manifesto />
-
-  <ScrollStory />
 
   <LanguageCards />
 
-  <section class="container-page py-24" aria-labelledby="couples-h">
-    <div class="grid items-center gap-12 lg:grid-cols-2">
-      <div class="relative">
-        <div class="relative overflow-hidden rounded-[var(--radius-xl)] aspect-[3/2]" data-clip-reveal>
-          <Picture name="couples-phone-compare" sizes="(min-width: 1024px) 50vw, 100vw" class="block h-full" imgClass="clip-img" />
-        </div>
+  <ScrollStory />
 
-      </div>
-      <div class="reveal">
-        <p class="eyebrow">Couples mode</p>
-        <h2 id="couples-h" class="mt-3 text-h2" data-split>Compare with your partner — privately</h2>
-        <p class="mt-5 text-lead text-[var(--muted)]">
-          Send one link. When your partner finishes, you’ll both see where you overlap, where you differ most, and
-          three small, specific things to try this week.
+  <section class="container-page py-20 sm:py-28" aria-labelledby="couples-h">
+    <div class="grid items-center gap-12 lg:grid-cols-[1fr_1.1fr]">
+      <figure class="overlap" aria-hidden="true">
+        <span class="ov ov-a"></span>
+        <span class="ov ov-b"></span>
+        <figcaption><span>You</span><span>Where you overlap</span><span>Your partner</span></figcaption>
+      </figure>
+      <div>
+        <h2 id="couples-h" class="text-h2">Take it with your partner</h2>
+        <p class="mt-5 max-w-xl text-lead text-[var(--muted)]">
+          Send one private link. When your partner finishes, you both see your two profiles laid over each other: where you match, where you differ most, and three small things to try this week.
         </p>
-        <ul class="mt-6 space-y-3 text-[var(--muted)]">
-          <li class="flex gap-3"><span class="mt-2 size-2 shrink-0 rounded-full bg-[var(--color-words)]"></span>Side-by-side scores for all five languages</li>
-          <li class="flex gap-3"><span class="mt-2 size-2 shrink-0 rounded-full bg-[var(--color-time)]"></span>How each of you gives vs how the other likes to receive</li>
-          <li class="flex gap-3"><span class="mt-2 size-2 shrink-0 rounded-full bg-[var(--color-touch)]"></span>No accounts, no names — just a random link</li>
-        </ul>
+        <p class="mt-4 max-w-xl text-[var(--muted)]">No accounts and no names. The link holds two sets of scores and expires after 90 days.</p>
         <div class="mt-8 flex flex-wrap gap-3">
           <a href="/test/" class="btn btn-primary">Take the test first</a>
-          <a href="/couples/" class="btn btn-ghost" data-magnetic>How couples mode works</a>
+          <a href="/couples/" class="btn btn-ghost">How couples mode works</a>
         </div>
       </div>
     </div>
   </section>
 
   <section class="container-page" aria-labelledby="science-h">
-    <div class="reveal grid overflow-hidden rounded-[var(--radius-xl)] bg-[var(--color-plum)] text-[var(--color-cream)] md:grid-cols-[1fr_1.1fr]">
-      <div class="relative min-h-64">
-        <Picture name="science-desk" sizes="(min-width: 768px) 45vw, 100vw" class="absolute inset-0 block h-full" />
-      </div>
-      <div class="p-8 sm:p-12">
-        <p class="eyebrow !text-[var(--color-plum-300)]">What the science says</p>
-        <h2 id="science-h" class="mt-3 text-h2" data-split>Honest about the evidence</h2>
-        <p class="mt-5 leading-relaxed text-[var(--color-plum-300)]">
-          A 2024 review in <em>Current Directions in Psychological Science</em> found that most people value all five
-          ways of showing love, and that “matching” isn’t clearly linked to happier couples. So we treat results as a
-          starting point for conversation — like a balanced diet, not a single ingredient.
+    <div class="science">
+      <h2 id="science-h" class="text-h2">What the research actually says</h2>
+      <div class="grid gap-8 md:grid-cols-[1.3fr_1fr]">
+        <p class="text-lead">
+          A 2024 review in <cite>Current Directions in Psychological Science</cite> found that most people value all five ways of showing love, and that couples who “match” aren’t clearly happier. So we show your whole mix, and treat it as the start of a conversation rather than a label.
         </p>
-        <a href="/science/" class="btn mt-8 bg-[var(--color-cream)] text-[var(--color-plum)]" data-magnetic data-cursor-color="#F2A93B">Read the summary</a>
+        <div class="self-end">
+          <a href="/science/" class="btn btn-ghost">Read our summary of the review</a>
+        </div>
       </div>
     </div>
   </section>
@@ -103,10 +69,29 @@ const stats = [
     <FAQ items={faq} />
   </div>
 
-  <section class="container-page mt-24 text-center" aria-labelledby="final-h">
-    <h2 id="final-h" class="mx-auto max-w-2xl text-h1" data-split>Ready to find out?</h2>
-    <p class="mx-auto mt-4 max-w-md text-[var(--muted)]">Free, private and about three minutes. Your results are yours — share them only if you want to.</p>
-    <a href="/test/" class="btn btn-primary mt-8 !min-h-14 !px-8 text-lg" data-magnetic>Start the test →</a>
+  <section class="container-page mt-24" aria-labelledby="final-h">
+    <h2 id="final-h" class="display-xl riso-print max-w-[14ch] text-[clamp(2.4rem,1rem+5vw,6rem)]">Three minutes. Thirty questions. Your mix.</h2>
+    <a href="/test/" class="btn btn-primary mt-10 !min-h-14 !px-8 text-lg">Start the test</a>
   </section>
 </BaseLayout>
 
+<style>
+  /* Two inks overprinting: the overlap literally prints a third colour */
+  .overlap { position: relative; aspect-ratio: 1.45; max-width: 34rem; isolation: isolate; }
+  .ov { position: absolute; top: 4%; width: 58%; aspect-ratio: 1; border-radius: 50%; mix-blend-mode: multiply; }
+  :global([data-theme='dark']) .ov { mix-blend-mode: screen; }
+  .ov-a { left: 0; background: var(--color-gifts); }
+  .ov-b { right: 0; background: var(--color-touch); }
+  .overlap figcaption { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; font-weight: 650; font-size: 0.95rem; }
+  .overlap figcaption span:nth-child(2) { color: var(--muted); }
+  @media (prefers-reduced-motion: no-preference) {
+    .ov-a { animation: ov-in 1.1s var(--ease-out-expo) both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
+    .ov-b { animation: ov-in-b 1.1s var(--ease-out-expo) both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
+  }
+  @keyframes ov-in { from { transform: translateX(-14%); } to { transform: none; } }
+  @keyframes ov-in-b { from { transform: translateX(14%); } to { transform: none; } }
+
+  .science { display: grid; gap: 2rem; padding: clamp(1.75rem, 4vw, 3.5rem); background: var(--color-gold); color: var(--color-plum); border-radius: var(--radius-xl); }
+  .science :global(.btn-ghost) { box-shadow: inset 0 0 0 2px var(--color-plum); color: var(--color-plum); }
+  .science :global(.btn-ghost:hover) { background: var(--color-plum); color: var(--color-gold); }
+</style>

@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Picture from '../../components/Picture.astro';
+import RisoKnot from '../../components/RisoKnot.astro';
 import FAQ from '../../components/FAQ.astro';
 const faq = [
   { q: 'Is the couples love language test free?', a: 'Yes. Both partners take the same free test and the comparison is free too. No accounts, no email.' },
@@ -20,9 +20,7 @@ const faq = [
       <p class="mt-6 text-lead text-[var(--muted)]">You take the test, your partner takes the test, and you both get one shared view of how you give and receive care — privately, with no accounts.</p>
       <a href="/test/" class="btn btn-primary mt-8 !min-h-14 !px-8 text-lg" data-magnetic>Start with your test →</a>
     </div>
-    <div class="overflow-hidden rounded-[var(--radius-xl)] aspect-[3/2]">
-      <Picture name="couples-phone-compare" eager sizes="(min-width: 1024px) 50vw, 100vw" class="block h-full" />
-    </div>
+    <div class="mx-auto w-full max-w-md"><RisoKnot printIn label="Five ink ribbons overlapping into a heart" /></div>
   </section>
 
   <section class="container-page" aria-labelledby="steps-h">

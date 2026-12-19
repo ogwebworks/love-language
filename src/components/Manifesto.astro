@@ -1,41 +1,27 @@
 ---
 /**
- * Big statement whose words light up one by one as you scroll (GSAP scrub).
- * Without JS / with reduced motion the text is simply fully visible.
+ * The core idea in one sentence, with each language printed as an ink
+ * highlight in its own colour. Static: no scroll tricks.
  */
-const text = [
-  ['Most', 'people', 'don’t', 'speak', 'just', 'one', 'language', 'of', 'love.'],
-  ['We', 'all', 'need', 'a', 'little'],
-  ['{words}', '{time}', '{gifts}', '{acts}', '{touch}'],
-  ['in', 'different', 'amounts,', 'at', 'different', 'moments.', 'This', 'test', 'shows', 'you', 'your', 'mix.'],
+const parts: [string, string | null][] = [
+  ['Most people don’t speak just one love language. We all need some', null],
+  ['words', 'words'], ['time', 'time'], ['gifts', 'gifts'], ['help', 'acts'], ['and touch', 'touch'],
+  ['in different amounts, at different moments. The test shows you your mix.', null],
 ];
-const map: Record<string, { label: string; c: string }> = {
-  '{words}': { label: 'words,', c: 'words' },
-  '{time}': { label: 'time,', c: 'time' },
-  '{gifts}': { label: 'gifts,', c: 'gifts' },
-  '{acts}': { label: 'help', c: 'acts' },
-  '{touch}': { label: 'and touch —', c: 'touch' },
-};
 ---
-<section class="manifesto container-page" data-manifesto aria-label="Our approach">
-  <p class="eyebrow">Why a mix, not a label</p>
-  <p class="manifesto-text mt-6">
-    {text.flat().map((w) => {
-      const hit = map[w];
-      return hit ? (
-        <><span class="mw mw-hl" style={`--c:var(--color-${hit.c});--ink:var(--color-${hit.c}-ink)`}>{hit.label}</span>{' '}</>
-      ) : (
-        <><span class="mw">{w}</span>{' '}</>
-      );
-    })}
+<section class="container-page manifesto" aria-label="Our approach">
+  <p class="manifesto-text">
+    {parts.map(([t, id], i) => id ? (
+      <><mark class="ink-mark" style={`--c:var(--color-${id})`}>{t}{i < 5 ? ',' : ''}</mark>{' '}</>
+    ) : (<>{t}{' '}</>))}
   </p>
-  <a href="/science/" class="link mt-8 inline-block" data-cursor="Read">What the research says →</a>
 </section>
 <style>
-  .manifesto { padding-block: clamp(5rem, 12vw, 10rem); }
-  .manifesto-text { font-family: var(--font-serif); font-size: clamp(2rem, 1.2rem + 3.4vw, 4.4rem); line-height: 1.12; letter-spacing: -0.025em; max-width: 22ch; text-wrap: balance; font-weight: 500; }
-  @media (min-width: 1024px) { .manifesto-text { max-width: 24ch; } }
-  .mw { --lit: 1; color: color-mix(in oklab, var(--ink) calc(var(--lit) * 100%), var(--muted)); transition: color 200ms; }
-  .mw-hl { position: relative; font-style: italic; white-space: nowrap; }
-  .mw-hl::after { content: ''; position: absolute; left: 0; right: 0.3em; bottom: 0.06em; height: 0.12em; border-radius: 1em; background: var(--c); opacity: 0.35; transform-origin: left; transform: scaleX(var(--u, 1)); }
+  .manifesto { padding-block: clamp(4rem, 10vw, 8rem); }
+  .manifesto-text { max-width: 24ch; font-size: clamp(1.9rem, 1.1rem + 3.2vw, 4.2rem); font-stretch: 115%; font-weight: 720; line-height: 1.08; letter-spacing: -0.03em; text-wrap: balance; }
+  @media (min-width: 1024px) { .manifesto-text { max-width: 26ch; } }
+  /* a flat ink swipe printed under the word, multiplied like riso */
+  .ink-mark { color: inherit; background: none; position: relative; white-space: nowrap; isolation: isolate; }
+  .ink-mark::before { content: ''; position: absolute; z-index: -1; inset: 0.52em -0.08em 0.02em -0.06em; background: var(--c); opacity: 0.85; border-radius: 0.1em 0.3em 0.15em 0.25em; transform: rotate(-1deg); mix-blend-mode: multiply; }
+  :global([data-theme='dark']) .ink-mark::before { mix-blend-mode: screen; opacity: 0.55; }
 </style>

@@ -1,108 +1,55 @@
 ---
 /**
- * "The 5 languages". Mobile: native horizontal scroll-snap. Desktop + motion:
- * vertical scroll drives a horizontal track (sticky pin + GSAP scrub). Cards tilt
- * in 3D on hover (CSS perspective, pointer-driven custom properties).
+ * "The five languages" as a riso ink chart: each language is a spot ink,
+ * shown at print densities (100 / 70 / 40 / 15 %) like a printer's swatch
+ * sheet, with its name, line and a link to the full guide.
  */
-import Picture from './Picture.astro';
 import Icon from './Icon.astro';
 import { LANGUAGE_LIST } from '../data/languages';
-import type { ImageName } from '../data/images';
-const img: Record<string, ImageName> = {
-  words: 'words-note-mirror', time: 'quality-time-walk', gifts: 'gifts-small-box', acts: 'acts-coffee-morning', touch: 'touch-hands-sofa',
-};
+const inkNames: Record<string, string> = { words: 'Bright Red', time: 'Yellow', gifts: 'Fluorescent Pink', acts: 'Green', touch: 'Blue' };
 ---
-<section id="languages" class="lang-section" data-hscroll aria-labelledby="langs-h">
-  <div class="lang-pin">
-    <div class="lang-track" data-track>
-      <div class="lang-intro">
-        <p class="eyebrow">The five love languages</p>
-        <h2 id="langs-h" class="mt-3 text-h2" data-split>Five ways people feel cared for</h2>
-        <p class="mt-5 max-w-sm leading-relaxed text-[var(--muted)]">
-          Most people value all five — the test shows you the mix. Tap a card to read the full guide.
-        </p>
-        <p class="lang-hint mt-8 hidden text-sm text-[var(--muted)]" aria-hidden="true">Keep scrolling →</p>
-      </div>
-      <ul class="contents" role="list">
-        {LANGUAGE_LIST.map((l, n) => (
-          <li class="lang-card-wrap" data-lang-card={l.id}>
-            <span class="lang-num font-display text-outline" aria-hidden="true" data-n={`0${n + 1}`} style={`color:var(--color-${l.id}-ink)`}></span>
-            <a href={`/${l.slug}/`} class="lang-card card group" data-tilt data-cursor="Read" data-cursor-color={l.color} style={`--c:${l.color};--soft:var(--color-${l.id}-soft);--ink-l:var(--color-${l.id}-ink)`}>
-              <div class="relative aspect-[4/5] lg:aspect-[4/3] overflow-hidden rounded-[calc(var(--radius-card)-6px)]">
-                <Picture name={img[l.id]!} sizes="(min-width: 1024px) 26rem, 80vw" class="block h-full" imgClass="transition-transform duration-700 group-hover:scale-105" />
-                <span class="absolute left-4 top-4 grid size-12 place-items-center rounded-full bg-[var(--soft)] text-[var(--ink-l)] shadow-sm"><Icon id={l.id} size={24} /></span>
-              </div>
-              <div class="px-2 pb-2 pt-5">
-                <h3 class="text-h3">{l.name}</h3>
-                <p class="mt-1 font-display italic text-[var(--ink-l)]">{l.tagline}</p>
-                <p class="mt-3 text-[0.95rem] leading-relaxed text-[var(--muted)]">{l.summary}</p>
-                <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold">Read the guide <span aria-hidden="true" class="transition-transform group-hover:translate-x-1">→</span></span>
-              </div>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
+<section id="languages" class="container-page py-16 sm:py-24" aria-labelledby="langs-h">
+  <div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
+    <h2 id="langs-h" class="text-h2">Five ways people feel cared for</h2>
+    <p class="max-w-sm text-[var(--muted)]">Each one gets its own ink. Your result is the mix.</p>
   </div>
+  <ul class="chart mt-10" role="list">
+    {LANGUAGE_LIST.map((l) => (
+      <li>
+        <a href={`/${l.slug}/`} class="row" style={`--c:${l.color};--soft:var(--color-${l.id}-soft)`}>
+          <span class="swatch" aria-hidden="true">
+            <span style="opacity:1"></span><span style="opacity:.7"></span><span style="opacity:.4"></span><span style="opacity:.15"></span>
+          </span>
+          <span class="name">
+            <span class="block">{l.name}</span>
+            <span class="ink-name">Ink: {inkNames[l.id]}</span>
+          </span>
+          <span class="desc">
+            <span class="block font-semibold text-[var(--ink)]">{l.tagline}</span>
+            <span class="mt-1 block">{l.summary}</span>
+          </span>
+          <span class="go"><Icon id={l.id} size={20} /><span>Read the guide</span></span>
+        </a>
+      </li>
+    ))}
+  </ul>
 </section>
 
 <style>
-  .lang-section { --card-w: min(80vw, 22rem); --gap: 1rem; --pad: clamp(1rem, 4vw, 2.5rem); padding-block: 5rem; background: var(--bg-alt); }
-  .lang-track {
-    display: flex; gap: var(--gap); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad);
-    padding: 0.5rem var(--pad) 2rem; scrollbar-width: none; overscroll-behavior-x: contain;
+  .chart { border-top: 2px solid var(--ink); }
+  .chart li { border-bottom: 1.5px solid var(--line); }
+  .row {
+    display: grid; gap: 0.75rem 1.5rem; align-items: center; padding: 1.25rem 0.5rem; text-decoration: none; color: inherit;
+    grid-template-columns: 4.5rem 1fr; transition: background-color 150ms;
   }
-  .lang-track::-webkit-scrollbar { display: none; }
-  .lang-intro { flex: 0 0 var(--card-w); scroll-snap-align: start; align-self: center; }
-  .lang-card-wrap { position: relative; flex: 0 0 var(--card-w); scroll-snap-align: start; perspective: 1000px; }
-  .lang-num { position: absolute; bottom: 0.6rem; right: 1.1rem; z-index: 2; font-size: clamp(3.5rem, 2.5rem + 3vw, 5.5rem); line-height: 1; pointer-events: none; opacity: 0.35; transition: opacity 500ms, transform 700ms var(--ease-out-expo); }
-  .lang-num::before { content: attr(data-n); }
-  .lang-card-wrap.is-active .lang-num, .lang-card-wrap:hover .lang-num { opacity: 0.9; transform: translateY(-6px); }
-  .lang-section { transition: background-color 700ms var(--ease-out-expo); }
-  .lang-card { display: block; height: 100%; padding: 0.5rem; text-decoration: none; transform-style: preserve-3d;
-    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 500ms var(--ease-out-expo), box-shadow 300ms; }
-  .lang-card:hover { box-shadow: var(--shadow-lift); }
-  .lang-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgb(255 255 255 / 0.35), transparent 50%); opacity: 0; transition: opacity 300ms; }
-  .lang-card { position: relative; }
-  .lang-card:hover::after { opacity: 1; }
-
-  @media (min-width: 1024px) {
-    .lang-section { --card-w: min(24rem, 30vw); --gap: 1.5rem; }
-  }
-  /* Desktop without motion (reduced motion / no JS): a plain grid. */
-  @media (min-width: 1024px) {
-    :global(html:not(.motion-ok)) .lang-track { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; max-width: 76rem; margin-inline: auto; }
-  }
-  /* Desktop + motion: pinned horizontal scroll. Height reserved up-front (no CLS). */
-  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-    :global(.motion-ok) .lang-section {
-      --track: calc(6 * var(--card-w) + 5 * var(--gap) + 2 * var(--pad));
-      height: max(100vh, calc(100vh + var(--track) - 100vw)); padding-block: 0;
-    }
-    :global(.motion-ok) .lang-pin { position: sticky; top: 4rem; height: calc(100vh - 4rem); display: flex; align-items: center; overflow: hidden; }
-    :global(.motion-ok) .lang-track { overflow: visible; scroll-snap-type: none; will-change: transform; padding-block: 2rem; }
-    :global(.motion-ok) .lang-hint { display: block; }
-  }
+  @media (min-width: 900px) { .row { grid-template-columns: 7rem minmax(0, 1.1fr) minmax(0, 1.5fr) auto; padding-block: 1.5rem; } }
+  .row:hover, .row:focus-visible { background: var(--soft); }
+  .swatch { display: grid; grid-template-columns: repeat(4, 1fr); height: 3.25rem; border-radius: 0.3rem; overflow: hidden; }
+  .swatch span { background: var(--c); }
+  .name { font-size: clamp(1.35rem, 1.05rem + 1.1vw, 2.1rem); font-stretch: 118%; font-weight: 780; line-height: 1; letter-spacing: -0.02em; }
+  .ink-name { display: block; margin-top: 0.45rem; font-size: 0.85rem; font-stretch: 100%; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+  .desc { grid-column: 1 / -1; color: var(--muted); line-height: 1.5; font-size: 0.98rem; }
+  .go { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 650; font-size: 0.95rem; }
+  @media (min-width: 900px) { .desc, .go { grid-column: auto; } .go { justify-self: end; } }
+  .row:hover .go span { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--c); }
 </style>
-
-<script>
-  // Pointer-driven 3D tilt (desktop, fine pointer, motion allowed)
-  if (matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
-    document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((card) => {
-      card.addEventListener('pointermove', (e) => {
-        const r = card.getBoundingClientRect();
-        const px = (e.clientX - r.left) / r.width;
-        const py = (e.clientY - r.top) / r.height;
-        card.style.setProperty('--ry', `${(px - 0.5) * 10}deg`);
-        card.style.setProperty('--rx', `${(0.5 - py) * 8}deg`);
-        card.style.setProperty('--gx', `${px * 100}%`);
-        card.style.setProperty('--gy', `${py * 100}%`);
-      });
-      card.addEventListener('pointerleave', () => {
-        card.style.removeProperty('--rx');
-        card.style.removeProperty('--ry');
-      });
-    });
-  }
-</script>

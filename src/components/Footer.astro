@@ -12,13 +12,13 @@ const year = new Date().getFullYear();
       <a href="/test/" class="btn btn-primary mt-6 text-sm">Start the test</a>
     </div>
     <nav aria-label="Love languages">
-      <h2 class="eyebrow !font-sans !tracking-[0.14em]">The languages</h2>
+      <h2 class="eyebrow">The languages</h2>
       <ul class="mt-4 space-y-2 text-sm">
         {LANGUAGE_LIST.map((l) => (<li><a class="no-underline hover:underline" href={`/${l.slug}/`}>{l.name}</a></li>))}
       </ul>
     </nav>
     <nav aria-label="Learn">
-      <h2 class="eyebrow !font-sans !tracking-[0.14em]">Learn</h2>
+      <h2 class="eyebrow">Learn</h2>
       <ul class="mt-4 space-y-2 text-sm">
         <li><a class="no-underline hover:underline" href="/what-is-my-love-language/">What is my love language?</a></li>
         <li><a class="no-underline hover:underline" href="/science/">What the science says</a></li>
@@ -27,7 +27,7 @@ const year = new Date().getFullYear();
       </ul>
     </nav>
     <nav aria-label="Company">
-      <h2 class="eyebrow !font-sans !tracking-[0.14em]">Lab</h2>
+      <h2 class="eyebrow">Lab</h2>
       <ul class="mt-4 space-y-2 text-sm">
         <li><a class="no-underline hover:underline" href="/about/">About</a></li>
         <li><a class="no-underline hover:underline" href="/privacy/">Privacy</a></li>
@@ -36,7 +36,7 @@ const year = new Date().getFullYear();
     </nav>
   </div>
   <div class="wordmark-wrap" aria-hidden="true">
-    <p class="wordmark" data-wordmark>Love Language Lab</p>
+    <p class="wordmark riso-print">Love Language Lab</p>
   </div>
   <div class="container-page border-t border-[var(--line)] py-8 text-xs leading-relaxed text-[var(--muted)]">
     <p class="max-w-3xl">{SITE.trademark}</p>
@@ -46,11 +46,5 @@ const year = new Date().getFullYear();
 
 <style>
   .wordmark-wrap { overflow: hidden; padding-inline: clamp(1rem, 4vw, 2.5rem); }
-  .wordmark {
-    font-family: var(--font-serif); font-weight: 600; letter-spacing: -0.045em; line-height: 0.85; white-space: nowrap;
-    font-size: clamp(3rem, 12.6vw, 13rem); text-align: center; padding-bottom: 0.08em;
-    background: linear-gradient(90deg, #FF5A4E, #F2A93B, #EE5F94, #4FB283, #9172F2);
-    -webkit-background-clip: text; background-clip: text; color: transparent; opacity: 0.9;
-  }
-  .wordmark.is-split { background: none; color: inherit; }
+  .wordmark { font-stretch: 125%; font-weight: 820; letter-spacing: -0.05em; line-height: 0.85; white-space: nowrap; font-size: clamp(2.4rem, 9.6vw, 10rem); padding-block: 0.1em 0.15em; color: var(--ink); }
 </style>

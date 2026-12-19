@@ -19,7 +19,7 @@ const files = readdirSync(SRC).filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f)
 
 for (const file of files) {
   const { name } = parse(file);
-  if (name === 'og-default' || name.startsWith('hero-poster')) continue; // OG is used as-is; poster handled by render-poster
+  if (name === 'og-default') continue; // OG image is used as-is
   const input = join(SRC, file);
   const meta = await sharp(input).metadata();
   const ratio = meta.height / meta.width;

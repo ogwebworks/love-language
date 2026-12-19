@@ -1,43 +1,43 @@
 /**
- * Renders /public/images/og-default.jpg (1200×630) from brand fonts + the hero
- * poster — only if you haven't supplied your own og-default image.
- *   NODE_PATH=$(npm root -g) node scripts/make-og-default.mjs
+ * Renders /public/images/og-default.jpg (1200×630): the riso heart knot and the
+ * headline in Mona Sans. Skips if you've supplied your own og-default image.
+ *   NODE_PATH=$(npm root -g) node scripts/make-og-default.mjs [--force]
  */
 import { createRequire } from 'node:module';
 import { existsSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { resolve, join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { resolve } from 'node:path';
 import sharp from 'sharp';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
 const out = 'public/images/og-default.jpg';
-if (['.jpg', '.jpeg', '.png', '.webp'].some((e) => existsSync(`public/images/og-default${e}`)) && !process.argv.includes('--force')) {
-  console.log('og-default exists — skipping (use --force to overwrite)');
-  process.exit(0);
-}
+if (existsSync(out) && !process.argv.includes('--force')) { console.log('og-default exists — skipping (use --force)'); process.exit(0); }
+const inks = ['#F15060', '#FFE800', '#FF48B0', '#00A95C', '#0078BF'];
+const L = [[-9, 1, -6, 2], [-3, 0.92, 7, -4], [4, 0.85, -4, 6], [10, 0.78, 8, 3], [16, 0.7, -2, -6]];
+const heart = 'M60 104 C 26 80, 6 58, 14 34 C 22 12, 50 10, 60 30 C 70 10, 98 12, 106 34 C 114 58, 94 80, 60 104 Z';
+const svg = `<svg viewBox="0 0 600 600" style="isolation:isolate;width:600px"><defs>
+<filter id="i" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="5" xChannelSelector="R" yChannelSelector="G" result="r"/><feTurbulence type="fractalNoise" baseFrequency="1.9" seed="11" result="s"/><feColorMatrix in="s" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 1.45" result="m"/><feComposite in="r" in2="m" operator="in"/></filter>
+<pattern id="d" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(18)"><circle cx="5" cy="5" r="2.4" fill="#FFE800"/></pattern></defs>
+<circle cx="300" cy="318" r="205" fill="url(#d)" style="mix-blend-mode:multiply"/>
+${inks.map((c, i) => { const [r, s, dx, dy] = L[i]; return `<g filter="url(#i)" style="mix-blend-mode:multiply"><path d="${heart}" transform="translate(${300 + dx} ${300 + dy}) rotate(${r}) scale(${s * 4.4}) translate(-60 -60)" fill="none" stroke="${c}" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/></g>`; }).join('')}
+</svg>`;
 const f = (p) => 'file://' + resolve(p);
 const html = `<!doctype html><html><head><style>
-@font-face{font-family:Fraunces;src:url(${f('public/fonts/fraunces-latin-wght-normal.woff2')})}
-@font-face{font-family:Inter;src:url(${f('public/fonts/inter-latin-wght-normal.woff2')})}
-body{margin:0;width:1200px;height:630px;background:#FFF9F4;font-family:Inter;display:flex;align-items:center;overflow:hidden;position:relative}
-.t{padding:0 0 0 72px;width:640px;color:#24132F;position:relative;z-index:1}
-.e{letter-spacing:.14em;font-weight:600;font-size:22px;color:#6B5A7B}
-h1{font-family:Fraunces;font-weight:560;font-size:72px;line-height:1.02;margin:22px 0 0;letter-spacing:-.02em}
-p{font-size:26px;color:#6B5A7B;margin-top:24px}
-img{position:absolute;right:-30px;top:30px;width:600px}
-.b{position:absolute;left:-120px;top:-160px;width:520px;height:520px;border-radius:50%;background:#FAD3D6;filter:blur(60px);opacity:.7}
-</style></head><body><div class="b"></div><div class="t"><div class="e">LOVE LANGUAGE LAB</div>
-<h1>Free Love Language Test</h1><p>No email · Results in 3 minutes · Couples mode</p></div>
-<img src="${f('public/images/hero-poster.png')}"></body></html>`;
-const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+@font-face{font-family:Mona;src:url(${f('public/fonts/mona-sans-latin-wdth-normal.woff2')});font-weight:200 900;font-stretch:75% 125%}
+body{margin:0;width:1200px;height:630px;background:#FAF9F5;font-family:Mona;color:#1E2757;display:flex;align-items:center;overflow:hidden;position:relative}
+.t{padding-left:72px;width:640px;position:relative;z-index:1}
+h1{font-stretch:125%;font-weight:820;font-size:92px;line-height:.86;letter-spacing:-4px;margin:0;text-shadow:3px 3px 0 #FF48B0}
+p{font-stretch:112%;font-weight:650;font-size:30px;margin-top:28px}
+.a{position:absolute;right:-20px;top:20px}
+</style></head><body><div class="t"><h1>Free Love Language Test</h1><p>No email. Results in 3 minutes.</p></div><div class="a">${svg}</div></body></html>`;
 const file = join(mkdtempSync(join(tmpdir(), 'og-')), 'og.html');
 writeFileSync(file, html);
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 await page.goto('file://' + file, { waitUntil: 'load' });
 await page.evaluate(() => document.fonts.ready);
 const png = await page.screenshot();
 await browser.close();
-await sharp(png).jpeg({ quality: 86, mozjpeg: true }).toFile(out);
+await sharp(png).jpeg({ quality: 88, mozjpeg: true }).toFile(out);
 console.log('wrote', out);
