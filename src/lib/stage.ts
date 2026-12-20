@@ -1,7 +1,8 @@
 /**
  * Key art for the poster series: one real object per love language (CC0,
  * from Poly Haven and the Khronos sample models; see public/models/CREDITS.md),
- * hanging in daylight with no floor or shadow.
+ * floating in a golden-hour sky with no floor or shadow, among code-modelled
+ * white doves (lib/doves.ts).
  *
  * The canvas is transparent: the sky is CSS behind it, and poster titles sit
  * between the two, so each object passes through its own title.
@@ -19,6 +20,7 @@ import {
   Mesh, PerspectiveCamera, PMREMGenerator, Scene, SpotLight, SRGBColorSpace,
   Vector3, WebGLRenderer, type Material, type Object3D,
 } from 'three';
+import { createDoves } from './doves';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
@@ -93,7 +95,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.1;
   renderer.outputColorSpace = SRGBColorSpace;
 
   const scene = new Scene();
@@ -103,10 +105,14 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
 
   const camera = new PerspectiveCamera(28, 1, 0.1, 120);
 
-  // Daylight: blue sky above, warm ground bounce below, a low sun from the upper left
-  scene.add(new HemisphereLight(0xd6ebff, 0xf3dcc0, 1.15));
-  const sun = new DirectionalLight(0xfff1dc, 2.3);
-  scene.add(sun, sun.target);
+  // Golden hour: cobalt sky light from above, a low warm sun in front and to
+  // the right, and a hot back light from below where the sun sits in the painting
+  scene.add(new HemisphereLight(0x8fb4ff, 0xffb46b, 1.05));
+  const sun = new DirectionalLight(0xffd6a0, 2.6);
+  const glow = new DirectionalLight(0xffa04a, 2.2);
+  scene.add(sun, sun.target, glow, glow.target);
+  scene.add(camera);
+  const doves = single || opts.reduced ? null : createDoves(camera, mobile() ? 4 : 7);
 
   const holders: Group[] = [];
   const slotY = (i: number) => -i * DROP;
@@ -120,7 +126,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
     scene.add(holder);
     holders.push(holder);
     // a soft rim in the language's colour, from behind
-    const rim = new SpotLight(LAMP[id], 45, 9, 0.6, 0.6, 1.3);
+    const rim = new SpotLight(LAMP[id], 32, 9, 0.6, 0.6, 1.3);
     rim.position.set(1.6, slotY(i) + 2.6, -3);
     rim.target = holder;
     scene.add(rim);
@@ -204,6 +210,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.fov = mobile() ? 34 : 28;
+    doves?.resize(camera.fov, camera.aspect);
     SHOTS = shots();
     dirty = true;
   };
@@ -228,8 +235,10 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
     camera.position.copy(pos);
     camera.lookAt(look);
     // the sun travels with the camera, so every object gets the same daylight
-    sun.position.set(look.x - 4, look.y + 7, look.z + 5);
+    sun.position.set(look.x + 5, look.y + 2.5, look.z + 6);
     sun.target.position.copy(look);
+    glow.position.set(look.x - 2, look.y - 4, look.z - 6);
+    glow.target.position.copy(look);
     const ay = MathUtils.lerp(a.ay, b.ay, t);
     camera.setViewOffset(w, h, 0, (0.5 - ay) * h, w, h);
     camera.updateProjectionMatrix();
@@ -260,6 +269,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
         hd.rotation.x = pass * 0.25;
         hd.position.y = slotY(i) + (LIFT[id] + Math.sin(t * 0.8 + i * 1.7) * 0.04) * SIZE[id];
       });
+      doves?.update(dt, t, (cur - before) * DROP * 0.5);
       moving = true;
     }
     if (moving || dirty) { apply(); renderer.render(scene, camera); dirty = false; }
@@ -270,7 +280,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
     setProgress(p: number) { target = p; },
     setPointer(nx: number, ny: number) { if (!opts.reduced) { px.tx = nx; px.ty = ny; } },
     setActive(on: boolean) { if (on && !active) dirty = true; active = on; },
-    dispose() { cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose(); pmrem.dispose(); },
+    dispose() { cancelAnimationFrame(raf); doves?.dispose(); ro.disconnect(); renderer.dispose(); pmrem.dispose(); },
   };
 }
 

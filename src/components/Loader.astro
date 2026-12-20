@@ -10,7 +10,7 @@
   <div class="loader-sheet">
     <div class="loader-art"><div class="loader-band" data-loader-band></div></div>
     <div class="loader-meta">
-      <span>Lighting the stage</span>
+      <span>Waiting for the light</span>
       <span class="loader-count"><span data-loader-count>0</span>%</span>
     </div>
   </div>
@@ -20,11 +20,11 @@
   .loader { display: none; }
   :global(html.is-loading) .loader { display: block; position: fixed; inset: 0; z-index: 200; }
   :global(html.is-loading) body { overflow: hidden; }
-  .loader-sheet { position: absolute; inset: 0; display: grid; place-items: center; background: var(--bg); transition: transform 800ms cubic-bezier(0.83, 0, 0.17, 1), opacity 500ms 300ms; }
+  .loader-sheet { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(90vmax 60vmax at 50% 120%, #f2a24e 0%, #b8603a 22%, #3a2f5a 52%, #0f1d3d 80%); transition: transform 800ms cubic-bezier(0.83, 0, 0.17, 1), opacity 500ms 300ms; }
   .loader-art { width: min(80vw, 640px); height: 1px; background: var(--line); }
-  .loader-band { height: 1px; width: var(--p, 0%); background: var(--color-blush);  }
+  .loader-band { height: 1px; width: var(--p, 0%); background: var(--color-gold); box-shadow: 0 0 12px 1px rgb(255 213 138 / 0.8); }
   .loader-meta { position: absolute; left: clamp(1rem, 4vw, 2.5rem); right: clamp(1rem, 4vw, 2.5rem); bottom: clamp(1rem, 4vw, 2.5rem); display: flex; justify-content: space-between; align-items: flex-end; font-weight: 500; color: var(--muted); }
-  .loader-count { color: var(--ink); font-stretch: 75%; font-weight: 900; font-size: clamp(4rem, 2rem + 8vw, 10rem); line-height: 0.8; font-variant-numeric: tabular-nums; }
+  .loader-count { color: var(--ink); font-family: var(--font-serif); font-weight: 400; font-size: clamp(4rem, 2rem + 8vw, 10rem); line-height: 0.8; font-variant-numeric: tabular-nums; }
   :global(html.loader-out) .loader-sheet { transform: translateY(-100%); opacity: 0; }
 </style>
 

@@ -179,7 +179,7 @@ function SectionNav() {
     return () => io.disconnect();
   }, []);
   return (
-    <nav aria-label="Report sections" className="sticky top-[6.3rem] md:top-16 z-30 mt-16 -mx-4 border-b border-[var(--line)] bg-[var(--bg)] px-4 py-2 sm:-mx-8 sm:px-8">
+    <nav aria-label="Report sections" className="sticky top-0 lg:top-[4.6rem] z-30 mt-16 -mx-4 border-b border-[var(--glass-line)] bg-[rgb(12_24_58/0.55)] backdrop-blur-xl px-4 py-2 sm:-mx-8 sm:px-8">
       <ul className="flex max-w-full gap-1 overflow-x-auto [scrollbar-width:none]">
         {NAV.map(([id, label]) => (
           <li key={id} className="relative">

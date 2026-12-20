@@ -25,7 +25,6 @@ const faq = [
   path="/"
   bodyClass="has-stage"
 >
-  <div class="sun" aria-hidden="true"></div>
   <div class="stage" aria-hidden="true" data-stage>
     <canvas data-stage-canvas></canvas>
   </div>
@@ -46,6 +45,7 @@ const faq = [
   </div>
 
   <div class="after">
+   <div class="sheet">
     <ScrollStory />
 
     <section class="container-page py-20 sm:py-28" aria-labelledby="couples-h">
@@ -64,7 +64,7 @@ const faq = [
           <figcaption class="mt-5 text-xs text-[var(--muted)]">Sample scores</figcaption>
         </figure>
         <div class="reveal">
-          <h2 id="couples-h" class="poster-title text-[clamp(3rem,1.6rem+6vw,8rem)]">Take it with your partner</h2>
+          <h2 id="couples-h" class="pair-h"><span class="t-serif">Take it with</span><span class="t-sans">your partner</span></h2>
           <p class="mt-5 max-w-xl text-lead text-[var(--muted)]">
             Send one private link. When your partner finishes, you both see your two profiles side by side: where you match, where you differ most, and three small things to try this week.
           </p>
@@ -79,7 +79,7 @@ const faq = [
 
     <section class="science-band" aria-labelledby="science-h">
       <div class="container-page science reveal">
-        <h2 id="science-h" class="poster-title text-[clamp(3rem,1.6rem+6vw,8rem)]">What the research actually says</h2>
+        <h2 id="science-h" class="pair-h"><span class="t-serif">What the research</span><span class="t-sans">actually says</span></h2>
         <div class="grid gap-8 md:grid-cols-[1.3fr_1fr]">
           <p class="text-lead">
             A 2024 review in <cite>Current Directions in Psychological Science</cite> found that most people value all five ways of showing love, and that couples who “match” aren’t clearly happier. So we show your whole mix, and treat it as the start of a conversation rather than a label.
@@ -94,11 +94,12 @@ const faq = [
     <div class="container-page mt-24 max-w-4xl">
       <FAQ items={faq} />
     </div>
+   </div>
 
-    <section class="container-page mt-24 final reveal" aria-labelledby="final-h">
-      <h2 id="final-h" class="poster-title final-h">Find your mix</h2>
-      <p class="mt-6 max-w-md text-lead text-[var(--muted)]">Thirty questions, about three minutes, and a result that’s yours to keep or share.</p>
-      <a href="/test/" class="btn btn-primary mt-8 !min-h-14 !px-8 text-lg">Start the test</a>
+    <section class="container-page final reveal" aria-labelledby="final-h">
+      <h2 id="final-h" class="final-h"><span class="t-serif">Find your</span><span class="t-sans">mix</span></h2>
+      <p class="final-p">Thirty questions, about three minutes, and a result that’s yours to keep or share.</p>
+      <a href="/test/" class="btn final-btn">Start the test</a>
     </section>
   </div>
 </BaseLayout>
@@ -108,21 +109,17 @@ const faq = [
 </script>
 
 <style>
-  /* Layers: sky (body) + sun (z 0) → poster titles (z 1) → 3D key art (z 2) → copy (z 3) → rest of page (z 4) */
-  /* The sun sets as you read: high and white at the hero, low and gold by the last poster.
-     --day (0 → 1) is the scroll position, set by scripts/home-stage.ts. */
-  .sun { --day: 0; position: fixed; inset: 0; z-index: 0; pointer-events: none;
-    background: radial-gradient(42vmax 42vmax at 78% calc(6% + var(--day) * 82%), rgb(255 250 235 / 0.95), rgb(255 226 168 / calc(0.25 + var(--day) * 0.35)) 38%, transparent 70%); }
-  /* Rail: where you are in the day, top to bottom */
+  /* Layers: sky (fixed, z -1) → titles (z 1) → 3D objects (z 2) → copy (z 3) → glass sheet (z 4) */
+  /* Rail: where you are in the evening, top to bottom */
   .rail { position: fixed; z-index: 6; right: max(1.5vw, 0.75rem); top: 50%; translate: 0 -50%; display: none; transition: opacity 400ms; }
   @media (min-width: 1100px) { .rail { display: flex; gap: 0.9rem; } }
   .rail.is-off { opacity: 0; pointer-events: none; }
-  .rail-line { position: relative; width: 2px; border-radius: 2px; background: var(--line); }
-  .rail-fill { position: absolute; inset: 0 0 auto 0; height: calc(var(--day, 0) * 100%); background: var(--title); border-radius: 2px; }
-  .rail-dot { position: absolute; left: 50%; top: calc(var(--day, 0) * 100%); width: 0.9rem; height: 0.9rem; translate: -50% -50%; border-radius: 50%; background: var(--color-gold); box-shadow: 0 0 0 3px var(--title), 0 0 18px 4px rgb(255 207 107 / 0.8); }
+  .rail-line { position: relative; width: 1px; background: var(--line); }
+  .rail-fill { position: absolute; inset: 0 0 auto 0; height: calc(var(--day, 0) * 100%); background: var(--color-gold); }
+  .rail-dot { position: absolute; left: 50%; top: calc(var(--day, 0) * 100%); width: 0.7rem; height: 0.7rem; translate: -50% -50%; border-radius: 50%; background: var(--color-gold); box-shadow: 0 0 18px 5px rgb(255 213 138 / 0.75); }
   .rail ol { display: grid; gap: 1.6rem; padding-block: 0.2rem; }
-  .rail a { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; font-weight: 600; color: var(--muted); text-decoration: none; transition: color 200ms, translate 300ms var(--ease-out-expo); }
-  .rail a i { width: 0.5rem; height: 0.5rem; border-radius: 50%; opacity: 0.5; transition: opacity 200ms, scale 300ms var(--ease-spring); }
+  .rail a { display: flex; align-items: center; gap: 0.5rem; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 200ms, translate 300ms var(--ease-out-expo); }
+  .rail a i { width: 0.45rem; height: 0.45rem; border-radius: 50%; opacity: 0.5; transition: opacity 200ms, scale 300ms var(--ease-spring); }
   .rail a:hover, .rail a[aria-current='step'] { color: var(--ink); }
   .rail a[aria-current='step'] { translate: -0.3rem 0; }
   .rail a[aria-current='step'] i { opacity: 1; scale: 1.5; }
@@ -140,5 +137,17 @@ const faq = [
   .key-b { opacity: 0.45; }
   .science-band { margin-top: 1rem; padding-block: clamp(4rem, 8vw, 7rem); border-block: 1px solid var(--line); }
   .science { display: grid; gap: 2rem; }
-  .final-h { font-size: clamp(4.5rem, 19vw, 16rem); }
+  /* everything after the five chapters sits on one sheet of frosted glass */
+  .sheet { margin-inline: max(2vw, 0.6rem); padding-block: clamp(1rem, 3vw, 3rem) clamp(4rem, 8vw, 7rem); border-radius: clamp(1.5rem, 3vw, 2.75rem); border: 1px solid var(--glass-line); background: rgb(12 24 58 / 0.52); -webkit-backdrop-filter: blur(30px) saturate(1.3); backdrop-filter: blur(30px) saturate(1.3); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 40px 120px -50px rgb(4 10 30 / 0.8); }
+  .pair-h .t-serif { font-size: clamp(2rem, 1rem + 3.6vw, 4.4rem); }
+  .pair-h .t-sans { font-size: clamp(2.4rem, 1rem + 5.4vw, 6.6rem); margin-top: 0.04em; }
+  /* the last word is said in the sun itself, in night navy */
+  .final { position: relative; isolation: isolate; display: grid; justify-items: center; text-align: center; padding-block: clamp(7rem, 22svh, 14rem) clamp(4rem, 12svh, 8rem); color: var(--color-plum); text-shadow: 0 0 40px rgb(255 240 200 / 0.6); }
+  /* the sun comes up behind the last word */
+  .final::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 52%; width: min(120vw, 70rem); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 246 222 / 0.95), rgb(255 222 160 / 0.7) 40%, rgb(255 190 110 / 0.25) 70%, transparent); pointer-events: none; }
+  .final-h .t-serif { font-size: clamp(2.6rem, 1rem + 6vw, 7rem); }
+  .final-h .t-sans { font-size: clamp(5rem, 2rem + 16vw, 16rem); line-height: 0.8; }
+  .final-p { margin-top: 1.5rem; max-width: 26rem; font-size: var(--text-lead); font-weight: 500; }
+  .final-btn { margin-top: 2rem; min-height: 3.5rem; padding-inline: 2rem; font-size: 1.1rem; background: var(--color-plum); color: var(--ink); box-shadow: 0 16px 40px -18px rgb(15 29 61 / 0.8); }
+  .final-btn:hover { background: #1b2c55; }
 </style>

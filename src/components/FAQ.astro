@@ -13,7 +13,7 @@ const ld = {
 };
 ---
 <section id={id} aria-labelledby={`${id}-h`} class="faq">
-  <h2 id={`${id}-h`} class="poster-title text-[clamp(3rem,1.6rem+6vw,8rem)]">{heading}</h2>
+  <h2 id={`${id}-h`} class="poster-title text-[clamp(2.2rem,1.2rem+3.4vw,4.6rem)]">{heading}</h2>
   <div class="mt-8 divide-y divide-[var(--line)] border-y border-[var(--line)]">
     {items.map((i) => (
       <details class="group py-1">
@@ -39,5 +39,5 @@ const ld = {
     details[open]::details-content { block-size: auto; }
     :root { interpolate-size: allow-keywords; }
   }
-  .faq-a :global(a) { color: var(--ink); text-decoration: underline; text-decoration-color: var(--color-coral); }
+  .faq-a :global(a) { color: var(--ink); text-decoration: underline; text-decoration-color: var(--color-gold); }
 </style>

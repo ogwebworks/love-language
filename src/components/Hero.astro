@@ -1,9 +1,8 @@
 ---
 /**
- * Hero: the one-sheet for the test. The title fills the width; the 3D key
- * art (flowers in glass vases, from the fixed stage canvas in
- * pages/index.astro) stands in front of it; question 1 sits in the billing
- * block at the bottom so people start straight away. Answering saves it and
+ * Hero: a serif line over a heavy sans line, centred in the evening sky.
+ * The 3D flowers (fixed stage canvas, pages/index.astro) float in front of
+ * the title; question 1 sits in a glass panel so people start straight away. Answering saves it and
  * opens /test/.
  */
 import quiz from '../data/quiz.json';
@@ -12,28 +11,24 @@ const first = quiz.items[0] as { id: string; text: string };
 const labels = quiz.scale.labels;
 ---
 <section class="hero" aria-labelledby="hero-h" data-stage-hero>
-  <!-- avoid-ai-design-ignore: SD5 (three lines of one title, one colour) -->
   <div class="title-pair hero-titles">
-    <h1 id="hero-h" class="poster-title hero-title">
-      <span class="l">Free love</span>
-      <span class="l">language</span>
-      <span class="l">test</span>
+    <h1 id="hero-h" class="hero-title">
+      <span class="t-serif hero-serif">Free love language</span>
+      <span class="t-sans hero-sans">Test</span>
     </h1>
-    <p class="poster-title hero-title title-ghost" aria-hidden="true">
-      <span class="l">Free love</span>
-      <span class="l">language</span>
-      <span class="l">test</span>
+    <p class="hero-title title-ghost" aria-hidden="true">
+      <span class="t-serif hero-serif">Free love language</span>
+      <span class="t-sans hero-sans">Test</span>
     </p>
   </div>
+  <p class="hero-sub">Thirty original questions, about three minutes, no email. See all five scores, and whether you give love the way you like to receive it.</p>
 
-  <form class="container-page billing hero-bill" action="/test/" method="get" data-quick-start aria-labelledby="qs-q">
-    <div class="bill-q">
-      <div class="qs-top">
-        <span class="qs-badge">Question 1 of 30</span>
-        <span class="qs-bar" aria-hidden="true"><span></span></span>
-      </div>
-      <p id="qs-q" class="qs-question">“{first.text}”</p>
+  <form class="glass hero-q" action="/test/" method="get" data-quick-start aria-labelledby="qs-q">
+    <div class="qs-top">
+      <span class="qs-badge">Question 1 of 30</span>
+      <span class="qs-bar" aria-hidden="true"><span></span></span>
     </div>
+    <p id="qs-q" class="qs-question">“{first.text}”</p>
     <div class="agree" role="radiogroup" aria-labelledby="qs-q" data-agree>
       <p class="agree-now" aria-hidden="true" data-agree-now>How true is this for you?</p>
       <div class="agree-row">
@@ -44,41 +39,37 @@ const labels = quiz.scale.labels;
       </div>
       <div class="agree-ends" aria-hidden="true"><span>{labels[0]}</span><span>{labels[4]}</span></div>
     </div>
-    <p class="qs-foot">Pick a number to start: 30 questions, about 3 minutes, no email. <a href="/test/" class="link">Open the full test</a></p>
+    <p class="qs-foot">Pick a number to start. <a href="/test/" class="link">Open the full test</a></p>
   </form>
 </section>
 
 <style>
-  .hero { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: calc(100svh - 6.3rem); padding-bottom: clamp(1rem, 3svh, 2rem); }
-  @media (min-width: 768px) { .hero { min-height: calc(100svh - 4rem); } }
-  /* sits under the stage canvas (z 2) so the key art stands in front of it */
-  .hero-titles { overflow-x: clip; }
-  .hero-title { margin: 0; padding: 2svh max(5vw, 1rem) 0; text-align: center; font-size: clamp(3.5rem, 20vw, 30svh); }
+  .hero { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(1rem, 2.6svh, 1.75rem); min-height: calc(100svh - 7.6rem); padding: 2svh max(5vw, 1rem) clamp(1.5rem, 4svh, 3rem); text-align: center; }
+  @media (min-width: 1024px) { .hero { min-height: calc(100svh - 4.6rem); } }
+  .hero-titles { width: 100%; }
+  .hero-title { margin: 0; color: var(--title); }
+  .hero-serif { font-size: clamp(2.3rem, 1rem + 6.4vw, 7.4rem); letter-spacing: 0.005em; }
+  .hero-sans { margin-top: 0.02em; font-size: clamp(5.4rem, 2rem + 17vw, min(17rem, 26svh)); line-height: 0.82; }
+  .hero-sub { max-width: 34rem; font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem); line-height: 1.55; color: var(--muted); position: relative; z-index: 3; }
   @media (prefers-reduced-motion: no-preference) {
-    .hero-title { animation: title-squeeze 1400ms var(--ease-out-expo) 150ms both; }
+    .hero-serif { animation: serif-in 1600ms var(--ease-out-expo) 200ms both; }
+    .hero-sans { animation: sans-in 1500ms var(--ease-out-expo) 420ms both; }
+    .hero-sub, .hero-q { animation: rise-in 1200ms var(--ease-out-expo) 750ms both; }
   }
-  @keyframes title-squeeze {
-    from { font-stretch: 125%; font-weight: 200; letter-spacing: 0.04em; opacity: 0; }
-    to { font-stretch: 75%; font-weight: 900; letter-spacing: -0.012em; opacity: 1; }
-  }
-  .hero-title .l { display: block; }
-  @media (min-width: 768px) {
-    .hero-title { font-size: clamp(4rem, 13.6vw, 27svh); }
-    .hero-title .l:nth-child(2), .hero-title .l:nth-child(3) { display: inline-block; }
-    .hero-title .l:nth-child(3) { margin-left: 0.22em; }
-  }
+  /* the serif line arrives out of a soft blur, wide-tracked; the sans line squeezes in under it */
+  @keyframes serif-in { from { opacity: 0; letter-spacing: 0.3em; filter: blur(14px); } to { opacity: 1; letter-spacing: 0.005em; filter: blur(0); } }
+  @keyframes sans-in { from { opacity: 0; font-stretch: 75%; font-weight: 300; transform: translateY(0.12em); } to { opacity: 1; font-stretch: 125%; font-weight: 800; transform: none; } }
 
-  .hero-bill { position: relative; z-index: 3; display: grid; gap: 1rem 3rem; align-items: end; }
-  @media (min-width: 1024px) { .hero-bill { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } }
+  .hero-q { position: relative; z-index: 3; width: min(100%, 40rem); padding: clamp(1.1rem, 2.6vw, 1.6rem) clamp(1.1rem, 3vw, 2rem); text-align: left; }
   .qs-top { display: flex; align-items: center; gap: 1rem; }
-  .qs-badge { font-size: 0.9rem; font-weight: 600; white-space: nowrap; color: var(--muted); }
-  .qs-bar { position: relative; flex: 1; max-width: 10rem; height: 2px; border-radius: 2px; background: var(--line); overflow: hidden; }
-  .qs-bar span { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--ink); transition: width 400ms var(--ease-out-expo); }
+  .qs-badge { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap; color: var(--muted); }
+  .qs-bar { position: relative; flex: 1; height: 1px; background: var(--line); overflow: hidden; }
+  .qs-bar span { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--color-gold); transition: width 400ms var(--ease-out-expo); }
   .qs-bar.is-on span { width: 3.33%; }
-  .qs-question { margin-top: 0.6rem; font-stretch: 85%; font-weight: 750; font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2.2rem); line-height: 1.05; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
-  .hero-bill .agree-now { display: none; }
-  @media (min-width: 1024px) { .hero-bill .agree-now { display: block; text-align: left; font-size: 0.9rem; color: var(--muted); font-weight: 500; } }
-  .qs-foot { grid-column: 1 / -1; font-size: 0.85rem; color: var(--muted); }
+  .qs-question { margin: 0.7rem 0 0.4rem; font-family: var(--font-serif); font-size: clamp(1.35rem, 1.1rem + 1vw, 1.9rem); line-height: 1.15; text-wrap: balance; overflow-wrap: anywhere; }
+  .hero-q .agree-now { display: none; }
+  @media (min-width: 640px) { .hero-q .agree-now { display: block; text-align: left; font-size: 0.85rem; color: var(--muted); font-weight: 500; } }
+  .qs-foot { margin-top: 0.9rem; font-size: 0.85rem; color: var(--muted); }
 </style>
 
 <script>

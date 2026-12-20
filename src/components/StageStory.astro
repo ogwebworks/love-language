@@ -13,74 +13,88 @@ const objects: Record<string, string> = {
   acts: 'Tea, already poured. The chore done before you had to ask.',
   touch: 'Two cushions, side by side. Closeness says it without words.',
 };
+const pair: Record<string, [string, string]> = {
+  words: ['Words', 'of affirmation'],
+  time: ['Quality', 'time'],
+  gifts: ['Receiving', 'gifts'],
+  acts: ['Acts', 'of service'],
+  touch: ['Physical', 'touch'],
+};
 ---
-<section class="story" aria-labelledby="story-h">
+<section class="story" id="languages" aria-labelledby="story-h">
   <div class="container-page story-intro">
-    <h2 id="story-h" class="text-h2 reveal">Five ways people feel loved</h2>
+    <h2 id="story-h" class="story-h reveal"><span class="t-serif">Five ways people</span><span class="t-sans">feel loved</span></h2>
     <p class="reveal">Most people value all five. Your result shows the order they come in for you, and whether you give love the way you like to receive it.</p>
   </div>
-  {LANGUAGE_LIST.map((l) => (
-    <article class="step" id={`lang-${l.id}`} data-stage-step aria-labelledby={`step-${l.id}`}>
+  {LANGUAGE_LIST.map((l) => {
+    const [top, bottom] = pair[l.id]!;
+    const titles = (<><span class="t-serif step-serif">{top}</span><span class="t-sans step-sans" style={`--n:${bottom.length}`}>{bottom}</span></>);
+    return (
+    <article class="step" id={`lang-${l.id}`} data-stage-step aria-labelledby={`step-${l.id}`} style={`--lamp:${l.color}`}>
       <div class="title-pair step-titles" aria-hidden="true">
-        <p class="poster-title step-title">{l.short}</p>
-        <p class="poster-title step-title title-ghost">{l.short}</p>
+        <p class="step-title">{titles}</p>
+        <p class="step-title title-ghost">{titles}</p>
       </div>
-      <div class="container-page billing step-bill">
-        <div>
-          <h3 id={`step-${l.id}`} class="step-name"><i class="lamp" style={`background:${l.color}`}></i>{l.name}</h3>
-          <p class="step-tag">{l.tagline}</p>
-        </div>
-        <p class="step-body">{l.summary}</p>
-        <div>
-          <p class="step-object">{objects[l.id]}</p>
-          <a href={`/${l.slug}/`} class="step-link">Read the guide to {l.short.toLowerCase()}</a>
+      <div class="container-page">
+        <div class="glass step-bill">
+          <div>
+            <h3 id={`step-${l.id}`} class="step-name"><i class="lamp"></i>{l.name}</h3>
+            <p class="step-tag">{l.tagline}</p>
+          </div>
+          <p class="step-body">{l.summary}</p>
+          <div>
+            <p class="step-object">{objects[l.id]}</p>
+            <a href={`/${l.slug}/`} class="step-link">Read the guide to {l.short.toLowerCase()}</a>
+          </div>
         </div>
       </div>
     </article>
-  ))}
+  );})}
 </section>
 
 <style>
   .story { position: relative; }
-  .story-intro { position: relative; z-index: 3; min-height: 70svh; display: grid; place-content: center; text-align: center; justify-items: center; }
-  .story-intro p { margin-top: 1.25rem; max-width: 32rem; font-size: var(--text-lead); color: var(--muted); }
-  .step { position: relative; overflow-x: clip; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding-block: 6svh 4svh; }
-  .step-title { margin: 0; text-align: center; font-size: clamp(6rem, 34vw, 44svh); white-space: nowrap; }
-  @media (max-width: 767px) { .step { padding-top: calc(6.3rem + 3svh); } .step-title { font-size: clamp(5rem, 30vw, 34svh); } }
-  .step-bill { position: relative; z-index: 3; display: grid; gap: 0.9rem 3rem; }
-  @media (min-width: 900px) { .step-bill { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; } }
-  .step-name { display: flex; align-items: center; gap: 0.6rem; font-size: 1.25rem; font-weight: 700; }
-  .lamp { flex: none; width: 0.7rem; height: 0.7rem; border-radius: 50%; }
-  .step-tag { margin-top: 0.3rem; color: var(--muted); }
-  .step-body { line-height: 1.55; }
+  .story-intro { position: relative; z-index: 3; min-height: 80svh; display: grid; place-content: center; text-align: center; justify-items: center; }
+  .story-h .t-serif { font-size: clamp(2.2rem, 1rem + 5vw, 5.6rem); }
+  .story-h .t-sans { font-size: clamp(3rem, 1rem + 9vw, 10rem); margin-top: 0.05em; }
+  .story-intro p { margin-top: 1.5rem; max-width: 32rem; font-size: var(--text-lead); color: var(--muted); }
+  .step { position: relative; overflow-x: clip; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding-block: 8svh 5svh; }
+  .step-title { margin: 0; text-align: center; color: var(--title); }
+  .step-serif { font-size: clamp(2.6rem, 1rem + 7vw, min(8rem, 14svh)); }
+  /* each sans line fills the width, however long the words */
+  .step-sans { font-size: min(calc(92vw / (var(--n) * 0.8)), 26svh); white-space: nowrap; margin-top: 0.04em; }
+  @media (max-width: 767px) { .step { padding-top: 4svh; } }
+  .step-bill { position: relative; z-index: 3; display: grid; gap: 0.9rem 2.5rem; padding: clamp(1.1rem, 2.4vw, 1.75rem) clamp(1.1rem, 3vw, 2.25rem); }
+  @media (min-width: 900px) { .step-bill { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; } }
+  .step-name { display: flex; align-items: center; gap: 0.6rem; font-family: var(--font-serif); font-weight: 400; font-size: 1.55rem; line-height: 1.1; }
+  .lamp { flex: none; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 14px 2px var(--lamp); }
+  .step-tag { margin-top: 0.4rem; color: var(--muted); }
+  .step-body { line-height: 1.6; }
   .step-object { color: var(--muted); font-size: 0.95rem; }
-  .step-link { display: inline-block; margin-top: 0.6rem; color: var(--ink); text-decoration: underline; text-underline-offset: 0.25em; font-weight: 600; }
+  .step-link { display: inline-block; margin-top: 0.7rem; color: var(--ink); text-decoration: underline; text-decoration-color: var(--color-gold); text-underline-offset: 0.3em; font-weight: 600; }
   .step-link:hover { text-decoration-thickness: 2px; }
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      /* The title breathes with the scroll: wide and light on the way in,
-         squeezed to the poster cut while the object is on screen, wide again
-         on the way out. Both copies share the timeline, so they stay locked. */
-      .step-title { animation: title-breathe linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
-      /* The billing block is drawn down from its rule, top to bottom, as the poster arrives */
-      .step-bill > * { animation: bill-down linear both; animation-timeline: view(); animation-range: entry 20% cover 45%; }
-      .step-bill > :nth-child(2) { animation-range: entry 30% cover 50%; }
-      .step-bill > :nth-child(3) { animation-range: entry 40% cover 55%; }
-      .step-bill { animation: rule-draw linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
+      /* The title pair breathes with the scroll: the serif line comes out of a
+         blur and the sans line widens to full weight while the object is on
+         screen, then both let go on the way out. Both copies share a timeline. */
+      .step-serif { animation: serif-breathe linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+      .step-sans { animation: sans-breathe linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+      .step-bill { animation: bill-up linear both; animation-timeline: view(); animation-range: entry 5% cover 40%; }
     }
   }
-  @keyframes bill-down {
-    from { clip-path: inset(0 0 100% 0); translate: 0 -1.5rem; }
-    to { clip-path: inset(0 0 -10% 0); translate: 0 0; }
+  @keyframes serif-breathe {
+    0%   { opacity: 0; letter-spacing: 0.35em; filter: blur(12px); translate: 0 -14svh; }
+    30%, 70% { opacity: 1; letter-spacing: 0.01em; filter: blur(0); translate: 0 0; }
+    100% { opacity: 0; letter-spacing: 0.2em; filter: blur(10px); translate: 0 10svh; }
   }
-  /* the rule grows from the left edge before the copy drops in */
-  .step-bill { border-image: linear-gradient(90deg, var(--line) var(--rule, 100%), transparent var(--rule, 100%)) 1; border-image-width: 1px 0 0 0; }
-  @property --rule { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
-  @keyframes rule-draw { from { --rule: 0%; } to { --rule: 100%; } }
-  @keyframes title-breathe {
-    0%   { font-stretch: 125%; font-weight: 200; letter-spacing: 0.04em; opacity: 0; translate: 0 -18svh; }
-    30%  { font-stretch: 75%;  font-weight: 900; letter-spacing: -0.012em; opacity: 1; translate: 0 0; }
-    70%  { font-stretch: 75%;  font-weight: 900; letter-spacing: -0.012em; opacity: 1; translate: 0 0; }
-    100% { font-stretch: 125%; font-weight: 200; letter-spacing: 0.04em; opacity: 0; translate: 0 18svh; }
+  @keyframes sans-breathe {
+    0%   { opacity: 0; font-stretch: 75%; font-weight: 300; translate: 0 -8svh; }
+    30%, 70% { opacity: 1; font-stretch: 125%; font-weight: 800; translate: 0 0; }
+    100% { opacity: 0; font-stretch: 75%; font-weight: 300; translate: 0 14svh; }
+  }
+  @keyframes bill-up {
+    from { opacity: 0; transform: translateY(3rem) scale(0.97); }
+    to { opacity: 1; transform: none; }
   }
 </style>

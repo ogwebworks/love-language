@@ -1,9 +1,9 @@
 /* ==========================================================================
-   Love Language Lab — "Daylight one-sheet" design system (Tailwind CSS v4)
-   Every love language is a summer film poster. Each page is one day: open
-   sky at the top, pale horizon at the bottom. Enormous condensed titles in
-   poster red (Mona Sans 75% width, 900) that real 3D key art passes
-   through, ink copy set small in a billing block, no cards on the stage.
+   Love Language Lab — "Golden hour" design system (Tailwind CSS v4)
+   The whole site sits in one painted evening sky: deep cobalt at the top of
+   the page, the sun low at the bottom. Every title is a pair: a thin
+   high-contrast serif line over a heavy, wide sans line. Copy is warm white;
+   panels are frosted glass; the one action is a white pill.
    ========================================================================== */
 @import 'tailwindcss';
 
@@ -20,49 +20,63 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
+  font-family: 'Bodoni Moda';
+  src: url('/fonts/bodoni-moda-latin-standard-normal.woff2') format('woff2-variations');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
   font-family: 'Mona Fallback';
   src: local('Arial'), local('Helvetica');
   size-adjust: 104%;
   ascent-override: 92%;
   descent-override: 24%;
 }
+@font-face {
+  font-family: 'Bodoni Fallback';
+  src: local('Didot'), local('Bodoni 72'), local('Times New Roman');
+  size-adjust: 96%;
+}
 
 @theme static {
   --font-sans: 'Mona Sans', 'Mona Fallback', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-sans);
+  --font-serif: 'Bodoni Moda', 'Bodoni Fallback', 'Times New Roman', serif;
 
-  /* Daylight: clear sky at the top of every page, pale horizon at the bottom,
-     deep ink for reading, poster red for titles and the one action. */
-  --color-plum: #14233a; /* ink: text on coloured chips and dark panels */
-  --color-plum-900: #0b1626;
-  --color-plum-700: #22344f;
-  --color-plum-500: #45566d;
-  --color-plum-300: #45566d;
-  --color-cream: #fffaf3; /* text on ink panels */
-  --color-blush: #c8202f; /* poster red: focus, fills, selection */
-  --color-blush-50: #fbe3e1;
-  --color-coral: #c8202f;
-  --color-gold: #ffcf6b; /* sunlight */
-  --color-denim: #e8f1f5;
-  --color-denim-dark: #d6e4ec;
-  --color-paper: #e3f0f9;
+  /* Golden hour: cobalt sky, gold cloud light, warm white for type,
+     night navy for text on light chips and the white button. */
+  --color-plum: #0f1d3d; /* night navy: text on white and light chips */
+  --color-plum-900: #08122a;
+  --color-plum-700: #1b2c55;
+  --color-plum-500: #3a4b72;
+  --color-plum-300: #3a4b72;
+  --color-cream: #fff8ec; /* warm white */
+  --color-blush: #f2b35b; /* gold: focus, fills, selection */
+  --color-blush-50: #4a3416;
+  --color-coral: #f2b35b;
+  --color-gold: #ffd58a; /* the sun */
+  --color-denim: rgb(255 255 255 / 0.08);
+  --color-denim-dark: rgb(255 255 255 / 0.14);
+  --color-paper: #13285a;
   --color-grid: transparent;
 
-  /* Five lamps: rim light / text on light (AA) / soft tint for chips */
+  /* Five lamps: rim light / text on the sky (AA) / soft tint for chips */
   --color-words: #f2473b;
-  --color-words-ink: #b3261e;
+  --color-words-ink: #ffb8ad;
   --color-words-soft: #fde0dc;
   --color-time: #f6b800;
-  --color-time-ink: #7a5600;
+  --color-time-ink: #ffd978;
   --color-time-soft: #fdefc4;
   --color-gifts: #ec5aa0;
-  --color-gifts-ink: #a3245f;
+  --color-gifts-ink: #ffb3d6;
   --color-gifts-soft: #fbdcea;
   --color-acts: #16a86e;
-  --color-acts-ink: #0b6e46;
+  --color-acts-ink: #94e6c0;
   --color-acts-soft: #d3f1e3;
   --color-touch: #a98be6;
-  --color-touch-ink: #5a3ca6;
+  --color-touch-ink: #d2c0ff;
   --color-touch-soft: #e9e0fb;
 
   --text-display: clamp(3.4rem, 1.6rem + 7vw, 8rem);
@@ -79,7 +93,7 @@
   --spacing: 0.25rem;
   --radius-card: 1.25rem;
   --radius-lg: 1rem;
-  --radius-xl: 1.5rem;
+  --radius-xl: 1.75rem;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
@@ -88,28 +102,29 @@
   --duration-ui: 300ms;
   --duration-hero: 800ms;
 
-  --shadow-card: 0 18px 40px -24px rgb(20 35 58 / 0.35);
-  --shadow-lift: 0 30px 70px -36px rgb(20 35 58 / 0.45);
+  --shadow-card: 0 18px 40px -24px rgb(4 10 30 / 0.5);
+  --shadow-lift: 0 30px 70px -36px rgb(4 10 30 / 0.6);
 }
 
 :root {
-  color-scheme: light;
-  --sky-top: #a9d2ef;
-  --sky: #e3f0f9;
-  --haze: #eef5f3;
-  --bg: #e3f0f9;
-  --bg-alt: #e8f1f5;
-  --surface: #ffffff;
-  --panel: #ffffff;
-  --ink: #14233a;
-  --muted: #45566d;
-  --line: rgb(20 35 58 / 0.2);
+  color-scheme: dark;
+  --bg: #13285a;
+  --bg-alt: rgb(255 255 255 / 0.08);
+  --surface: rgb(14 26 60 / 0.5);
+  --panel: rgb(14 26 60 / 0.42);
+  --ink: #fff8ec;
+  --muted: rgb(255 248 236 / 0.8);
+  --line: rgb(255 248 236 / 0.26);
   --grid: transparent;
-  --title: #c8202f;
-  --accent: #c8202f;
-  --accent-ink: #ffffff;
-  --stitch: #14233a;
-  --stage-bg: #e3f0f9;
+  --title: #fff8ec;
+  --accent: #fff8ec;
+  --accent-ink: #0f1d3d;
+  --stitch: #fff8ec;
+  --stage-bg: #13285a;
+  --glass: rgb(12 24 58 / 0.4);
+  --glass-line: rgb(255 248 236 / 0.2);
+  /* text over the bright clouds keeps a soft dusk shadow */
+  --lift: 0 1px 2px rgb(8 14 40 / 0.35), 0 0 24px rgb(8 14 40 / 0.25);
 }
 
 @layer base {
@@ -118,26 +133,24 @@
     color: var(--ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 6rem;
     accent-color: var(--color-blush);
     caret-color: var(--color-blush);
   }
-  /* The page is one day: open sky where it starts, warm haze where it ends */
-  body { min-height: 100dvh; overflow-x: clip; background: linear-gradient(180deg, var(--sky-top) 0, var(--sky) min(60rem, 35%), var(--haze) 100%); }
+  body { min-height: 100dvh; overflow-x: clip; background: transparent; text-shadow: var(--lift); }
   h1, h2, .font-display {
-    font-family: var(--font-sans);
-    font-stretch: 110%;
-    font-weight: 780;
-    letter-spacing: -0.035em;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
-  h3 { font-family: var(--font-sans); font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+  h3 { font-family: var(--font-sans); font-weight: 650; letter-spacing: -0.01em; text-wrap: balance; }
   p { text-wrap: pretty; }
   a { text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
-  :focus-visible { outline: 2px solid var(--color-blush); outline-offset: 3px; border-radius: 6px; }
-  ::selection { background: var(--color-blush); color: #fff; }
+  :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; border-radius: 6px; }
+  ::selection { background: var(--color-gold); color: var(--color-plum); text-shadow: none; }
   em { font-style: normal; }
-  * { scrollbar-color: #9fb6cc transparent; }
+  * { scrollbar-color: rgb(255 248 236 / 0.4) transparent; }
 }
 
 @layer components {
@@ -147,58 +160,69 @@
   .btn {
     position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
     min-height: 3rem; padding: 0.85rem 1.6rem; border-radius: 999px;
-    font-weight: 600; font-size: 1rem; line-height: 1; text-decoration: none; cursor: pointer;
+    font-weight: 600; font-size: 1rem; line-height: 1; text-decoration: none; cursor: pointer; text-shadow: none;
     transition: transform var(--duration-ui) var(--ease-spring), background-color 200ms, color 200ms, box-shadow 200ms;
     -webkit-tap-highlight-color: transparent;
   }
   .btn:active { transform: scale(0.97); }
-  .btn-primary { background: var(--accent); color: var(--accent-ink); }
-  .btn-primary:hover { background: #a8141f; }
-  .btn-ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px rgb(20 35 58 / 0.45); }
-  .btn-ghost:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 10px 30px -12px rgb(255 190 100 / 0.7); }
+  .btn-primary:hover { background: var(--color-gold); }
+  .btn-ghost { background: rgb(255 255 255 / 0.06); color: var(--ink); box-shadow: inset 0 0 0 1px rgb(255 248 236 / 0.5); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .btn-ghost:hover { background: rgb(255 255 255 / 0.14); box-shadow: inset 0 0 0 1px var(--ink); }
 
   .card { background: var(--surface); border-radius: var(--radius-card); border: 1px solid var(--line); box-shadow: var(--shadow-card); }
-  .link { color: inherit; text-decoration: underline; text-decoration-color: var(--color-blush); }
+  .link { color: inherit; text-decoration: underline; text-decoration-color: var(--color-gold); }
   .link:hover { text-decoration-thickness: 2px; }
 
   .prose-lab { font-size: 1.075rem; line-height: 1.72; color: var(--ink); max-width: 40rem; }
   .prose-lab > * + * { margin-top: 1.15em; }
-  .prose-lab h2 { font-size: clamp(1.8rem, 1.4rem + 1.4vw, 2.4rem); line-height: 1.05; margin-top: 2em; }
+  .prose-lab h2 { font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem); line-height: 1.05; margin-top: 2em; }
   .prose-lab h3 { font-size: 1.2rem; margin-top: 1.6em; }
-  .prose-lab a { color: inherit; text-decoration: underline; text-decoration-color: var(--lang, var(--color-blush)); }
+  .prose-lab a { color: inherit; text-decoration: underline; text-decoration-color: var(--color-gold); }
   .prose-lab ul, .prose-lab ol { padding-left: 1.3em; }
   .prose-lab ul { list-style: disc; }
-  .prose-lab ul > li::marker { color: var(--lang, var(--color-blush)); }
+  .prose-lab ul > li::marker { color: var(--color-gold); }
   .prose-lab ol { list-style: decimal; }
   .prose-lab li + li { margin-top: 0.45em; }
   .prose-lab strong { font-weight: 650; }
-  .prose-lab blockquote { font-stretch: 85%; font-weight: 700; font-size: 1.5rem; line-height: 1.2; padding: 1em 0; border-block: 1px solid var(--line); }
+  .prose-lab blockquote { font-family: var(--font-serif); font-size: 1.6rem; line-height: 1.2; padding: 1em 0; border-block: 1px solid var(--line); }
   .prose-lab table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
   .prose-lab th, .prose-lab td { text-align: left; padding: 0.6em 0.75em; border-bottom: 1px solid var(--line); vertical-align: top; }
 }
 
-/* A raised panel on the stage: questions, results, call-outs */
+/* ==========================================================================
+   The sky. One painted evening, fixed behind every page. On the home page it
+   pans from the high cobalt to the low sun as you scroll (--day 0 → 1, set by
+   scripts/home-stage.ts); other pages hold it at early evening.
+   ========================================================================== */
+.sky { --day: 0.22; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: #13285a; }
+.sky img { position: absolute; left: 0; top: 0; width: 100%; height: 175lvh; object-fit: cover; object-position: 50% 0; transform: translate3d(0, calc(var(--day) * -75lvh), 0) scale(1.04); will-change: transform; }
+/* dusk keeps white type readable over the brightest cloud */
+.sky::after { content: ''; position: absolute; inset: 0; background:
+  radial-gradient(120% 70% at 50% 45%, rgb(10 18 48 / 0.12), rgb(10 18 48 / 0.38) 100%),
+  linear-gradient(180deg, rgb(10 18 48 / 0.25), rgb(10 18 48 / 0) 30%, rgb(10 18 48 / calc(0.05 + var(--day) * 0.15)) 100%); }
+
+/* Frosted glass: the nav, questions, results, call-outs */
 .glass {
-  background: var(--panel);
-  border: 1px solid var(--line);
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-lift);
+  box-shadow: 0 30px 80px -40px rgb(4 10 30 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.12);
+  -webkit-backdrop-filter: blur(22px) saturate(1.25);
+  backdrop-filter: blur(22px) saturate(1.25);
   color: var(--ink);
 }
+.card { background: var(--glass); border-color: var(--glass-line); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); }
 .denim { background: var(--bg-alt); color: var(--ink); }
-.display-xl { font-stretch: 75%; font-weight: 900; letter-spacing: -0.01em; line-height: 0.86; }
-/* The poster title: condensed, enormous, one line per thought */
-.poster-title { font-family: var(--font-sans); font-stretch: 75%; font-weight: 900; line-height: 0.84; letter-spacing: -0.012em; text-transform: uppercase; color: var(--title); text-wrap: balance; }
-/* On the poster there are no boxes: a "card" or "glass" panel is a
-   billing block, a thin cream rule with the copy hanging under it. */
-.card, .glass { background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; padding-inline: 0 !important; padding-bottom: 0 !important; }
-.glass-scope .card { background: transparent; }
-/* Through the title: a filled copy sits under the 3D canvas (z 2) and an
-   outline copy sits over it, so the object looks threaded through the letters. */
+.display-xl { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.01em; line-height: 0.9; }
+/* Title pair: a thin didone line over a heavy wide sans line */
+.t-serif { display: block; font-family: var(--font-serif); font-weight: 400; font-style: normal; text-transform: uppercase; letter-spacing: 0.01em; line-height: 0.92; }
+.t-sans { display: block; font-family: var(--font-sans); font-stretch: 125%; font-weight: 800; text-transform: uppercase; letter-spacing: -0.02em; line-height: 0.9; }
+/* the single-line display title: serif capitals */
+.poster-title { font-family: var(--font-serif); font-weight: 400; line-height: 0.92; letter-spacing: 0; text-transform: uppercase; color: var(--title); text-wrap: balance; }
 .title-pair { display: grid; }
 .title-pair > * { grid-area: 1 / 1; position: relative; z-index: 1; }
-.title-pair > .title-ghost { z-index: 3; pointer-events: none; user-select: none; color: transparent; -webkit-text-stroke: max(1px, 0.008em) var(--title); }
-/* The billing block: a thin cream rule, then small, tall, quiet copy */
+.title-pair > .title-ghost { z-index: 3; pointer-events: none; user-select: none; color: transparent; text-shadow: none; -webkit-text-stroke: max(1px, 0.006em) rgb(255 248 236 / 0.7); }
 .billing { border-top: 1px solid var(--line); padding-top: 1rem; }
 
 /* ==========================================================================
@@ -235,21 +259,21 @@ html.lenis, html.lenis body { height: auto; }
 .agree-now { min-height: 1.5rem; text-align: center; font-weight: 600; font-size: 1.05rem; color: var(--ink); }
 .agree-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 0.25rem; margin-top: 0.6rem; padding-inline: 0.15rem; }
 .agree-track { position: absolute; left: 1.4rem; right: 1.4rem; top: 50%; height: 1px; background: var(--line); }
-.agree-fill { position: absolute; left: 0; top: 0; width: 0; height: 1px; background: var(--color-blush); transition: width 450ms var(--ease-out-expo); }
+.agree-fill { position: absolute; left: 0; top: 0; width: 0; height: 1px; background: var(--color-gold); transition: width 450ms var(--ease-out-expo); }
 .agree-dot {
   --s: 2.4rem; position: relative; z-index: 1; display: grid; place-items: center; flex: none;
   width: var(--s); height: var(--s); border-radius: 50%; cursor: pointer;
-  border: 1px solid var(--line); background: var(--panel); color: var(--ink);
-  font: 600 0.85rem/1 var(--font-sans);
+  border: 1px solid rgb(255 248 236 / 0.4); background: rgb(255 255 255 / 0.06); color: var(--ink);
+  font: 600 0.85rem/1 var(--font-sans); text-shadow: none;
   transition: transform 400ms var(--ease-spring), background-color 200ms, color 200ms, border-color 200ms, box-shadow 200ms;
 }
 .agree-dot:nth-of-type(2) { --s: 2.75rem; }
 .agree-dot:nth-of-type(3) { --s: 3.1rem; }
 .agree-dot:nth-of-type(4) { --s: 3.45rem; }
 .agree-dot:nth-of-type(5) { --s: 3.8rem; }
-.agree-dot:hover, .agree-dot:focus-visible { border-color: var(--color-blush); transform: scale(1.06); }
+.agree-dot:hover, .agree-dot:focus-visible { border-color: var(--ink); background: rgb(255 255 255 / 0.16); transform: scale(1.06); }
 .agree-dot[aria-checked='true'], .agree-dot.is-picked {
-  color: #fff; border-color: var(--color-blush); background: var(--color-blush); transform: scale(1.06);
+  color: var(--color-plum); border-color: var(--ink); background: var(--ink); transform: scale(1.06); box-shadow: 0 0 30px 2px rgb(255 213 138 / 0.6);
 }
 .agree-ends { display: flex; justify-content: space-between; margin-top: 0.6rem; font-size: 0.85rem; font-weight: 500; color: var(--muted); }
 .agree:has(.agree-dot:nth-of-type(1):hover) .agree-fill { width: 0%; }
@@ -259,12 +283,12 @@ html.lenis, html.lenis body { height: auto; }
 .agree:has(.agree-dot:nth-of-type(5):hover) .agree-fill { width: 100%; }
 
 /* "This or that" cards: the chosen one takes on its language's light */
-.pair-card { background: var(--panel); color: var(--ink); transition: border-color 200ms, background-color 200ms, box-shadow 200ms; }
+.pair-card { background: var(--glass); color: var(--ink); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); transition: border-color 200ms, background-color 200ms, box-shadow 200ms; }
 .pair-card:hover { border-color: var(--t) !important; }
 .pair-card[aria-pressed='true'] { border-color: var(--t) !important; background: color-mix(in oklab, var(--t) 16%, var(--panel)); box-shadow: 0 0 48px -16px var(--t); }
 .pair-glow { display: none; }
 
 
 /* Keep tabbed-to elements clear of the sticky header (and the report's section bar) */
-html:has(nav[aria-label='Report sections']) { scroll-padding-top: 8.5rem; }
-@media (max-width: 47.99rem) { html:has(nav[aria-label='Report sections']) { scroll-padding-top: 11rem; } }
+html:has(nav[aria-label="Report sections"]) { scroll-padding-top: 9rem; }
+@media (max-width: 63.99rem) { html:has(nav[aria-label="Report sections"]) { scroll-padding-top: 5rem; } }

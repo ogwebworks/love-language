@@ -14,7 +14,7 @@ const canvas = document.querySelector<HTMLCanvasElement>('[data-stage-canvas]');
 const hero = document.querySelector<HTMLElement>('[data-stage-hero]');
 const steps = [...document.querySelectorAll<HTMLElement>('[data-stage-step]')];
 const exit = document.querySelector<HTMLElement>('[data-stage-exit]');
-const sun = document.querySelector<HTMLElement>('.sun');
+const sky = document.querySelector<HTMLElement>('[data-sky]');
 const rail = document.querySelector<HTMLElement>('[data-rail]');
 const railLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-rail-link]')];
 
@@ -73,7 +73,9 @@ const update = () => {
   steps.forEach((s, i) => s.toggleAttribute('data-active', now === i + 1));
   // one day, top to bottom: the sun and the rail follow the same number
   const day = Math.min(1, Math.max(0, (p - 1) / 4));
-  sun?.style.setProperty('--day', String(Math.min(1, p / 5)));
+  // the sky pans from the high cobalt to the low sun over the whole page
+  const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  sky?.style.setProperty('--day', String(Math.min(1, Math.max(0, scrollY / max))));
   rail?.style.setProperty('--day', String(day));
   rail?.classList.toggle('is-off', p < 0.5 || fade > 0.5);
   railLinks.forEach((a, i) => { if (now === i + 1) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
