@@ -41,7 +41,7 @@ rounded:
 
 The site reads like a love letter: handwritten plum headlines on lilac paper, and everything practical (questions, answers, scores, buttons) in a plain, round sans on white notes. The client chose each part from visual boards: font 12 (Dancing Script), palette 7 (Lilac & plum), and a mix of layout 2 (centred letter hero, question as a note) and layout 3 (preview of the result).
 
-There are no 3D objects, no photos in the hero and no page loader. The handwriting and the motion carry the personality; the rest stays quiet.
+One 3D object only: the sealed envelope and its letter, built in code (three.js), because a letter is what the site is about. No other 3D, no photos in the hero and no page loader. The handwriting and the letter carry the personality; the rest stays quiet.
 
 ## Colors
 
@@ -65,18 +65,18 @@ There are no 3D objects, no photos in the hero and no page loader. The handwriti
 
 ## Layout
 
-- Home: centred hero (headline, one line, Question 1 on a tilted white note, link to the full test), then "What you get at the end" (two cards: your mix, couples), then five arches, the research call-out, FAQ and a centred final call to action.
+- Home: two-column hero (headline, one line, Question 1 on a tilted white note, link to the full test; the envelope's address side on the right, above the note on phones), then the letter ("Five ways people feel loved", one line per language, each linking to its guide), then "What you get at the end" (the board is a sheet of the same paper), the research call-out, FAQ and a centred final call to action.
 - Question 1 is always above the fold on a laptop and a phone.
 - Content width 77.5rem with `max(5vw, 1rem)` gutters. Sections use 3.5–6.5rem vertical padding.
 
 ## Motion
 
-- **Focal moment, the letter arrives** (`Hero.astro`, CSS only): envelope rises, flap opens, the Question 1 note slides out and settles at −1.5°, the envelope drops away; the headline writes in line by line. Under 1.8 s; the note works throughout.
+- **Focal moment, the sealed letter** (`scripts/envelope-3d.ts`, three.js, loaded lazily after the page is usable): one sticky canvas behind the hero and the letter. The envelope floats into the hero slot showing "For you" and a stamp, tilts with the mouse, then on scroll lifts to centre and flips to its plum wax seal. The seal cracks along a hairline and falls away, the pink-lined flap swings open, the letter slides out, the envelope drops, and the gate-folded letter opens to face you. The real HTML letter is pinned exactly over the 3D sheet and writes in line by line; at the end the letter is sent up and away. Lenis smooths wheel scrolling on the home page.
+- **Hero entrance** (`Hero.astro`, CSS): the headline writes in line by line and the note rises in. The note works throughout.
 - **Scroll builds the result** (`scripts/home-motion.ts`, motion's `scroll()`): a pinned board where bars fill, rows re-sort into rank, then the partner's bars join. Steps on the left track the phase.
-- **Languages travel sideways**: a pinned horizontal track of tall arches; each name writes in as its arch arrives.
 - **Supporting**: `.write` headings write in left to right (clip-path on an inner span); a band of handwritten names and taglines slides with scroll; hero lines drift apart on exit; answering lifts the note away; page titles (`h1.poster-title`) write in on load site-wide.
 - Only transform, opacity and clip-path. Ease `cubic-bezier(0.16, 1, 0.3, 1)`. No loops.
-- Reduced motion or no JS: final states in normal flow, no pinning, no envelope.
+- Reduced motion, no JS or no WebGL: final states in normal flow, no pinning; the hero shows a drawn envelope (SVG) and the letter is a plain sheet of paper.
 
 ## Elevation & Depth
 
@@ -106,5 +106,5 @@ Soft plum-tinted shadows under white notes (`--shadow-card`, `--shadow-lift`). N
 
 ### Don't:
 - Set questions, answers, numbers or small labels in script.
-- Add 3D objects, a second accent colour or photos posing as users.
+- Add 3D objects other than the envelope and letter, a second accent colour or photos posing as users.
 - Use "5 Love Languages" as our name or as a branded heading.

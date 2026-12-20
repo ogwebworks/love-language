@@ -25,15 +25,29 @@ const faq = [
   description="Take the free love language test: 30 original questions, results in 3 minutes, no email. See all 5 scores, giving vs receiving, and compare with your partner."
   path="/"
 >
-  <Hero />
-
-  <div class="band" aria-hidden="true" data-band>
-    <div class="band-row" data-band-row="-1">
-      {[0, 1, 2].map(() => LANGUAGE_LIST.map((l) => (<><span style={`color:${l.ink}`}>{l.name}</span><i class="band-mark"></i></>)))}
-    </div>
-    <div class="band-row band-row-2" data-band-row="1">
-      {[0, 1, 2].map(() => [...LANGUAGE_LIST].reverse().map((l) => (<><span style={`color:${l.ink}`}>{l.tagline}</span><i class="band-mark"></i></>)))}
-    </div>
+  <!-- One scene: the hero, then the letter. A sticky canvas behind both holds the 3D envelope. -->
+  <div class="scene" data-scene>
+    <div class="scene-gl" data-gl aria-hidden="true"></div>
+    <Hero />
+    <section class="letter-sec" id="languages" aria-labelledby="langs-h" data-letter>
+      <div class="sheet-pin" data-pin>
+        <article class="sheet" data-sheet>
+          <h2 id="langs-h" class="sheet-h" data-line>Five ways people feel loved</h2>
+          <p class="sheet-p" data-line>Most people value all five. Your result shows the order they come in for you.</p>
+          <ul class="sheet-list">
+            {LANGUAGE_LIST.map((l) => (
+              <li data-line>
+                <a href={`/${l.slug}/`} class="sheet-row">
+                  <span class="sheet-name" style={`color:${l.ink}`}>{l.short}</span>
+                  <span class="sheet-text"><b>{l.name}</b> {l.tagline}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p class="sheet-sign" data-line>With love, Love Language Lab</p>
+        </article>
+      </div>
+    </section>
   </div>
 
   <!-- Scrolling builds a result: bars fill, re-sort into rank, a partner joins. -->
@@ -78,29 +92,6 @@ const faq = [
     </div>
   </section>
 
-  <!-- The five languages travel sideways while the page scrolls down. -->
-  <section class="langs" id="languages" aria-labelledby="langs-h" data-langs>
-    <div class="langs-stage">
-      <div class="container-page langs-head">
-        <h2 id="langs-h" class="sec-h write">Five ways people feel loved</h2>
-        <p class="sec-p">Most people value all five. Your result shows the order they come in for you.</p>
-      </div>
-      <ul class="arches" data-track>
-        {LANGUAGE_LIST.map((l) => (
-          <li class="arch-li" data-arch>
-            <a href={`/${l.slug}/`} class="arch" style={`--c:${l.color};--ink-c:${l.ink}`}>
-              <span class="arch-name" data-arch-name>{l.short}</span>
-              <span class="arch-full">{l.name}</span>
-              <span class="arch-tag">{l.tagline}</span>
-              <span class="arch-sum">{l.summary}</span>
-              <span class="arch-more">Read the guide</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
   <section class="container-page sec" aria-labelledby="science-h">
     <div class="science reveal">
       <h2 id="science-h" class="sec-h write">What the research actually says</h2>
@@ -134,12 +125,6 @@ const faq = [
   .sec-p { margin-top: 1rem; max-width: 34rem; font-size: var(--text-lead); color: var(--muted); }
   .center { text-align: center; margin-inline: auto; }
 
-  /* the band: two lines of handwriting sliding against each other */
-  .band { overflow: hidden; padding-block: clamp(1rem, 3vw, 2rem); border-block: 1px solid var(--line); }
-  .band-row { display: flex; align-items: center; gap: clamp(1.25rem, 3vw, 2.5rem); width: max-content; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.2rem, 1.2rem + 3.4vw, 4.4rem); line-height: 1.25; white-space: nowrap; will-change: transform; }
-  .band-row-2 { margin-left: -40vw; font-size: clamp(1.6rem, 1rem + 2vw, 2.8rem); opacity: 0.85; }
-  .band-mark { flex: none; width: 0.42em; height: 0.42em; border-radius: 50%; border: 2px solid var(--accent); opacity: 0.5; }
-
   /* the story: copy on the left, one board on the right */
   .story { position: relative; padding-block: clamp(3.5rem, 8vw, 6rem); }
   .story-stage { display: grid; gap: 2rem 4rem; align-items: center; }
@@ -148,7 +133,8 @@ const faq = [
   .step { padding-left: 1.25rem; border-left: 2px solid var(--line); transition: border-color 300ms, opacity 300ms; }
   .step-t { font-size: 1.25rem; }
   .step p { margin-top: 0.35rem; max-width: 34rem; color: var(--muted); line-height: 1.55; }
-  .board { padding: clamp(1.25rem, 3vw, 2rem); border-radius: 1.4rem; background: #fff; border: 1px solid var(--glass-line); box-shadow: var(--shadow-lift); }
+  /* the board is the reply: a sheet of the same paper as the letter */
+  .board { padding: clamp(1.25rem, 3vw, 2rem); border-radius: 0.4rem; background: #fffefe; rotate: 1deg; box-shadow: 0 1px 0 rgb(90 42 130 / 0.06), 0 40px 80px -40px rgb(59 28 88 / 0.55); }
   .board-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; align-items: center; }
   .board-title { font-weight: 700; font-size: 1.1rem; }
   .board-key { display: flex; gap: 1rem; font-size: 0.85rem; color: var(--muted); }
@@ -176,38 +162,33 @@ const faq = [
     :global(html.motion-ok) .story[data-ready] .story-copy .sec-h { font-size: 2.4rem; }
   }
 
-  /* five arches */
-  .langs { padding-block: clamp(3.5rem, 8vw, 6rem); }
-  .langs-head { text-align: center; }
-  .langs-head .sec-p { margin-inline: auto; }
-  .arches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(0.6rem, 1.4vw, 1rem); width: 100%; max-width: 77.5rem; margin: 2.5rem auto 0; padding-inline: max(5vw, 1rem); }
-  .arch {
-    display: flex; flex-direction: column; align-items: center; height: 100%; text-align: center; text-decoration: none; color: var(--ink);
-    padding: clamp(2.2rem, 4vw, 3.25rem) 1rem 1.25rem; border-radius: 999px 999px 1.25rem 1.25rem; background: #fff;
-    border-top: 6px solid var(--c); box-shadow: var(--shadow-card); transition: box-shadow 300ms;
-  }
-  .arch:hover { box-shadow: var(--shadow-lift); }
-  .arch-name { font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 1.4rem + 1.6vw, 2.9rem); line-height: 1.05; padding-inline: 0.2em; color: var(--ink-c); }
-  .arch-full { margin-top: 0.6rem; font-size: 0.85rem; font-weight: 600; }
-  .arch-tag { margin-top: 0.5rem; font-size: 0.92rem; color: var(--muted); line-height: 1.4; }
-  .arch-sum { display: none; }
-  .arch-more { margin-top: auto; padding-top: 1.1rem; font-size: 0.85rem; font-weight: 600; color: var(--accent); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.22em; transition: text-decoration-color 200ms; }
-  .arch:hover .arch-more { text-decoration-color: currentColor; }
-  @media (max-width: 899px) {
-    .arches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .arches li:last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 0.5rem); }
-  }
+  /* the scene: a sticky canvas layer that takes no space, content on top */
+  .scene { position: relative; }
+  .scene-gl { position: sticky; top: 0; height: 100svh; margin-bottom: -100svh; pointer-events: none; z-index: 0; }
+  .scene-gl :global(canvas) { display: block; width: 100%; height: 100%; }
 
-  /* pinned version: one long row of tall arches that travels sideways */
-  :global(html.motion-ok) .langs[data-ready] { padding-block: 0; }
-  :global(html.motion-ok) .langs[data-ready] .langs-stage { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
-  :global(html.motion-ok) .langs[data-ready] .arches { display: flex; gap: clamp(1rem, 2.5vw, 2rem); width: max-content; max-width: none; margin: clamp(1.5rem, 4svh, 3rem) 0 0; padding-inline: max(8vw, 1.25rem); will-change: transform; }
-  :global(html.motion-ok) .langs[data-ready] .arch-li { width: clamp(16rem, 28vw, 24rem); }
-  :global(html.motion-ok) .langs[data-ready] .arches li:last-child { width: clamp(16rem, 28vw, 24rem); }
-  :global(html.motion-ok) .langs[data-ready] .arch { min-height: min(52svh, 30rem); padding: clamp(2.6rem, 6svh, 4rem) clamp(1.25rem, 2.5vw, 2rem) 1.5rem; }
-  :global(html.motion-ok) .langs[data-ready] .arch-name { font-size: clamp(3rem, 2rem + 3vw, 4.8rem); }
-  :global(html.motion-ok) .langs[data-ready] .arch-sum { display: block; margin-top: 1rem; font-size: 0.95rem; line-height: 1.55; color: var(--muted); }
-  @media (max-width: 899px) { :global(html.motion-ok) .langs[data-ready] .arch-li, :global(html.motion-ok) .langs[data-ready] .arches li:last-child { width: 78vw; } }
+  /* the letter: a sheet of paper. Static by default; with 3D it is pinned over the 3D letter. */
+  .letter-sec { position: relative; z-index: 1; padding-block: clamp(2rem, 6vw, 5rem); }
+  .sheet {
+    container-type: inline-size; position: relative; width: min(calc(100% - 2rem), 38rem); margin-inline: auto;
+    padding: 7cqw 7cqw 5cqw; display: flex; flex-direction: column; background: #fffefe; border-radius: 0.4rem;
+    box-shadow: 0 1px 0 rgb(90 42 130 / 0.06), 0 40px 80px -40px rgb(59 28 88 / 0.55);
+  }
+  .sheet-h { font-size: 8.4cqw; line-height: 1; color: var(--title); }
+  .sheet-p { margin-top: 2.4cqw; font-size: max(0.85rem, 3.6cqw); line-height: 1.45; color: var(--muted); }
+  .sheet-list { display: grid; gap: 0; margin-top: 3cqw; }
+  .sheet-row { display: grid; grid-template-columns: 22cqw minmax(0, 1fr); align-items: center; gap: 3cqw; padding: 1.3cqw 0; border-bottom: 1px solid rgb(90 42 130 / 0.12); text-decoration: none; color: var(--ink); }
+  .sheet-name { font-family: var(--font-display); font-weight: 700; font-size: 8.2cqw; line-height: 1.1; }
+  .sheet-text { font-size: max(0.82rem, 3.3cqw); line-height: 1.3; color: var(--muted); }
+  .sheet-text b { display: block; color: var(--ink); font-weight: 600; }
+  .sheet-row:hover .sheet-text b, .sheet-row:focus-visible .sheet-text b { text-decoration: underline; text-underline-offset: 0.2em; }
+  .sheet-sign { margin-top: auto; padding-top: 6cqw; align-self: flex-end; font-family: var(--font-display); font-weight: 700; font-size: 5.6cqw; color: var(--title); }
+
+  :global(html.gl-on) .letter-sec { padding: 0; }
+  :global(html.gl-on) .sheet-pin { position: sticky; top: 0; height: 100svh; }
+  :global(html.gl-on) .sheet { position: absolute; left: 0; top: 0; width: auto; margin: 0; background: transparent; box-shadow: none; opacity: 0; pointer-events: none; will-change: transform; }
+  :global(html.gl-on) .sheet.is-shown { opacity: 1; pointer-events: auto; }
+  :global(html.gl-on) .sheet [data-line] { clip-path: inset(-0.4em 100% -0.5em -0.3em); }
 
   /* headings write themselves in, left to right (JS adds .is-in) */
   :global(html.motion-ok) .write[data-write] :global(.ink) { display: block; clip-path: inset(-0.35em 100% -0.45em -0.2em); transition: clip-path 1100ms var(--ease-out-expo); }

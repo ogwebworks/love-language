@@ -3,14 +3,15 @@
  * motion). Without it, or without JS, every section shows its final state
  * in normal flow.
  *
+ * - Smooth scrolling (Lenis) for wheel and trackpad; touch stays native.
+ * - Letter: the 3D sealed envelope (envelope-3d.ts, loaded lazily when
+ *   WebGL works) rides in the hero, then opens as you scroll.
  * - Hero: the two headline lines drift apart as you scroll away.
- * - Band: two lines of handwriting slide against each other with scroll.
  * - Story: a pinned board that scrolling builds: bars fill, rows re-sort
  *   into rank, then a partner's bars join.
- * - Languages: a pinned row of arches that travels sideways; each name
- *   writes itself in as its arch arrives.
  * - Headings marked .write write themselves in when they come into view.
  */
+import Lenis from 'lenis';
 import { inView, scroll } from 'motion';
 
 const root = document.documentElement;
@@ -28,15 +29,6 @@ function hero() {
       l.style.opacity = String(1 - p * 0.7);
     }
   }, { target: el, offset: ['start start', 'end start'] });
-}
-
-function band() {
-  const el = document.querySelector<HTMLElement>('[data-band]');
-  if (!el) return;
-  const rows = [...el.querySelectorAll<HTMLElement>('[data-band-row]')];
-  scroll((p: number) => {
-    for (const r of rows) r.style.transform = `translate3d(${Number(r.dataset.bandRow) * (p - 0.5) * 38}vw, 0, 0)`;
-  }, { target: el, offset: ['start end', 'end start'] });
 }
 
 function story() {
@@ -85,33 +77,25 @@ function story() {
   scroll(draw, { target: el, offset: ['start start', 'end end'] });
 }
 
-function langs() {
-  const el = document.querySelector<HTMLElement>('[data-langs]');
-  const track = el?.querySelector<HTMLElement>('[data-track]');
-  if (!el || !track) return;
-  el.dataset.ready = '';
-  const arches = [...track.querySelectorAll<HTMLElement>('[data-arch]')];
-  const names = arches.map((a) => a.querySelector<HTMLElement>('[data-arch-name]')!);
-  let travel = 0;
-  const size = () => {
-    travel = Math.max(0, track.scrollWidth - innerWidth);
-    el.style.height = `${travel + innerHeight}px`;
-  };
-  size();
-  addEventListener('resize', size);
-
-  const draw = (p: number) => {
-    track.style.transform = `translate3d(${-travel * p}px, 0, 0)`;
-    const vw = innerWidth;
-    arches.forEach((a, i) => {
-      const left = a.offsetLeft - travel * p;
-      // written in as the arch moves from the right edge towards the middle
-      const r = ease(clamp((vw * 0.98 - left) / (vw * 0.45)));
-      names[i]!.style.clipPath = `inset(-0.35em ${((1 - r) * 100).toFixed(1)}% -0.45em -0.2em)`;
-    });
-  };
-  draw(0);
-  scroll(draw, { target: el, offset: ['start start', 'end end'] });
+async function letter(lenis?: Lenis) {
+  const q = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel);
+  const scene = q('[data-scene]'), host = q('[data-gl]'), slot = q('[data-env-slot]');
+  const pin = q('[data-pin]'), sheet = q('[data-sheet]'), section = q('[data-letter]');
+  if (!scene || !host || !slot || !pin || !sheet || !section) return;
+  const probe = document.createElement('canvas');
+  const ctx = probe.getContext('webgl2') ?? probe.getContext('webgl');
+  if (!ctx || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+  ctx.getExtension('WEBGL_lose_context')?.loseContext();
+  root.classList.add('gl-try');
+  try {
+    // the envelope's handwriting is drawn into textures, so the fonts must be ready
+    await Promise.all([document.fonts.load('700 100px "Dancing Script"'), document.fonts.load('600 20px Figtree')]);
+    const { startEnvelope } = await import('./envelope-3d');
+    startEnvelope({ scene, host, slot, pin, sheet, section, go: lenis ? (y) => lenis.scrollTo(y, { duration: 1.6 }) : undefined });
+  } catch (err) {
+    console.warn('3D letter unavailable', err);
+    root.classList.remove('gl-try');
+  }
 }
 
 function headings() {
@@ -127,9 +111,9 @@ function headings() {
 }
 
 if (root.classList.contains('motion-ok')) {
+  const lenis = new Lenis({ autoRaf: true, anchors: true });
+  letter(lenis);
   hero();
-  band();
   story();
-  langs();
   headings();
 }

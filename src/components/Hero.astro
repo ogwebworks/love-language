@@ -1,10 +1,11 @@
 ---
 /**
- * Hero: a love letter arriving. The handwritten headline writes itself in;
- * an envelope rises, opens, and the Question 1 note slides out of it, then
- * the envelope drops away (CSS only, first paint; skipped with reduced
- * motion and without the motion flag). Picking an answer sends the note off,
- * saves the answer and opens /test/ at question 2.
+ * Hero: the sealed letter. Left, the handwritten headline and the
+ * Question 1 note (answerable straight away). Right (above the note on
+ * phones), the slot the 3D envelope rides in; it shows its address side
+ * here and lifts away as you scroll (see envelope-3d.ts). Without WebGL or
+ * with reduced motion, the slot shows a drawn envelope instead.
+ * Picking an answer sends the note off, saves it and opens /test/ at Q2.
  */
 import quiz from '../data/quiz.json';
 
@@ -12,14 +13,28 @@ const first = quiz.items[0] as { id: string; text: string };
 const labels = quiz.scale.labels;
 ---
 <section class="hero container-page" aria-labelledby="hero-h" data-hero>
-  <h1 id="hero-h" class="hero-title">
-    <span class="hl hl-1" data-hero-line="-1">Free love</span>
-    <span class="hl hl-2" data-hero-line="1">language test</span>
-  </h1>
-  <p class="hero-sub">Thirty questions, about three minutes, no email.</p>
+  <!-- avoid-ai-design-ignore: SD5 (two lines of one headline, same colour; nothing is accented) -->
+  <div class="hero-copy">
+    <h1 id="hero-h" class="hero-title">
+      <span class="hl hl-1" data-hero-line="-1">Free love</span>
+      <span class="hl hl-2" data-hero-line="1">language test</span>
+    </h1>
+    <p class="hero-sub">Thirty questions, about three minutes, no email.</p>
+  </div>
 
-  <div class="letter" data-hero-letter>
-    <div class="env env-back" aria-hidden="true"><span class="env-flap"></span></div>
+  <div class="slot" data-env-slot aria-hidden="true">
+    <svg class="env-art" viewBox="0 0 440 280" role="presentation">
+      <rect x="6" y="8" width="428" height="264" rx="10" fill="#3b1c58" opacity=".14" transform="translate(8 12)"/>
+      <rect x="6" y="8" width="428" height="264" rx="10" fill="#fdfbff"/>
+      <rect x="344" y="26" width="64" height="78" fill="#f3c4dc" stroke="#fff" stroke-width="6" stroke-dasharray="4 4"/>
+      <text x="376" y="74" text-anchor="middle" font-family="Dancing Script, cursive" font-weight="700" font-size="34" fill="#5a2a82">love</text>
+      <circle cx="342" cy="88" r="26" fill="none" stroke="#3b1c58" stroke-opacity=".35" stroke-width="2"/>
+      <text x="66" y="176" font-family="Dancing Script, cursive" font-weight="700" font-size="64" fill="#5a2a82">For you</text>
+      <path d="M70 200H300M70 224H300" stroke="#5a2a82" stroke-opacity=".22" stroke-width="1.5"/>
+    </svg>
+  </div>
+
+  <div class="hero-act">
     <form class="note" action="/test/" method="get" data-quick-start aria-labelledby="qs-q">
       <p class="note-count">Question 1 of 30</p>
       <p id="qs-q" class="note-q">{first.text}</p>
@@ -33,61 +48,61 @@ const labels = quiz.scale.labels;
         <div class="agree-ends" aria-hidden="true"><span>{labels[0]}</span><span>{labels[4]}</span></div>
       </div>
     </form>
-    <div class="env env-front" aria-hidden="true"></div>
+    <p class="hero-foot">Pick a number to begin, or <a href="/test/" class="link">open the full test</a>.</p>
   </div>
-  <p class="hero-foot">Pick a number to begin, or <a href="/test/" class="link">open the full test</a>.</p>
 </section>
 
 <style>
-  .hero { display: grid; justify-items: center; text-align: center; padding-top: clamp(1.5rem, 6svh, 4.5rem); padding-bottom: clamp(3rem, 8svh, 6rem); }
-  .hero-title { margin: 0; font-size: clamp(3.6rem, 1.4rem + 8.4vw, 8.6rem); line-height: 0.95; }
+  .hero {
+    position: relative; z-index: 1; display: grid; gap: 0 clamp(2rem, 5vw, 5rem);
+    grid-template-areas: 'copy' 'slot' 'act'; justify-items: center; text-align: center;
+    padding-top: clamp(1.25rem, 4svh, 3.5rem); padding-bottom: clamp(3rem, 8svh, 6rem);
+  }
+  @media (min-width: 960px) {
+    .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-areas: 'copy slot' 'act slot'; justify-items: start; text-align: left; min-height: calc(100svh - 5rem); align-content: center; }
+  }
+  .hero-copy { grid-area: copy; }
+  .hero-title { margin: 0; font-size: clamp(3.4rem, 1.6rem + 6.6vw, 7.4rem); line-height: 0.95; }
   .hl { display: block; }
-  .hero-sub { margin-top: 1.2rem; font-size: var(--text-lead); color: var(--muted); }
+  .hero-sub { margin-top: 1rem; font-size: var(--text-lead); color: var(--muted); }
 
-  .letter { position: relative; width: min(100%, 34rem); margin-top: clamp(1.75rem, 4svh, 2.75rem); }
+  /* where the envelope sits; on phones a short band between headline and note */
+  .slot { grid-area: slot; position: relative; width: min(100%, 22rem); aspect-ratio: 440 / 280; margin-block: 1rem -0.25rem; }
+  @media (min-width: 960px) { .slot { width: 100%; align-self: center; margin: 0; } }
+  /* phones: the note tucks over the envelope's lower edge, as if just pulled out */
+  @media (max-width: 959px) { .hero .hero-act { position: relative; margin-top: -3.25rem; } .hero { padding-top: clamp(0.5rem, 2svh, 1.5rem); } }
+  @media (max-width: 959px) and (max-height: 760px) { .slot { width: min(100%, 15rem); } .hero-sub { margin-top: 0.6rem; } }
+  .env-art { width: 100%; height: 100%; rotate: -4deg; transition: opacity 300ms; }
+  :global(html.gl-try) .env-art { opacity: 0; }
+  :global(html.gl-on) .env-art { display: none; }
+
+  .hero-act { grid-area: act; width: min(100%, 34rem); margin-top: clamp(0.75rem, 2svh, 2rem); }
   /* the note: white, slightly askew, straightens when you reach for it */
   .note {
-    position: relative; z-index: 1; padding: clamp(1.25rem, 3vw, 1.75rem) clamp(1.1rem, 3vw, 2rem) clamp(1.1rem, 2.6vw, 1.5rem);
-    background: #fff; border-radius: 1.1rem; border: 1px solid var(--glass-line);
+    position: relative; padding: clamp(1.2rem, 3vw, 1.75rem) clamp(1.1rem, 3vw, 2rem) clamp(1.1rem, 2.6vw, 1.5rem);
+    background: #fff; border-radius: 1.1rem; border: 1px solid var(--glass-line); text-align: center;
     box-shadow: 0 2px 0 rgb(90 42 130 / 0.05), 0 26px 50px -30px rgb(90 42 130 / 0.6);
     rotate: -1.5deg; transition: rotate 500ms var(--ease-spring), box-shadow 300ms, translate 420ms var(--ease-out-expo), opacity 300ms;
   }
-  .note:hover, .note:focus-within { rotate: 0deg; box-shadow: 0 2px 0 rgb(90 42 130 / 0.05), 0 30px 60px -30px rgb(90 42 130 / 0.7); }
+  .note:focus-within { rotate: 0deg; box-shadow: 0 2px 0 rgb(90 42 130 / 0.05), 0 30px 60px -30px rgb(90 42 130 / 0.7); }
+  @media (hover: hover) and (pointer: fine) { .note:hover { rotate: 0deg; box-shadow: 0 2px 0 rgb(90 42 130 / 0.05), 0 30px 60px -30px rgb(90 42 130 / 0.7); } }
   .note.is-sent { translate: 0 -2.5rem; rotate: 2deg; opacity: 0; transition-delay: 120ms; }
   .note-count { font-size: 0.85rem; font-weight: 500; color: var(--muted); }
-  .note-q { margin: 0.55rem auto 1.1rem; max-width: 26ch; font-weight: 600; font-size: clamp(1.15rem, 1rem + 0.6vw, 1.4rem); line-height: 1.3; text-wrap: balance; }
+  .note-q { margin: 0.55rem auto 1.1rem; max-width: 26ch; font-weight: 600; font-size: clamp(1.1rem, 1rem + 0.6vw, 1.4rem); line-height: 1.3; text-wrap: balance; }
   .note .agree-row { margin-top: 0; }
-  .hero-foot { margin-top: 1.4rem; font-size: 0.92rem; color: var(--muted); }
-
-  /* the envelope only exists for the arrival; hidden at rest */
-  .env { display: none; }
+  .hero-foot { margin-top: 1.2rem; font-size: 0.92rem; color: var(--muted); }
 
   @media (prefers-reduced-motion: no-preference) {
-    :global(html.motion-ok) .env { display: block; position: absolute; left: -4%; right: -4%; pointer-events: none; }
-    :global(html.motion-ok) .env-back { z-index: 0; top: 34%; bottom: -6%; border-radius: 0.9rem; background: #4a2270; animation: env-away 1750ms var(--ease-out-expo) both; }
-    :global(html.motion-ok) .env-flap { position: absolute; left: 0; right: 0; top: 0; height: 62%; transform-origin: top; background: #5a2a82; clip-path: polygon(0 0, 100% 0, 50% 100%); animation: flap-open 1750ms var(--ease-out-expo) both; }
-    :global(html.motion-ok) .env-front { z-index: 2; top: 52%; bottom: -6%; border-radius: 0 0 0.9rem 0.9rem; background: #6b3596; clip-path: polygon(0 0, 50% 46%, 100% 0, 100% 100%, 0 100%); animation: env-away 1750ms var(--ease-out-expo) both; }
-    :global(html.motion-ok) .note { animation: note-out 1750ms var(--ease-out-expo) backwards; }
     .hero-title .hl { animation: write-in 1000ms var(--ease-out-expo) both; }
     .hero-title .hl-1 { animation-delay: 150ms; }
     .hero-title .hl-2 { animation-delay: 520ms; }
-    .hero-sub { animation: rise-in 800ms var(--ease-out-expo) 900ms both; }
-    .hero-foot { animation: fade 600ms ease 1600ms both; }
+    .hero-sub { animation: rise-in 800ms var(--ease-out-expo) 800ms both; }
+    .note { animation: note-in 1100ms var(--ease-out-expo) 650ms backwards; }
+    .hero-foot { animation: fade 600ms ease 1300ms both; }
   }
   /* ink going down, left to right; the inset leaves room for loops and descenders */
   @keyframes write-in { from { clip-path: inset(-0.35em 100% -0.45em -0.2em); } to { clip-path: inset(-0.35em -0.3em -0.45em -0.2em); } }
-  @keyframes env-away {
-    0% { opacity: 0; translate: 0 2.5rem; }
-    16% { opacity: 1; translate: 0 0; }
-    70% { opacity: 1; translate: 0 0; }
-    100% { opacity: 0; translate: 0 5rem; }
-  }
-  @keyframes flap-open { 0%, 18% { transform: perspective(900px) rotateX(0deg); } 38%, 100% { transform: perspective(900px) rotateX(180deg); } }
-  @keyframes note-out {
-    0%, 30% { translate: 0 42%; rotate: 0deg; }
-    72% { translate: 0 -0.6rem; rotate: -2.5deg; }
-    100% { translate: 0 0; rotate: -1.5deg; }
-  }
+  @keyframes note-in { from { translate: 0 2.5rem; rotate: 3deg; opacity: 0; } }
   @keyframes fade { from { opacity: 0; } }
 </style>
 
