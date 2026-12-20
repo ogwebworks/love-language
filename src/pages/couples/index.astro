@@ -7,7 +7,7 @@ const faq = [
   { q: 'How long does the couples link last?', a: 'Couples links expire automatically after 90 days. Results links last a year.' },
   { q: 'Does a mismatch mean we’re incompatible?', a: 'No. Research hasn’t found that matching love languages reliably predicts happier relationships. Gaps are simply things to talk about — see <a href="/science/">what the science says</a>.' },
 ];
-import ObjectStage from '../../components/ObjectStage.astro';
+import LangArch from '../../components/LangArch.astro';
 ---
 <BaseLayout
   title="Couples Love Language Test — Compare With Your Partner"
@@ -20,15 +20,15 @@ import ObjectStage from '../../components/ObjectStage.astro';
       <p class="mt-6 text-lead text-[var(--muted)]">You take the test, your partner takes the test, and you both get one shared view of how you give and receive care — privately, with no accounts.</p>
       <a href="/test/" class="btn btn-primary mt-8 !min-h-14 !px-8 text-lg" data-magnetic>Start with your test</a>
     </div>
-    <ObjectStage id="touch" color="#A98BE6" class="mx-auto w-full max-w-md" />
+    <LangArch class="mx-auto w-full max-w-sm" />
   </section>
 
   <section class="container-page" aria-labelledby="steps-h">
     <h2 id="steps-h" class="text-h2">How it works</h2>
     <ol class="mt-8 grid gap-6 md:grid-cols-3">
-      <li class="card reveal p-6"><p class="font-display text-4xl text-[var(--color-words-ink)]">1</p><h3 class="mt-2 text-h3">Take the test</h3><p class="mt-2 text-[var(--muted)]">30 questions, about 3 minutes. You’ll see your own results first.</p></li>
-      <li class="card reveal p-6"><p class="font-display text-4xl text-[var(--color-time-ink)]">2</p><h3 class="mt-2 text-h3">Invite your partner</h3><p class="mt-2 text-[var(--muted)]">Tap “Invite your partner” on your result page and send the private link.</p></li>
-      <li class="card reveal p-6"><p class="font-display text-4xl text-[var(--color-touch-ink)]">3</p><h3 class="mt-2 text-h3">Compare together</h3><p class="mt-2 text-[var(--muted)]">An overlapping chart, matches, gaps and three specific things to try this week.</p></li>
+      <li class="card reveal p-6"><p class="font-sans font-bold text-4xl text-[var(--color-words-ink)]">1</p><h3 class="mt-2 text-h3">Take the test</h3><p class="mt-2 text-[var(--muted)]">30 questions, about 3 minutes. You’ll see your own results first.</p></li>
+      <li class="card reveal p-6"><p class="font-sans font-bold text-4xl text-[var(--color-time-ink)]">2</p><h3 class="mt-2 text-h3">Invite your partner</h3><p class="mt-2 text-[var(--muted)]">Tap “Invite your partner” on your result page and send the private link.</p></li>
+      <li class="card reveal p-6"><p class="font-sans font-bold text-4xl text-[var(--color-touch-ink)]">3</p><h3 class="mt-2 text-h3">Compare together</h3><p class="mt-2 text-[var(--muted)]">An overlapping chart, matches, gaps and three specific things to try this week.</p></li>
     </ol>
   </section>
 

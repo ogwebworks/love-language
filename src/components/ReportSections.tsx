@@ -64,13 +64,9 @@ export function ReportIntro({ top, onDone }: { top: LanguageId; onDone: () => vo
 /* Section wrapper with reveal + anchor                               */
 /* ------------------------------------------------------------------ */
 export function Section({ id, title, intro, children, className = '' }: { id: string; eyebrow?: string; title: string; intro?: string; children: React.ReactNode; className?: string }) {
-  const reduce = useReducedMotion();
   return (
     <section id={id} aria-labelledby={`${id}-h`} className={`scroll-mt-44 md:scroll-mt-36 ${className}`}>
-      {/* The title is unmasked bottom-up, like a poster pulled off the press */}
-      <m.h2 id={`${id}-h`} className="poster-title max-w-[14ch] text-[clamp(3rem,1.6rem+6vw,8rem)]"
-        initial={reduce ? false : { clipPath: 'inset(100% 0 0 0)' }} whileInView={{ clipPath: 'inset(0% 0 0 0)' }}
-        viewport={{ once: true, amount: 0.6 }} transition={{ duration: 1.1, ease: EXPO }}>{title}</m.h2>
+      <h2 id={`${id}-h`} className="poster-title reveal max-w-[16ch] text-[clamp(2.6rem,1.4rem+4vw,5.5rem)]">{title}</h2>
       {intro && <p className="billing mt-6 max-w-2xl text-[var(--muted)]">{intro}</p>}
       <div className="mt-10">{children}</div>
     </section>
@@ -191,7 +187,7 @@ export function Insights({ result }: { result: Result }) {
             initial={{ opacity: 0, y: 40, rotate: i % 2 ? 1.5 : -1.5 }} whileInView={{ opacity: 1, y: 0, rotate: 0 }} viewport={{ once: true, amount: 0.3 }}
             transition={{ ...SPRING, delay: i * 0.08 }} whileHover={{ y: -4 }} data-cursor-color={L.color}>
             <span className="relative grid size-11 place-items-center rounded-2xl" style={{ background: `var(--color-${L.id}-soft)`, color: `var(--color-${L.id}-ink)` }}><LangIcon id={L.id} size={22} /></span>
-            <h3 className="relative mt-4 font-display text-xl leading-snug">{title}</h3>
+            <h3 className="relative mt-4 font-sans font-bold text-xl leading-snug">{title}</h3>
             <p className="relative mt-2 leading-relaxed text-[var(--muted)]">{body}</p>
           </m.article>
         );
@@ -214,10 +210,10 @@ export function DeepDives({ result }: { result: Result }) {
           <li key={l} className="card overflow-hidden">
             <button type="button" aria-expanded={isOpen} aria-controls={`dd-${l}`} onClick={() => setOpen(isOpen ? null : l)}
               className="flex w-full items-center gap-4 p-5 text-left">
-              <span className="w-6 font-display text-lg text-[var(--muted)]">{i + 1}</span>
+              <span className="w-6 font-sans font-bold text-lg text-[var(--muted)]">{i + 1}</span>
               <span className="grid size-10 shrink-0 place-items-center rounded-full" style={{ background: `var(--color-${l}-soft)`, color: `var(--color-${l}-ink)` }}><LangIcon id={l} size={20} /></span>
               <span className="flex-1">
-                <span className="block font-display text-lg">{L.name}</span>
+                <span className="block font-sans font-semibold text-lg">{L.name}</span>
                 <span className="mt-1 block h-1.5 max-w-60 rounded-full bg-[var(--line)]"><span className="block h-full rounded-full" style={{ width: `${result.overall[l]}%`, background: L.color }} /></span>
               </span>
               <span className="tabular-nums font-semibold">{result.overall[l]}</span>

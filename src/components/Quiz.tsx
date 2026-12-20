@@ -251,7 +251,7 @@ function QuestionView({ item, value, onChoose, headingRef, index }: {
   item: QuizItem; value: Answer | undefined; onChoose: (a: Answer) => void; headingRef: React.RefObject<HTMLHeadingElement | null>; index: number;
 }) {
   const hid = `q-${item.id}`;
-  const h2 = 'mt-3 max-w-3xl font-display text-[clamp(1.6rem,1.2rem+1.8vw,2.8rem)] leading-[1.12] tracking-[-0.02em] outline-none [overflow-wrap:anywhere]';
+  const h2 = 'mt-3 max-w-3xl font-sans font-bold text-[var(--ink)] text-[clamp(1.5rem,1.15rem+1.5vw,2.4rem)] leading-[1.18] tracking-[-0.015em] outline-none [overflow-wrap:anywhere]';
   if (item.type === 'pair') return <PairView item={item} value={value} onChoose={onChoose} headingRef={headingRef} hid={hid} h2={h2} />;
   return (
     <fieldset aria-labelledby={hid}>
@@ -330,7 +330,7 @@ function PairView({ item, value, onChoose, headingRef, hid, h2 }: {
             </div>
           );
         })}
-        <m.span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 z-10 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[var(--color-plum)] font-display text-sm italic text-[var(--color-cream)] shadow-[var(--shadow-lift)] sm:static sm:col-start-2 sm:row-start-1 sm:size-14 sm:translate-x-0 sm:translate-y-0 sm:self-center"
+        <m.span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 z-10 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[var(--color-plum)] font-sans font-bold text-sm italic text-[var(--color-cream)] shadow-[var(--shadow-lift)] sm:static sm:col-start-2 sm:row-start-1 sm:size-14 sm:translate-x-0 sm:translate-y-0 sm:self-center"
           initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ ...SPRING, delay: 0.35 }}>
           vs
         </m.span>

@@ -1,12 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
-import ScrollStory from '../components/ScrollStory.astro';
-import StageStory from '../components/StageStory.astro';
 import FAQ from '../components/FAQ.astro';
 import { LANGUAGE_LIST } from '../data/languages';
-const sample = [92, 74, 61, 48, 33];
-const partner = [70, 40, 88, 55, 64];
+// sample scores for the previews, in LANGUAGE_LIST order (words, time, gifts, acts, touch)
+const sample = [82, 64, 22, 40, 51];
+const partner = [45, 70, 30, 85, 60];
+const order = [0, 1, 4, 3, 2];
 
 const faq = [
   { q: 'Is this love language test really free?', a: 'Yes. The full test, your results, the share card and couples mode are all free. There’s no paywall and no email required to see your results.' },
@@ -23,103 +23,147 @@ const faq = [
   title="Free Love Language Test — No Email, Results in 3 Minutes"
   description="Take the free love language test: 30 original questions, results in 3 minutes, no email. See all 5 scores, giving vs receiving, and compare with your partner."
   path="/"
-  bodyClass="has-stage"
 >
-  <canvas class="cabinet-canvas" aria-hidden="true" data-cabinet-canvas></canvas>
+  <Hero />
 
-  <div class="stage-content">
-    <Hero />
-    <StageStory />
-  </div>
-
-  <div class="after">
-   <div class="sheet">
-    <ScrollStory />
-
-    <section class="container-page py-20 sm:py-28" aria-labelledby="couples-h">
-      <div class="grid items-center gap-12 lg:grid-cols-[1fr_1.1fr]">
-        <figure class="compare reveal" aria-label="Example couples comparison with sample scores">
-          <div class="mb-5 flex gap-5 text-sm text-[var(--muted)]"><span><i class="key"></i>You</span><span><i class="key key-b"></i>Your partner</span></div>
-          {LANGUAGE_LIST.map((l, i) => (
-            <div class="compare-row">
-              <span class="text-sm">{l.name}</span>
-              <div class="grid gap-1.5">
-                <div class="h-2 rounded-full" style={`width:${sample[i]}%;background:${l.color}`}></div>
-                <div class="h-2 rounded-full opacity-45" style={`width:${partner[i]}%;background:${l.color}`}></div>
+  <section class="container-page sec" aria-labelledby="get-h">
+    <h2 id="get-h" class="sec-h reveal">What you get at the end</h2>
+    <div class="get">
+      <figure class="get-card reveal" aria-labelledby="mix-h">
+        <h3 id="mix-h" class="get-t">Your mix, not one label</h3>
+        <p class="get-p">All five scores in order, plus whether you give love the way you like to receive it.</p>
+        <div class="bars" role="img" aria-label="Example result: Words 82, Time 64, Touch 51, Acts 40, Gifts 22">
+          {order.map((i) => {
+            const l = LANGUAGE_LIST[i];
+            return (
+              <div class="bar-row">
+                <span>{l.short}</span>
+                <span class="bar"><span style={`width:${sample[i]}%;background:${l.color}`}></span></span>
+                <span class="tabular-nums">{sample[i]}</span>
               </div>
-            </div>
-          ))}
-          <figcaption class="mt-5 text-xs text-[var(--muted)]">Sample scores</figcaption>
-        </figure>
-        <div class="reveal">
-          <h2 id="couples-h" class="pair-h"><span class="d-roman">Take it with</span><span class="d-italic">your partner.</span></h2>
-          <p class="mt-5 max-w-xl text-lead text-[var(--muted)]">
-            Send one private link. When your partner finishes, you both see your two profiles side by side: where you match, where you differ most, and three small things to try this week.
-          </p>
-          <p class="mt-4 max-w-xl text-[var(--muted)]">No accounts and no names. The link holds two sets of scores and expires after 90 days.</p>
-          <div class="mt-8 flex flex-wrap gap-3">
-            <a href="/test/" class="btn btn-primary">Take the test first</a>
-            <a href="/couples/" class="btn btn-ghost">How couples mode works</a>
-          </div>
+            );
+          })}
         </div>
-      </div>
-    </section>
+        <figcaption class="get-cap">Example result</figcaption>
+      </figure>
 
-    <section class="science-band" aria-labelledby="science-h">
-      <div class="container-page science reveal">
-        <h2 id="science-h" class="pair-h"><span class="d-roman">What the research</span><span class="d-italic">actually says.</span></h2>
-        <div class="grid gap-8 md:grid-cols-[1.3fr_1fr]">
-          <p class="text-lead">
-            A 2024 review in <cite>Current Directions in Psychological Science</cite> found that most people value all five ways of showing love, and that couples who “match” aren’t clearly happier. So we show your whole mix, and treat it as the start of a conversation rather than a label.
-          </p>
-          <div class="self-end">
-            <a href="/science/" class="btn btn-ghost">Read our summary of the review</a>
-          </div>
+      <figure class="get-card get-plum reveal" aria-labelledby="pair-h">
+        <h3 id="pair-h" class="get-t">Compare with your partner</h3>
+        <p class="get-p">Send one private link. When they finish, you both see where you match, where you differ most, and three small things to try this week.</p>
+        <div class="pair" role="img" aria-label="Example comparison of two people across five languages">
+          <div class="pair-key"><span><i></i>You</span><span><i class="b"></i>Your partner</span></div>
+          {order.map((i) => {
+            const l = LANGUAGE_LIST[i];
+            return (
+              <div class="pair-row">
+                <span>{l.short}</span>
+                <span class="pair-bars">
+                  <span style={`width:${sample[i]}%`}></span>
+                  <span class="b" style={`width:${partner[i]}%`}></span>
+                </span>
+              </div>
+            );
+          })}
         </div>
-      </div>
-    </section>
-
-    <div class="container-page mt-24 max-w-4xl">
-      <FAQ items={faq} />
+        <a href="/couples/" class="get-link">How couples mode works</a>
+      </figure>
     </div>
-   </div>
+  </section>
 
-    <section class="container-page final reveal" aria-labelledby="final-h">
-      <h2 id="final-h" class="final-h"><span class="d-roman">Find your</span><span class="d-italic">mix.</span></h2>
-      <p class="final-p">Thirty questions, about three minutes, and a result that’s yours to keep or share.</p>
-      <a href="/test/" class="btn btn-primary final-btn">Start the test</a>
-    </section>
+  <section class="container-page sec" id="languages" aria-labelledby="langs-h">
+    <h2 id="langs-h" class="sec-h center reveal">Five ways people feel loved</h2>
+    <p class="sec-p center reveal">Most people value all five. Your result shows the order they come in for you.</p>
+    <ul class="arches">
+      {LANGUAGE_LIST.map((l) => (
+        <li class="reveal">
+          <a href={`/${l.slug}/`} class="arch" style={`--c:${l.color};--ink-c:${l.ink}`}>
+            <span class="arch-name">{l.short}</span>
+            <span class="arch-full">{l.name}</span>
+            <span class="arch-tag">{l.tagline}</span>
+            <span class="arch-more">Read the guide</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="container-page sec" aria-labelledby="science-h">
+    <div class="science reveal">
+      <h2 id="science-h" class="sec-h">What the research actually says</h2>
+      <div class="science-body">
+        <p class="text-lead">
+          A 2024 review in <cite>Current Directions in Psychological Science</cite> found that most people value all five ways of showing love, and that couples who “match” aren’t clearly happier. So we show your whole mix, and treat it as the start of a conversation rather than a label.
+        </p>
+        <a href="/science/" class="btn btn-ghost mt-6">Read our summary of the review</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container-page sec max-w-4xl">
+    <FAQ items={faq} />
   </div>
+
+  <section class="container-page final reveal" aria-labelledby="final-h">
+    <h2 id="final-h" class="final-h">Find your mix</h2>
+    <p class="final-p">Thirty questions, about three minutes, and a result that’s yours to keep or share.</p>
+    <a href="/test/" class="btn btn-primary final-btn">Start the test</a>
+  </section>
 </BaseLayout>
 
-<script>
-  import '../scripts/home-stage';
-</script>
-
 <style>
-  /* One canvas draws every object into its niche (lib/stage.ts). It sits over
-     the niches (z 2) but never takes the pointer; copy beside the niches is untouched. */
-  .cabinet-canvas { position: fixed; inset: 0; z-index: 2; width: 100%; height: 100lvh; pointer-events: none; opacity: 0; transition: opacity 1200ms var(--ease-out-expo); }
-  .cabinet-canvas.is-live { opacity: 1; }
-  .stage-content { position: relative; }
-  .after { position: relative; z-index: 4; }
-  .compare { padding-top: 1.25rem; border-top: 1px solid var(--line); }
-  .compare-row { display: grid; grid-template-columns: 10rem minmax(0, 1fr); align-items: center; gap: 1rem; }
-  .compare-row + .compare-row { margin-top: 1rem; }
-  @media (max-width: 480px) { .compare-row { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; } }
-  .key { display: inline-block; width: 1rem; height: 0.4rem; border-radius: 1rem; background: var(--ink); margin-right: 0.45rem; vertical-align: middle; }
-  .key-b { opacity: 0.45; }
-  .science-band { margin-top: 1rem; padding-block: clamp(4rem, 8vw, 7rem); border-block: 1px solid var(--line); }
-  .science { display: grid; gap: 2rem; }
-  /* everything after the five chapters sits on one white sheet */
-  .sheet { margin-inline: max(2vw, 0.6rem); padding-block: clamp(1rem, 3vw, 3rem) clamp(4rem, 8vw, 7rem); border-radius: clamp(1.5rem, 3vw, 2.75rem); border: 1px solid var(--glass-line); background: #fff; box-shadow: 0 30px 80px -50px rgb(26 20 64 / 0.4); }
-  .pair-h { font-size: clamp(2.4rem, 1rem + 4.6vw, 5.4rem); }
-  .pair-h .d-italic { color: var(--color-blush); }
-  /* the last word, under one more lamp */
-  .final { position: relative; isolation: isolate; display: grid; justify-items: center; text-align: center; padding-block: clamp(6rem, 18svh, 11rem) clamp(3rem, 8svh, 6rem); }
-  .final::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: min(90vw, 44rem); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: var(--color-lime); filter: blur(80px); opacity: 0.55; pointer-events: none; }
-  .final-h { font-size: clamp(3.4rem, 1rem + 9vw, 10rem); }
-  .final-h .d-italic { color: var(--color-blush); }
-  .final-p { margin-top: 1.5rem; max-width: 26rem; font-size: var(--text-lead); color: var(--muted); }
+  .sec { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+  .sec-h { font-size: clamp(2.6rem, 1.4rem + 4vw, 4.6rem); }
+  .sec-p { margin-top: 1rem; max-width: 34rem; font-size: var(--text-lead); color: var(--muted); }
+  .center { text-align: center; margin-inline: auto; }
+
+  /* what you get: two notes side by side */
+  .get { display: grid; gap: 1rem; margin-top: 2.25rem; }
+  @media (min-width: 900px) { .get { grid-template-columns: 1fr 1fr; gap: 1.25rem; } }
+  .get-card { display: flex; flex-direction: column; padding: clamp(1.4rem, 3vw, 2.25rem); border-radius: 1.4rem; background: #fff; border: 1px solid var(--glass-line); box-shadow: var(--shadow-card); }
+  .get-t { font-size: 1.35rem; }
+  .get-p { margin-top: 0.5rem; max-width: 34rem; color: var(--muted); line-height: 1.55; }
+  .bars { display: grid; gap: 0.7rem; margin-top: 1.75rem; }
+  .bar-row { display: grid; grid-template-columns: 3.5rem 1fr 2rem; align-items: center; gap: 0.75rem; font-size: 0.95rem; font-weight: 500; }
+  .bar-row > :last-child { text-align: right; color: var(--muted); }
+  .bar { height: 0.7rem; border-radius: 1rem; background: var(--bg); overflow: hidden; }
+  .bar span { display: block; height: 100%; border-radius: inherit; }
+  .get-cap { margin-top: auto; padding-top: 1.25rem; font-size: 0.85rem; color: var(--muted); }
+
+  .get-plum { background: var(--accent); color: #fff; border-color: transparent; }
+  .get-plum .get-p { color: #e6daf3; }
+  .pair { display: grid; gap: 0.7rem; margin-top: 1.5rem; }
+  .pair-key { display: flex; gap: 1.25rem; font-size: 0.85rem; color: #e6daf3; }
+  .pair-key i { display: inline-block; width: 1rem; height: 0.4rem; border-radius: 1rem; background: #fff; margin-right: 0.45rem; vertical-align: middle; }
+  .pair-key i.b, .pair-bars .b { background: #f3a6cb; }
+  .pair-row { display: grid; grid-template-columns: 3.5rem 1fr; align-items: center; gap: 0.75rem; font-size: 0.95rem; font-weight: 500; }
+  .pair-bars { display: grid; gap: 0.25rem; }
+  .pair-bars span { display: block; height: 0.4rem; border-radius: 1rem; background: #fff; }
+  .get-link { margin-top: auto; padding-top: 1.5rem; align-self: flex-start; color: #fff; font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: #f3a6cb; }
+
+  /* five arches, one per language */
+  .arches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(0.6rem, 1.4vw, 1rem); margin-top: 2.5rem; }
+  .arch {
+    display: flex; flex-direction: column; align-items: center; height: 100%; text-align: center; text-decoration: none; color: var(--ink);
+    padding: clamp(2.2rem, 4vw, 3.25rem) 1rem 1.25rem; border-radius: 999px 999px 1.25rem 1.25rem; background: #fff;
+    border-top: 6px solid var(--c); box-shadow: var(--shadow-card); transition: translate 400ms var(--ease-spring), box-shadow 300ms;
+  }
+  .arch:hover { translate: 0 -0.4rem; box-shadow: var(--shadow-lift); }
+  .arch-name { font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 1.4rem + 1.6vw, 2.9rem); line-height: 1; color: var(--ink-c); }
+  .arch-full { margin-top: 0.6rem; font-size: 0.85rem; font-weight: 600; }
+  .arch-tag { margin-top: 0.5rem; font-size: 0.92rem; color: var(--muted); line-height: 1.4; }
+  .arch-more { margin-top: auto; padding-top: 1.1rem; font-size: 0.85rem; font-weight: 600; color: var(--accent); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.22em; transition: text-decoration-color 200ms; }
+  .arch:hover .arch-more { text-decoration-color: currentColor; }
+  @media (max-width: 899px) {
+    .arches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .arches li:last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 0.5rem); }
+  }
+  @media (max-width: 339px) { .arches { grid-template-columns: 1fr; } .arches li:last-child { width: 100%; } }
+
+  .science { display: grid; gap: 1.5rem 3rem; padding: clamp(1.75rem, 4vw, 3.25rem); border-radius: 1.6rem; background: var(--bg-alt); }
+  @media (min-width: 900px) { .science { grid-template-columns: 1fr 1.2fr; align-items: center; } }
+
+  .final { display: grid; justify-items: center; text-align: center; padding-block: clamp(4rem, 12svh, 8rem) clamp(3rem, 8svh, 5rem); }
+  .final-h { font-size: clamp(3.6rem, 1.4rem + 8vw, 8rem); }
+  .final-p { margin-top: 1.25rem; max-width: 26rem; font-size: var(--text-lead); color: var(--muted); }
   .final-btn { margin-top: 2rem; min-height: 3.5rem; padding-inline: 2rem; font-size: 1.1rem; }
 </style>

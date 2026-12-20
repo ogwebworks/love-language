@@ -15,7 +15,7 @@ const names = Object.fromEntries(LANGUAGE_LIST.map((l) => [l.id, { name: l.name,
 ---
 <form action="/test/" method="get" class="mini-quiz not-prose card my-8 p-6 sm:p-8" data-mini-quiz>
   <fieldset>
-    <legend class="font-display text-xl leading-snug">After a hard day, which would make you feel most loved?</legend>
+    <legend class="font-sans font-bold text-xl leading-snug">After a hard day, which would make you feel most loved?</legend>
     <div class="mt-5 grid gap-2.5">
       {options.map((o) => (
         <label class="flex cursor-pointer items-start gap-3 rounded-2xl border border-[var(--line)] p-4 transition-colors hover:border-[var(--ink)] has-[:checked]:border-[var(--ink)] has-[:checked]:bg-[var(--bg-alt)]">

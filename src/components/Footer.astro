@@ -7,7 +7,7 @@ const year = new Date().getFullYear();
 <footer class="site-footer relative z-[5]">
   <div class="container-page grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
     <div>
-      <a href="/" class="flex items-center gap-2 font-display text-[1.6rem] leading-none no-underline"><Logo /> {SITE.name}</a>
+      <a href="/" class="flex items-center gap-2 font-display text-[1.9rem] leading-none no-underline"><Logo /> {SITE.name}</a>
       <p class="mt-4 max-w-xs text-sm text-[var(--muted)]">A free, private love language test with a couples comparison mode. Results are conversation starters, not diagnoses.</p>
       <a href="/test/" class="btn btn-primary mt-6 text-sm">Start the test</a>
     </div>
@@ -36,20 +36,18 @@ const year = new Date().getFullYear();
     </nav>
   </div>
   <div class="wordmark-wrap" aria-hidden="true">
-    <p class="wordmark"><span class="d-roman">Love Language</span><span class="d-italic">Lab</span></p>
+    <p class="wordmark">Love Language Lab</p>
   </div>
   <div class="container-page border-t border-[var(--line)] py-8 text-xs leading-relaxed text-[var(--muted)]">
     <p class="max-w-3xl">{SITE.trademark}</p>
     <p class="mt-3">© {year} {SITE.name}. Images on this site are AI-generated editorial illustrations, not photos of real users.</p>
-    <p class="mt-3">3D objects: CC0 models from Poly Haven and the Khronos glTF samples. <a class="link" href="/models/CREDITS.md">Credits</a>.</p>
   </div>
 </footer>
 
 <style>
-  .site-footer { margin: 0 max(2vw, 0.6rem) max(2vw, 0.6rem); border-radius: clamp(1.5rem, 3vw, 2.75rem); border: 1px solid var(--glass-line); background: #1a1440; color: #fff; --ink: #ffffff; --muted: #c9c3f2; --line: rgb(255 255 255 / 0.18); --accent: #c6ff5e; --accent-ink: #1a1440; overflow: hidden; }
+  .site-footer { margin: 0 max(2vw, 0.6rem) max(2vw, 0.6rem); border-radius: clamp(1.5rem, 3vw, 2.75rem); border: 1px solid var(--glass-line); background: #3b1c58; color: #fff; --ink: #ffffff; --muted: #d8c8ec; --line: rgb(255 255 255 / 0.18); --title: #ffffff; --accent: #ffffff; --accent-ink: #3b1c58; overflow: hidden; }
   :global(main) + .site-footer { margin-top: 6rem; }
   .wordmark-wrap { overflow: hidden; padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 1rem; }
   .wordmark { max-width: 77.5rem; margin: 0 auto; white-space: nowrap; text-align: center; color: var(--ink); }
-  .wordmark { font-size: clamp(2.6rem, 10vw, 10rem); }
-  .wordmark .d-italic { color: var(--color-lime); }
+  .wordmark { font-family: var(--font-display); font-weight: 700; line-height: 1.1; color: #f3c4dc; font-size: clamp(2.8rem, 11vw, 10.5rem); }
 </style>

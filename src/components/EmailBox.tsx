@@ -25,11 +25,11 @@ export default function EmailBox({ resultId }: { resultId: string }) {
     } catch { setState('error'); }
   };
 
-  if (state === 'done') return <div className="card p-6"><p className="font-display text-xl">Check your inbox ✓</p><p className="mt-2 text-sm text-[var(--muted)]">You can unsubscribe from any email in one click.</p></div>;
+  if (state === 'done') return <div className="card p-6"><p className="font-sans font-bold text-xl">Check your inbox ✓</p><p className="mt-2 text-sm text-[var(--muted)]">You can unsubscribe from any email in one click.</p></div>;
 
   return (
     <form className="card p-6" onSubmit={submit}>
-      <p className="font-display text-xl">Email me my result + weekly tips</p>
+      <p className="font-sans font-bold text-xl">Email me my result + weekly tips</p>
       <p className="mt-1 text-sm text-[var(--muted)]">Optional. One short, practical email a week. Unsubscribe anytime.</p>
       <label htmlFor="email" className="sr-only">Email address</label>
       <input id="email" name="email" type="email" required autoComplete="email" placeholder="you@example.com" className="mt-4 w-full rounded-full border border-[var(--line)] bg-[var(--surface)] px-5 py-3" />

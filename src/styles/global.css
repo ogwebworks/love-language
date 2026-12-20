@@ -1,61 +1,65 @@
 /* ==========================================================================
-   Love Language Lab — "Lavender bold" design system (Tailwind CSS v4)
-   A lavender room with arched niches, each holding one real object under its
-   own light. Headlines are heavy, tightly set Bricolage Grotesque in deep
-   ink; reading text is Space Grotesk. Electric violet is the one action
-   colour; lime is a small spark, used sparingly. Each language keeps its tint.
+   Love Language Lab — "Lilac letter" design system (Tailwind CSS v4)
+   A love letter on lilac paper. Headlines are handwritten (Dancing Script)
+   in deep plum; everything you read or tap is Figtree. Plum is the one
+   action colour. White cards are notes; each language keeps its own tint.
    ========================================================================== */
 @import 'tailwindcss';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @font-face {
-  font-family: 'Bricolage Grotesque';
-  src: url('/fonts/bricolage-grotesque-latin-standard-normal.woff2') format('woff2-variations');
-  font-weight: 200 800;
-  font-stretch: 75% 100%;
+  font-family: 'Dancing Script';
+  src: url('/fonts/dancing-script-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 400 700;
   font-style: normal;
   font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Space Grotesk';
-  src: url('/fonts/space-grotesk-latin-wght-normal.woff2') format('woff2-variations');
-  font-weight: 300 700;
+  font-family: 'Figtree';
+  src: url('/fonts/figtree-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 300 900;
   font-style: normal;
   font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Grotesk Fallback';
+  font-family: 'Figtree Fallback';
   src: local('Arial'), local('Helvetica');
-  size-adjust: 102%;
-  ascent-override: 92%;
-  descent-override: 24%;
+  size-adjust: 100%;
+  ascent-override: 95%;
+  descent-override: 25%;
+}
+@font-face {
+  font-family: 'Script Fallback';
+  src: local('Georgia'), local('Times New Roman');
+  font-style: italic;
+  size-adjust: 92%;
 }
 
 @theme static {
-  --font-sans: 'Space Grotesk', 'Grotesk Fallback', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Bricolage Grotesque', 'Grotesk Fallback', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Bricolage Grotesque', 'Grotesk Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Figtree', 'Figtree Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Dancing Script', 'Script Fallback', cursive;
+  --font-display: 'Dancing Script', 'Script Fallback', cursive;
 
-  /* Lavender bold: lavender room, deep ink, electric violet, a lime spark */
-  --color-plum: #1a1440; /* ink */
-  --color-plum-900: #100c2c;
-  --color-plum-700: #2a2263;
-  --color-plum-500: #4a4380;
-  --color-plum-300: #4a4380;
+  /* Lilac letter: lilac paper, plum ink, white notes. Plum was picked by the client (palette 7). avoid-ai-design-ignore: C2 */
+  --color-plum: #2a1a3d; /* ink */
+  --color-plum-900: #1c1029;
+  --color-plum-700: #3d2a55;
+  --color-plum-500: #5b4a72;
+  --color-plum-300: #5b4a72;
   --color-cream: #ffffff;
-  --color-blush: #5b3cff; /* electric violet: focus, fills, selection */
-  --color-blush-50: #e2dcff;
-  --color-coral: #5b3cff;
-  --color-gold: #5b3cff;
-  --color-lime: #c6ff5e;
-  --color-denim: #ddd8ff;
-  --color-denim-dark: #cfc8ff;
-  --color-paper: #e9e6ff;
+  --color-blush: #5a2a82; /* plum: buttons, focus, fills */
+  --color-blush-50: #e3d6f5;
+  --color-coral: #5a2a82;
+  --color-gold: #5a2a82;
+  --color-lime: #f3c4dc; /* soft pink: selection, the odd highlight */
+  --color-denim: #e2d8fb;
+  --color-denim-dark: #d6caf6;
+  --color-paper: #ece4ff;
   --color-grid: transparent;
 
   /* Five lights: rim light / text on lavender (AA) / soft tint for chips */
@@ -71,7 +75,7 @@
   --color-acts: #16a86e;
   --color-acts-ink: #0a6640;
   --color-acts-soft: #d3f5e4;
-  --color-touch: #8b6cf0;
+  --color-touch: #7d5fd9;
   --color-touch-ink: #4f30a8;
   --color-touch-soft: #e6ddff;
 
@@ -98,28 +102,28 @@
   --duration-ui: 300ms;
   --duration-hero: 800ms;
 
-  --shadow-card: 0 18px 40px -24px rgb(4 10 30 / 0.5);
-  --shadow-lift: 0 30px 70px -36px rgb(4 10 30 / 0.6);
+  --shadow-card: 0 18px 40px -26px rgb(90 42 130 / 0.45);
+  --shadow-lift: 0 30px 70px -36px rgb(90 42 130 / 0.55);
 }
 
 :root {
   color-scheme: light;
-  --wall: #e9e6ff;
-  --bg: #e9e6ff;
-  --bg-alt: #ddd8ff;
+  --wall: #ece4ff;
+  --bg: #ece4ff;
+  --bg-alt: #e2d8fb;
   --surface: #ffffff;
   --panel: #ffffff;
-  --ink: #1a1440;
-  --muted: #4a4380;
-  --line: rgb(26 20 64 / 0.16);
+  --ink: #2a1a3d;
+  --muted: #5b4a72;
+  --line: rgb(42 26 61 / 0.14);
   --grid: transparent;
-  --title: #1a1440;
-  --accent: #5b3cff;
+  --title: #5a2a82;
+  --accent: #5a2a82;
   --accent-ink: #ffffff;
-  --stitch: #1a1440;
-  --stage-bg: #e9e6ff;
-  --glass: rgb(255 255 255 / 0.72);
-  --glass-line: rgb(26 20 64 / 0.1);
+  --stitch: #2a1a3d;
+  --stage-bg: #ece4ff;
+  --glass: #ffffff;
+  --glass-line: rgb(90 42 130 / 0.12);
 }
 
 @layer base {
@@ -133,24 +137,27 @@
     caret-color: var(--color-blush);
   }
   body { min-height: 100dvh; overflow-x: clip; background: var(--bg); }
+  /* handwritten headlines; never tracked tight, never uppercase */
   h1, h2, .font-display {
     font-family: var(--font-display);
-    font-weight: 800;
-    letter-spacing: -0.045em;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.02;
+    color: var(--title);
     text-wrap: balance;
   }
-  h3 { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+  h3 { font-family: var(--font-sans); font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
   p { text-wrap: pretty; }
   a { text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
   :focus-visible { outline: 2px solid var(--color-blush); outline-offset: 3px; border-radius: 6px; }
   ::selection { background: var(--color-lime); color: var(--color-plum); }
   em { font-style: normal; }
-  * { scrollbar-color: #b9b0ff transparent; }
+  * { scrollbar-color: #c4b2e6 transparent; }
 }
 
 @layer components {
   .container-page { width: 100%; max-width: 77.5rem; margin-inline: auto; padding-inline: max(5vw, 1rem); }
-  .eyebrow { font-size: 0.95rem; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+  .eyebrow { font-family: var(--font-sans); font-size: 0.95rem; font-weight: 600; letter-spacing: 0; line-height: 1.4; color: var(--muted); }
 
   .btn {
     position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
@@ -160,10 +167,10 @@
     -webkit-tap-highlight-color: transparent;
   }
   .btn:active { transform: scale(0.97); }
-  .btn-primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 14px 30px -14px rgb(91 60 255 / 0.7); }
-  .btn-primary:hover { background: #4a2ae6; }
-  .btn-ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
-  .btn-ghost:hover { background: var(--ink); color: #fff; }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 12px 26px -14px rgb(90 42 130 / 0.75); }
+  .btn-primary:hover { background: #47206a; }
+  .btn-ghost { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .btn-ghost:hover { background: var(--accent); color: #fff; }
 
   .card { background: var(--surface); border-radius: var(--radius-card); border: 1px solid var(--line); box-shadow: var(--shadow-card); }
   .link { color: inherit; text-decoration: underline; text-decoration-color: var(--color-blush); text-decoration-thickness: 2px; }
@@ -171,7 +178,7 @@
 
   .prose-lab { font-size: 1.075rem; line-height: 1.72; color: var(--ink); max-width: 40rem; }
   .prose-lab > * + * { margin-top: 1.15em; }
-  .prose-lab h2 { font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem); line-height: 1.05; margin-top: 2em; }
+  .prose-lab h2 { font-size: clamp(2.1rem, 1.6rem + 1.6vw, 2.9rem); line-height: 1.05; margin-top: 1.6em; }
   .prose-lab h3 { font-size: 1.2rem; margin-top: 1.6em; }
   .prose-lab a { color: inherit; text-decoration: underline; text-decoration-color: var(--color-blush); }
   .prose-lab ul, .prose-lab ol { padding-left: 1.3em; }
@@ -180,35 +187,33 @@
   .prose-lab ol { list-style: decimal; }
   .prose-lab li + li { margin-top: 0.45em; }
   .prose-lab strong { font-weight: 650; }
-  .prose-lab blockquote { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.03em; font-size: 1.6rem; line-height: 1.2; padding: 1em 0; border-block: 1px solid var(--line); }
+  .prose-lab blockquote { font-family: var(--font-display); font-weight: 700; color: var(--title); font-size: 1.9rem; line-height: 1.2; padding: 1em 0; border-block: 1px solid var(--line); }
   .prose-lab table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
   .prose-lab th, .prose-lab td { text-align: left; padding: 0.6em 0.75em; border-bottom: 1px solid var(--line); vertical-align: top; }
 }
 
-/* A white panel: questions, results, call-outs */
+/* A white note: questions, results, call-outs */
 .glass {
   background: var(--glass);
   border: 1px solid var(--glass-line);
   border-radius: var(--radius-xl);
-  box-shadow: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 24px 60px -36px rgb(26 20 64 / 0.45);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+  box-shadow: 0 22px 50px -34px rgb(90 42 130 / 0.55);
   color: var(--ink);
 }
-.card { background: var(--glass); border-color: var(--glass-line); }
+.card { background: #fff; border-color: var(--glass-line); }
 .denim { background: var(--bg-alt); color: var(--ink); }
-.display-xl { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.05em; line-height: 0.88; }
-/* Display: heavy, tight Bricolage; .d-light is the same face at a light weight for a second line */
-.d-roman { display: block; font-family: var(--font-display); font-weight: 800; letter-spacing: -0.05em; line-height: 0.9; }
-.d-italic { display: block; font-family: var(--font-display); font-weight: 300; letter-spacing: -0.04em; line-height: 0.95; }
-.poster-title { font-family: var(--font-display); font-weight: 800; line-height: 0.9; letter-spacing: -0.05em; color: var(--title); text-wrap: balance; }
+.display-xl { font-family: var(--font-display); font-weight: 700; line-height: 0.95; color: var(--title); }
+/* Display lines: both handwritten; .d-italic is the softer second line */
+.d-roman { display: block; font-family: var(--font-display); font-weight: 700; line-height: 0.98; }
+.d-italic { display: block; font-family: var(--font-display); font-weight: 500; line-height: 0.98; }
+.poster-title { font-family: var(--font-display); font-weight: 700; line-height: 1.04; color: var(--title); text-wrap: balance; }
 /* small sans label, sentence case */
 .tag { font-size: 0.85rem; font-weight: 500; color: var(--muted); }
 .billing { border-top: 1px solid var(--line); padding-top: 1rem; }
 
 /* ==========================================================================
-   Motion. The 3D stage carries the scroll; text arrives with native
-   scroll-driven animations where supported, and is simply there elsewhere.
+   Motion. One entrance on the hero; sections arrive with native
+   scroll-driven animation where supported, and are simply there elsewhere.
    ========================================================================== */
 @keyframes word-rise { from { opacity: 0.01; transform: translateY(0.25em); } to { opacity: 1; transform: none; } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(2.5rem); } to { opacity: 1; transform: none; } }
@@ -228,13 +233,9 @@
 .sr-only-focusable:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @keyframes spin-slow { to { rotate: 360deg; } }
 
-/* Lenis smooth scroll */
-html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
-.lenis.lenis-stopped { overflow: clip; }
 
 /* ==========================================================================
-   Agreement scale: five rings that grow; the chosen one fills with rose light
+   Agreement scale: five rings that grow; the chosen one fills with plum
    ========================================================================== */
 .agree { position: relative; width: 100%; }
 .agree-now { min-height: 1.5rem; text-align: center; font-weight: 600; font-size: 1.05rem; color: var(--ink); }
@@ -244,7 +245,7 @@ html.lenis, html.lenis body { height: auto; }
 .agree-dot {
   --s: 2.4rem; position: relative; z-index: 1; display: grid; place-items: center; flex: none;
   width: var(--s); height: var(--s); border-radius: 50%; cursor: pointer;
-  border: 1.5px solid rgb(26 20 64 / 0.25); background: #fff; color: var(--ink);
+  border: 2px solid rgb(90 42 130 / 0.45); background: #fff; color: var(--ink);
   font: 600 0.85rem/1 var(--font-sans);
   transition: transform 400ms var(--ease-spring), background-color 200ms, color 200ms, border-color 200ms, box-shadow 200ms;
 }
@@ -252,9 +253,9 @@ html.lenis, html.lenis body { height: auto; }
 .agree-dot:nth-of-type(3) { --s: 3.1rem; }
 .agree-dot:nth-of-type(4) { --s: 3.45rem; }
 .agree-dot:nth-of-type(5) { --s: 3.8rem; }
-.agree-dot:hover, .agree-dot:focus-visible { border-color: var(--color-blush); background: #f1eeff; transform: scale(1.06); }
+.agree-dot:hover, .agree-dot:focus-visible { border-color: var(--color-blush); background: #f4eefc; transform: scale(1.06); }
 .agree-dot[aria-checked='true'], .agree-dot.is-picked {
-  color: #fff; border-color: var(--color-blush); background: var(--color-blush); transform: scale(1.06); box-shadow: 0 10px 24px -8px rgb(91 60 255 / 0.7);
+  color: #fff; border-color: var(--color-blush); background: var(--color-blush); transform: scale(1.06); box-shadow: 0 10px 22px -8px rgb(90 42 130 / 0.7);
 }
 .agree-ends { display: flex; justify-content: space-between; margin-top: 0.6rem; font-size: 0.85rem; font-weight: 500; color: var(--muted); }
 .agree:has(.agree-dot:nth-of-type(1):hover) .agree-fill { width: 0%; }

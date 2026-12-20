@@ -1,0 +1,24 @@
+---
+/**
+ * A tall white arch, the same shape as the home page's language cards.
+ * For a language page it holds that language's name in script; elsewhere
+ * it holds all five, one per line, in their colours.
+ */
+import { LANGUAGE_LIST, type LanguageId } from '../data/languages';
+export interface Props { id?: LanguageId; class?: string }
+const { id, class: cls = '' } = Astro.props;
+const lang = LANGUAGE_LIST.find((l) => l.id === id);
+---
+<div class:list={['arch-panel', cls]} aria-hidden="true" style={lang ? `--c:${lang.color}` : '--c:var(--accent)'}>
+  {lang ? (
+    <span class="one" style={`color:${lang.ink}`}>{lang.short}</span>
+  ) : (
+    <span class="all">{LANGUAGE_LIST.map((l) => <span style={`color:${l.ink}`}>{l.short}</span>)}</span>
+  )}
+</div>
+
+<style>
+  .arch-panel { display: grid; place-items: center; aspect-ratio: 4 / 5; max-height: 32rem; padding: 3rem 1.5rem 2rem; border-radius: 999px 999px 1.5rem 1.5rem; background: #fff; border-top: 8px solid var(--c); box-shadow: var(--shadow-lift); rotate: 1.5deg; }
+  .one { font-family: var(--font-display); font-weight: 700; font-size: clamp(4rem, 2rem + 6vw, 7.5rem); line-height: 1; }
+  .all { display: grid; gap: 0.1rem; text-align: center; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.2rem, 1.4rem + 2.4vw, 3.4rem); line-height: 1.05; }
+</style>

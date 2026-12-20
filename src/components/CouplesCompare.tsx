@@ -113,12 +113,12 @@ function Ready({ a, b, side }: { a: Result; b: Result; side: 'a' | 'b' | null })
 
       <div className="mt-8 grid gap-8 md:grid-cols-3">
         <section className="card p-6">
-          <h2 className="font-display text-xl">Top languages</h2>
+          <h2 className="font-sans font-bold text-xl">Top languages</h2>
           <p className="mt-3"><strong>{nameA}:</strong> <a className="link" href={u(`/${la.slug}/`)}>{la.name}</a></p>
           <p className="mt-1"><strong>{nameB}:</strong> <a className="link" href={u(`/${lb.slug}/`)}>{lb.name}</a></p>
         </section>
         <section className="card p-6">
-          <h2 className="font-display text-xl">Where you match</h2>
+          <h2 className="font-sans font-bold text-xl">Where you match</h2>
           {c.shared.length ? (
             <ul className="mt-3 space-y-2">{c.shared.map((l) => <li key={l} className="flex items-center gap-2"><Dot id={l} />{LANGUAGES[l].name}</li>)}</ul>
           ) : (
@@ -126,7 +126,7 @@ function Ready({ a, b, side }: { a: Result; b: Result; side: 'a' | 'b' | null })
           )}
         </section>
         <section className="card p-6">
-          <h2 className="font-display text-xl">Biggest gaps</h2>
+          <h2 className="font-sans font-bold text-xl">Biggest gaps</h2>
           {biggest.length ? (
             <ul className="mt-3 space-y-2">
               {biggest.map((g) => (
@@ -144,7 +144,7 @@ function Ready({ a, b, side }: { a: Result; b: Result; side: 'a' | 'b' | null })
         <ol className="mt-6 grid gap-6 md:grid-cols-3">
           {ideas.map((t, i) => (
             <li key={i} className="rounded-2xl bg-white/5 p-5">
-              <span className="font-display text-3xl text-[var(--color-gold)]">0{i + 1}</span>
+              <span className="font-sans font-bold text-3xl text-[var(--color-gold)]">0{i + 1}</span>
               <p className="mt-2 leading-relaxed">{t}</p>
             </li>
           ))}

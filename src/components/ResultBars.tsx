@@ -97,7 +97,7 @@ export function TopCard({ result }: { result: Result }) {
             </span>
             <h2 className="poster-title text-[clamp(2.75rem,1.6rem+3.6vw,4.5rem)]">{l.name}</h2>
           </div>
-          <p className="mt-4 font-display text-xl [font-stretch:85%]">{l.tagline}</p>
+          <p className="mt-4 font-display text-2xl">{l.tagline}</p>
           <p className="mt-3 leading-relaxed text-[var(--muted)]">{l.summary}</p>
           <p className="mt-5 text-sm">
             Runner-up: <a className="link font-semibold" href={u(`/${r.slug}/`)}>{r.name}</a> ({result.overall[r.id]})

@@ -2,7 +2,7 @@
 
 A free love language test with a couples comparison mode, built for **lovelanguagelab.com**. There's no email gate. It's SEO-first: every page is server-rendered HTML that Google can read without JavaScript.
 
-**Design: "Riso love letters".** Your love language is a mix of inks. Each of the five languages is a real risograph spot ink (Bright Red, Yellow, Fluorescent Pink, Green, Blue) printed on paper, and where languages overlap the inks overprint (CSS/SVG `multiply`) into new colours. The type is one family, [Mona Sans](https://github.com/github/mona-sans) by GitHub (OFL), across its width and weight axes. The heart knot is a generative SVG print (`RisoKnot.astro`) with ink-grain filters and a halftone pass, so there's no 3D library or image to load.
+**Design: "Lilac letter".** The site reads like a love letter: handwritten plum headlines (Dancing Script) on lilac paper, with questions, answers and scores in Figtree on white notes. Question 1 sits on the home page as a note you can answer straight away. See `DESIGN.md`.
 
 - **Stack:** Astro 7 (static output) + React 19 islands · TypeScript · Tailwind CSS v4 (CSS-first tokens) · Motion (quiz and report interactions only) · native cross-document View Transitions
 - **Hosting:** Cloudflare Pages + Pages Functions + Workers KV · Satori (via `workers-og`) for per-result share images

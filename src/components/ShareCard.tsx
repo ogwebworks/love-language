@@ -65,7 +65,7 @@ export default function ShareCard({ id, result, stateless }: { id: string; resul
         />
       )}
       <div className="p-6">
-        <p className="font-display text-xl">Share your result</p>
+        <p className="font-sans font-bold text-xl">Share your result</p>
         <p className="mt-1 text-sm text-[var(--muted)]">Your link shows only your five scores — no name, no answers.</p>
         <div className="mt-5 flex flex-wrap gap-3">
           <m.button type="button" whileTap={{ scale: 0.95 }} transition={SPRING} onClick={share} className="btn btn-primary">Share</m.button>

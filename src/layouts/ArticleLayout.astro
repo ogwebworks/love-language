@@ -2,7 +2,7 @@
 import BaseLayout from './BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import FAQ from '../components/FAQ.astro';
-import ObjectStage from '../components/ObjectStage.astro';
+import LangArch from '../components/LangArch.astro';
 import Icon from '../components/Icon.astro';
 import { LANGUAGE_LIST, LANGUAGES, type LanguageId } from '../data/languages';
 import { SITE, abs } from '../lib/site';
@@ -38,7 +38,6 @@ const article = {
 };
 const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 const others = LANGUAGE_LIST.filter((l) => l.id !== language);
-const objectId = lang ? lang.id : path.includes('couples') ? 'touch' : 'gifts';
 ---
 <BaseLayout title={title} description={description} ogType="article" jsonLd={[article]}>
   <article style={lang ? `--lang:${lang.color}` : ''}>
@@ -46,13 +45,13 @@ const objectId = lang ? lang.id : path.includes('couples') ? 'touch' : 'gifts';
       <Breadcrumbs items={crumbs} />
       <div class="mt-8 grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
         <div>
-          <h1 class="poster-title text-[clamp(3rem,1.4rem+5.2vw,6.75rem)]">{h1}</h1>
+          <h1 class="poster-title text-[clamp(2.6rem,1.4rem+3.8vw,5rem)]">{h1}</h1>
           <p class="billing mt-8 max-w-xl text-lead text-[var(--muted)]">{intro}</p>
           <p class="mt-6 text-sm text-[var(--muted)]">
             Updated <time datetime={updated.toISOString()}>{fmt(updated)}</time>. A {readingMinutes}-minute read by the {SITE.name} team.
           </p>
         </div>
-        <ObjectStage id={objectId} color={lang?.color} class="mx-auto w-full max-w-md lg:max-w-none" />
+        <LangArch id={lang?.id} class="mx-auto w-full max-w-sm" />
       </div>
     </header>
 
@@ -62,7 +61,7 @@ const objectId = lang ? lang.id : path.includes('couples') ? 'touch' : 'gifts';
       </div>
       <aside class="hidden lg:block" aria-label="Take the test">
         <div class="sticky top-24 card p-6">
-          <p class="font-display text-xl leading-snug">What’s your love language?</p>
+          <p class="font-sans font-bold text-xl leading-snug">What’s your love language?</p>
           <p class="mt-2 text-sm text-[var(--muted)]">Free, no email, about three minutes.</p>
           <a href="/test/" class="btn btn-primary mt-5 w-full">Start the test</a>
           <hr class="my-6 border-[var(--line)]" />
@@ -89,7 +88,7 @@ const objectId = lang ? lang.id : path.includes('couples') ? 'touch' : 'gifts';
           <li>
             <a href={`/${l.slug}/`} class="card group flex h-full flex-col gap-3 p-5 no-underline transition-transform duration-300 hover:-translate-y-1">
               <span class="grid size-10 place-items-center rounded-full" style={`background:var(--color-${l.id}-soft);color:var(--color-${l.id}-ink)`}><Icon id={l.id} size={22} /></span>
-              <span class="font-display text-lg">{l.name}</span>
+              <span class="font-sans font-semibold text-lg">{l.name}</span>
               <span class="text-sm text-[var(--muted)]">{l.tagline}</span>
             </a>
           </li>

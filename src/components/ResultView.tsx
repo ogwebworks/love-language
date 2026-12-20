@@ -79,13 +79,13 @@ export default function ResultView() {
           <div className="relative grid items-center gap-10 lg:grid-cols-[1.25fr_1fr]">
             <div>
               <m.p className="text-[var(--muted)]" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: intro ? 3 : 0.1 }}>Your love style, just for fun</m.p>
-              <h2 id="arch-h" className="poster-title mt-3 text-[clamp(4.5rem,2rem+11vw,12rem)]">
+              <h2 id="arch-h" className="poster-title mt-3 text-[clamp(3.6rem,1.6rem+6.4vw,7.5rem)]">
                 {arch.name.split(' ').map((w, i) => (
                   <m.span key={i} className="mr-[0.25em] inline-block" initial={reduce ? false : { opacity: 0, y: '0.6em', rotateX: -70, filter: 'blur(10px)' }}
                     animate={{ opacity: 1, y: 0, rotateX: 0, filter: 'blur(0px)' }} transition={{ duration: 1, ease: EXPO, delay: (intro ? 3 : 0.2) + i * 0.1 }}>{w}</m.span>
                 ))}
               </h2>
-              <m.p className="billing mt-6 font-display text-2xl [font-stretch:85%]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: intro ? 3.5 : 0.6 }}>{arch.line}</m.p>
+              <m.p className="billing mt-6 font-display text-3xl text-[var(--title)]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: intro ? 3.5 : 0.6 }}>{arch.line}</m.p>
               <m.p className="mt-5 max-w-xl text-lead text-[var(--muted)]" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: intro ? 3.6 : 0.7, duration: 0.8, ease: EXPO }}>{arch.description}</m.p>
               <m.div className="mt-7 flex flex-wrap gap-3" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: intro ? 3.8 : 0.9, duration: 0.8, ease: EXPO }}>
                 {[top, runner].map((L, i) => (
@@ -147,7 +147,7 @@ export default function ResultView() {
               <ShareCard id={id} result={result} stateless={stateless} />
               <div className="space-y-8">
                 <div className="card p-6">
-                  <p className="font-display text-xl">Go deeper</p>
+                  <p className="font-sans font-bold text-xl">Go deeper</p>
                   <ul className="mt-3 space-y-2">
                     <li><a className="link" href={u(`/${top.slug}/`)}>The complete guide to {top.name}</a></li>
                     <li><a className="link" href={u('/science/')}>What the science says about love languages</a></li>
@@ -179,11 +179,11 @@ function SectionNav() {
     return () => io.disconnect();
   }, []);
   return (
-    <nav aria-label="Report sections" className="sticky top-0 lg:top-[4.6rem] z-30 mt-16 -mx-4 border-b border-[var(--glass-line)] bg-[rgb(12_24_58/0.55)] backdrop-blur-xl px-4 py-2 sm:-mx-8 sm:px-8">
+    <nav aria-label="Report sections" className="sticky top-0 lg:top-[4.6rem] z-30 mt-16 -mx-4 border-b border-[var(--glass-line)] bg-[rgb(236_228_255/0.9)] backdrop-blur-xl px-4 py-2 sm:-mx-8 sm:px-8">
       <ul className="flex max-w-full gap-1 overflow-x-auto [scrollbar-width:none]">
         {NAV.map(([id, label]) => (
           <li key={id} className="relative">
-            {active === id && <m.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-[var(--ink)]" transition={{ type: 'spring', stiffness: 400, damping: 34 }} />}
+            {active === id && <m.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-[var(--accent)]" transition={{ type: 'spring', stiffness: 400, damping: 34 }} />}
             <a href={`#${id}`} className={`relative block whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium no-underline transition-colors ${active === id ? 'text-[var(--bg)]' : 'text-[var(--muted)] hover:text-[var(--ink)]'}`}>{label}</a>
           </li>
         ))}

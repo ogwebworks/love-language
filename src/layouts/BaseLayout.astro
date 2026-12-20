@@ -3,7 +3,6 @@ import '../styles/global.css';
 import SEO from '../components/SEO.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import Loader from '../components/Loader.astro';
 
 export interface Props {
   title: string;
@@ -23,7 +22,7 @@ const PLAUSIBLE = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN;
 const PLAUSIBLE_SRC = import.meta.env.PUBLIC_PLAUSIBLE_SRC || 'https://plausible.io/js/script.tagged-events.js';
 ---
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -34,20 +33,16 @@ const PLAUSIBLE_SRC = import.meta.env.PUBLIC_PLAUSIBLE_SRC || 'https://plausible
         d.classList.add('js');
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
           d.classList.add('motion-ok');
-          // Page loader: first page view of the session only.
-          try { if (!navigator.webdriver && !sessionStorage.getItem('lll-seen')) { d.classList.add('is-loading'); sessionStorage.setItem('lll-seen', '1'); } } catch (e) {}
-          // Safety net: never let the loader hold content hostage.
-          setTimeout(function () { if (d.classList.contains('is-loading')) { d.classList.remove('is-loading'); dispatchEvent(new Event('lll:loader-done')); } }, 4200);
         }
       })();
     </script>
-    <link rel="preload" href="/fonts/bricolage-grotesque-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/dancing-script-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     {preloadImage && (
       <link rel="preload" as="image" href={preloadImage.href} imagesrcset={preloadImage.srcset} imagesizes={preloadImage.sizes} type={preloadImage.type} fetchpriority="high" />
     )}
     <SEO {...seo} />
-    <meta name="theme-color" content="#E9E6FF" />
+    <meta name="theme-color" content="#ECE4FF" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -57,7 +52,6 @@ const PLAUSIBLE_SRC = import.meta.env.PUBLIC_PLAUSIBLE_SRC || 'https://plausible
     {PLAUSIBLE && <script is:inline>window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };</script>}
   </head>
   <body class={bodyClass}>
-    <Loader />
     <Header />
     <main id="main">
       <slot />

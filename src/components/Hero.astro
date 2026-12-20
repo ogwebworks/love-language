@@ -1,147 +1,66 @@
 ---
 /**
- * Hero: the headline and question 1 side by side (people can start straight
- * away), then the cabinet: five arched niches, one real object in each. Pick
- * a niche to light its lamp and open its card (scripts/home-stage.ts).
- * Answering question 1 saves it and opens /test/.
+ * Hero: a love letter. The handwritten headline, one plain line under it,
+ * and question 1 written on a white note that sits slightly askew. Picking
+ * an answer saves it and opens /test/ at question 2.
  */
 import quiz from '../data/quiz.json';
-import Niche from './Niche.astro';
-import { LANGUAGE_LIST } from '../data/languages';
 
 const first = quiz.items[0] as { id: string; text: string };
 const labels = quiz.scale.labels;
-const objects: Record<string, string> = {
-  words: 'In the niche: a worn journal, kept for notes worth rereading.',
-  time: 'In the niche: a pocket watch, put away for the evening.',
-  gifts: 'In the niche: flowers, picked on the way home.',
-  acts: 'In the niche: tea, already poured.',
-  touch: 'In the niche: two cushions, side by side.',
-};
 ---
-<section class="hero" aria-labelledby="hero-h" data-stage-hero>
-  <div class="container-page hero-top">
-    <div class="hero-head">
-      <h1 id="hero-h" class="hero-title"><span class="d-roman">Free love language</span><span class="d-italic">test.</span></h1>
-      <p class="hero-sub">Thirty original questions, about three minutes, no email. See all five scores, and whether you give love the way you like to receive it.</p>
-    </div>
+<section class="hero container-page" aria-labelledby="hero-h">
+  <h1 id="hero-h" class="hero-title">Free love<br /> language test</h1>
+  <p class="hero-sub">Thirty questions, about three minutes, no email.</p>
 
-    <form class="glass hero-q" action="/test/" method="get" data-quick-start aria-labelledby="qs-q">
-      <div class="qs-top">
-        <span class="qs-badge">Question 1 of 30</span>
-        <span class="qs-bar" aria-hidden="true"><span></span></span>
+  <form class="note" action="/test/" method="get" data-quick-start aria-labelledby="qs-q">
+    <p class="note-count">Question 1 of 30</p>
+    <p id="qs-q" class="note-q">{first.text}</p>
+    <div class="agree" role="radiogroup" aria-labelledby="qs-q" data-agree>
+      <div class="agree-row">
+        <span class="agree-track" aria-hidden="true"><span class="agree-fill"></span></span>
+        {labels.map((label, k) => (
+          <button type="submit" name="q1" value={k + 1} class="agree-dot" role="radio" aria-checked="false" aria-label={`${k + 1}: ${label}`} data-value={k + 1}>{k + 1}</button>
+        ))}
       </div>
-      <p id="qs-q" class="qs-question">“{first.text}”</p>
-      <div class="agree" role="radiogroup" aria-labelledby="qs-q" data-agree>
-        <p class="agree-now" aria-hidden="true" data-agree-now>How true is this for you?</p>
-        <div class="agree-row">
-          <span class="agree-track" aria-hidden="true"><span class="agree-fill"></span></span>
-          {labels.map((label, k) => (
-            <button type="submit" name="q1" value={k + 1} class="agree-dot" role="radio" aria-checked="false" aria-label={`${k + 1}: ${label}`} data-value={k + 1} data-label={label}>{k + 1}</button>
-          ))}
-        </div>
-        <div class="agree-ends" aria-hidden="true"><span>{labels[0]}</span><span>{labels[4]}</span></div>
-      </div>
-      <p class="qs-foot">Pick a number to start. <a href="/test/" class="link">Open the full test</a></p>
-    </form>
-  </div>
-
-  <div class="cabinet-wrap">
-    <div class="container-page cabinet" role="group" aria-label="The five love languages: pick one to light it" data-cabinet>
-      {LANGUAGE_LIST.map((l, i) => (
-        <button type="button" class="cab-item" aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`card-${l.id}`} data-pick={l.id}>
-          <Niche id={l.id} color={l.color} lit={0} class="cab-niche" />
-          <span class="cab-name"><i style={`background:${l.color}`}></i>{l.short}</span>
-        </button>
-      ))}
+      <div class="agree-ends" aria-hidden="true"><span>{labels[0]}</span><span>{labels[4]}</span></div>
     </div>
-  </div>
-
-  <div class="container-page cards" aria-live="polite">
-    {LANGUAGE_LIST.map((l, i) => (
-      <article id={`card-${l.id}`} class="spec" data-card={l.id} data-on={i === 0 ? '' : undefined} style={`--lamp:${l.color}`}>
-        <div>
-          <h2 class="spec-name">{l.name}</h2>
-          <p class="spec-tag">{l.tagline}</p>
-        </div>
-        <p class="spec-body">{l.summary}</p>
-        <div>
-          <p class="spec-obj">{objects[l.id]}</p>
-          <a href={`/${l.slug}/`} class="link spec-link">Read the guide to {l.short.toLowerCase()}</a>
-        </div>
-      </article>
-    ))}
-  </div>
+  </form>
+  <p class="hero-foot">Pick a number to begin, or <a href="/test/" class="link">open the full test</a>.</p>
 </section>
 
 <style>
-  .hero { position: relative; padding-top: clamp(1rem, 4svh, 3rem); }
-  .hero-top { display: grid; gap: 1.5rem 3rem; align-items: end; }
-  @media (min-width: 1024px) { .hero-top { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
-  .hero-title { margin: 0; color: var(--title); font-size: clamp(3rem, 1.2rem + 6.2vw, 7.4rem); }
-  .hero-title .d-italic { color: var(--color-blush); }
-  .hero-sub { margin-top: 1.1rem; max-width: 30rem; font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem); line-height: 1.55; color: var(--muted); }
+  .hero { display: grid; justify-items: center; text-align: center; padding-top: clamp(2rem, 7svh, 5rem); padding-bottom: clamp(3rem, 8svh, 6rem); }
+  .hero-title { margin: 0; font-size: clamp(3.6rem, 1.4rem + 8.4vw, 8.6rem); line-height: 0.95; }
+  .hero-sub { margin-top: 1.2rem; font-size: var(--text-lead); color: var(--muted); }
+
+  /* the note: white, slightly askew, straightens when you reach for it */
+  .note {
+    width: min(100%, 34rem); margin-top: clamp(1.75rem, 4svh, 2.75rem); padding: clamp(1.25rem, 3vw, 1.75rem) clamp(1.1rem, 3vw, 2rem) clamp(1.1rem, 2.6vw, 1.5rem);
+    background: #fff; border-radius: 1.1rem; border: 1px solid var(--glass-line);
+    box-shadow: 0 2px 0 rgb(90 42 130 / 0.05), 0 26px 50px -30px rgb(90 42 130 / 0.6);
+    rotate: -1.5deg; transition: rotate 500ms var(--ease-spring), box-shadow 300ms;
+  }
+  .note:hover, .note:focus-within { rotate: 0deg; box-shadow: 0 2px 0 rgb(90 42 130 / 0.05), 0 30px 60px -30px rgb(90 42 130 / 0.7); }
+  .note-count { font-size: 0.85rem; font-weight: 500; color: var(--muted); }
+  .note-q { margin: 0.55rem auto 1.1rem; max-width: 26ch; font-weight: 600; font-size: clamp(1.15rem, 1rem + 0.6vw, 1.4rem); line-height: 1.3; text-wrap: balance; }
+  .note .agree-row { margin-top: 0; }
+  .hero-foot { margin-top: 1.4rem; font-size: 0.92rem; color: var(--muted); }
+
   @media (prefers-reduced-motion: no-preference) {
-    .hero-title .d-roman { animation: line-in 1300ms var(--ease-out-expo) 100ms both; }
-    .hero-title .d-italic { animation: line-in 1300ms var(--ease-out-expo) 260ms both; }
-    .hero-sub, .hero-q { animation: rise-in 1100ms var(--ease-out-expo) 450ms both; }
+    .hero-title { animation: write-in 1100ms var(--ease-out-expo) 80ms both; }
+    .hero-sub { animation: rise-in 900ms var(--ease-out-expo) 300ms both; }
+    .note { animation: note-in 1000ms var(--ease-out-expo) 420ms both; }
   }
-  @keyframes line-in { from { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateY(0.3em); } to { opacity: 1; clip-path: inset(-0.2em 0 -0.3em 0); transform: none; } }
-
-  .hero-q { position: relative; z-index: 3; padding: clamp(1.1rem, 2.4vw, 1.5rem) clamp(1.1rem, 2.6vw, 1.75rem); }
-  .qs-top { display: flex; align-items: center; gap: 1rem; }
-  .qs-badge { font-size: 0.85rem; font-weight: 500; white-space: nowrap; color: var(--muted); }
-  .qs-bar { position: relative; flex: 1; height: 1px; background: var(--line); overflow: hidden; }
-  .qs-bar span { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--color-gold); transition: width 400ms var(--ease-out-expo); }
-  .qs-bar.is-on span { width: 3.33%; }
-  .qs-question { margin: 0.6rem 0 0.3rem; font-family: var(--font-display); font-weight: 700; letter-spacing: -0.03em; font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.8rem); line-height: 1.12; text-wrap: balance; overflow-wrap: anywhere; }
-  .hero-q .agree-now { display: none; }
-  @media (min-width: 640px) { .hero-q .agree-now { display: block; text-align: left; font-size: 0.85rem; color: var(--muted); font-weight: 500; } }
-  .qs-foot { margin-top: 0.8rem; font-size: 0.85rem; color: var(--muted); }
-
-  /* the cabinet: five niches on one shelf */
-  .cabinet-wrap { margin-top: clamp(2rem, 6svh, 4rem); }
-  .cabinet { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(0.75rem, 2vw, 1.75rem); }
-  .cab-item { display: grid; gap: 1.1rem; justify-items: center; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; border-radius: 1rem; -webkit-tap-highlight-color: transparent; }
-  .cab-item :global(.cab-niche) { width: 100%; max-height: 46svh; transition: translate 500ms var(--ease-out-expo); }
-  .cab-item:hover :global(.cab-niche) { translate: 0 -0.35rem; }
-  .cab-name { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.8rem; border-radius: 999px; font-size: 0.95rem; font-weight: 500; color: var(--muted); transition: color 200ms, background-color 200ms; }
-  .cab-name i { width: 0.45rem; height: 0.45rem; border-radius: 50%; opacity: 0.6; }
-  .cab-item:hover .cab-name, .cab-item[aria-pressed='true'] .cab-name { color: var(--ink); }
-  .cab-item[aria-pressed='true'] .cab-name { background: var(--ink); color: #fff; }
-  .cab-item[aria-pressed='true'] .cab-name i { opacity: 1; box-shadow: 0 0 10px 1px currentColor; }
-  @media (max-width: 767px) {
-    .cabinet-wrap { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-    .cabinet-wrap::-webkit-scrollbar { display: none; }
-    .cabinet { grid-template-columns: repeat(5, 42vw); width: max-content; padding-bottom: 0.5rem; }
-    .cab-item { scroll-snap-align: center; }
-  }
-
-  /* the card for the lit niche */
-  .cards { margin-top: 1.75rem; }
-  .spec { display: none; gap: 1rem 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
-  .spec[data-on] { display: grid; }
-  @media (min-width: 900px) { .spec { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); } }
-  @media (prefers-reduced-motion: no-preference) { .spec[data-on] > * { animation: rise-in 700ms var(--ease-out-expo) both; } .spec[data-on] > :nth-child(2) { animation-delay: 60ms; } .spec[data-on] > :nth-child(3) { animation-delay: 120ms; } }
-  .spec-name { font-size: 1.9rem; line-height: 1; }
-  .spec-tag { margin-top: 0.35rem; font-family: var(--font-display); font-weight: 500; font-size: 1.15rem; color: var(--color-blush); }
-  .spec-body { line-height: 1.6; }
-  .spec-obj { color: var(--muted); font-size: 0.95rem; }
-  .spec-link { display: inline-block; margin-top: 0.6rem; font-weight: 600; }
+  /* the headline is revealed left to right, like ink going down */
+  @keyframes write-in { from { clip-path: inset(-0.3em 100% -0.4em 0); } to { clip-path: inset(-0.3em -0.2em -0.4em 0); } }
+  @keyframes note-in { from { opacity: 0; translate: 0 2rem; rotate: 2deg; } to { opacity: 1; translate: 0 0; rotate: -1.5deg; } }
 </style>
 
 <script>
   import { track } from '../lib/analytics';
   import { u } from '../lib/url';
   const form = document.querySelector<HTMLFormElement>('[data-quick-start]');
-  const now = form?.querySelector<HTMLElement>('[data-agree-now]');
-  const idle = now?.textContent ?? '';
-  form?.querySelectorAll<HTMLButtonElement>('.agree-dot').forEach((d) => {
-    const show = () => { if (now) now.textContent = d.dataset.label ?? ''; };
-    d.addEventListener('pointerenter', show);
-    d.addEventListener('focus', show);
-  });
-  form?.querySelector('.agree-row')?.addEventListener('pointerleave', () => { if (now && !form.querySelector('.is-picked')) now.textContent = idle; });
   form?.addEventListener('submit', (e) => {
     e.preventDefault();
     const btn = (e as SubmitEvent).submitter as HTMLButtonElement | null;
@@ -151,9 +70,8 @@ const objects: Record<string, string> = {
     btn.setAttribute('aria-checked', 'true');
     const fill = form.querySelector<HTMLElement>('.agree-fill');
     if (fill) fill.style.width = `${(v - 1) * 25}%`;
-    form.querySelector('.qs-bar')?.classList.add('is-on');
     try { sessionStorage.setItem('lll-quiz-v1', JSON.stringify({ answers: { q01: v }, index: 1 })); } catch {}
     track('test_start', { from: 'hero' });
-    setTimeout(() => location.assign(u('/test/')), 420);
+    setTimeout(() => location.assign(u('/test/')), 380);
   });
 </script>

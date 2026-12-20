@@ -9,8 +9,8 @@ import { getResult, type Env } from '../../_lib';
 let fontCache: Promise<[ArrayBuffer, ArrayBuffer]> | null = null;
 const loadFonts = (env: Env, origin: string) =>
   (fontCache ??= Promise.all([
-    env.ASSETS.fetch(new URL('/fonts/og/mona-sans-latin-800-normal.woff', origin)).then((r) => r.arrayBuffer()),
-    env.ASSETS.fetch(new URL('/fonts/og/mona-sans-latin-500-normal.woff', origin)).then((r) => r.arrayBuffer()),
+    env.ASSETS.fetch(new URL('/fonts/og/dancing-script-latin-700-normal.woff', origin)).then((r) => r.arrayBuffer()),
+    env.ASSETS.fetch(new URL('/fonts/og/figtree-latin-500-normal.woff', origin)).then((r) => r.arrayBuffer()),
   ]));
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -25,38 +25,37 @@ export const onRequestGet: PagesFunction<Env> = async ({ params, env, request, w
   const r = await getResult(env, id);
   if (!r) return env.ASSETS.fetch(new URL('/images/og-default.jpg', request.url));
   const top = LANGUAGES[r.top];
-  const [serif, sans] = await loadFonts(env, request.url);
+  const [script, sans] = await loadFonts(env, request.url);
 
   const bars = r.ranking
     .map((l) => {
       const L = LANGUAGES[l];
       return `<div style="display:flex;flex-direction:column;margin-bottom:18px;width:100%">
-        <div style="display:flex;justify-content:space-between;font-size:24px;color:#FFF3EF"><span>${esc(L.name)}</span><span>${r.overall[l]}</span></div>
-        <div style="display:flex;height:14px;border-radius:7px;background:rgba(255,243,239,0.22);margin-top:8px;width:100%">
+        <div style="display:flex;justify-content:space-between;font-size:24px;color:#2A1A3D"><span>${esc(L.name)}</span><span>${r.overall[l]}</span></div>
+        <div style="display:flex;height:14px;border-radius:7px;background:#ECE4FF;margin-top:8px;width:100%">
           <div style="display:flex;height:14px;border-radius:7px;background:${L.color};width:${Math.max(3, r.overall[l])}%"></div>
         </div></div>`;
     })
     .join('');
 
-  const html = `<div style="display:flex;width:1200px;height:630px;background:#B3202F;font-family:'Mona Sans';padding:64px;">
-    <div style="display:flex;flex-direction:column;justify-content:space-between;width:560px;padding-right:48px">
-      <div style="display:flex;font-size:26px;color:#FFD6CF">Love Language Lab</div>
+  const html = `<div style="display:flex;width:1200px;height:630px;background:#ECE4FF;font-family:'Figtree';padding:48px;">
+    <div style="display:flex;flex-direction:column;justify-content:space-between;width:560px;padding:16px 48px 16px 16px">
+      <div style="display:flex;font-family:'Dancing Script';font-size:40px;color:#5A2A82">Love Language Lab</div>
       <div style="display:flex;flex-direction:column">
-        <div style="display:flex;font-size:30px;color:#FFD6CF">My top love language is</div>
-        <div style="display:flex;font-family:'Mona Sans';font-weight:800;letter-spacing:-3px;font-size:92px;line-height:0.95;color:#FFF3EF;margin-top:16px;text-transform:uppercase">${esc(top.name)}</div>
-        <div style="display:flex;width:160px;height:6px;background:${top.color};margin-top:36px"></div>
+        <div style="display:flex;font-size:30px;color:#5B4A72">My top love language is</div>
+        <div style="display:flex;font-family:'Dancing Script';font-size:104px;line-height:1;color:#5A2A82;margin-top:12px">${esc(top.name)}</div>
       </div>
-      <div style="display:flex;font-size:24px;color:#FFF3EF">What’s yours? lovelanguagelab.com</div>
+      <div style="display:flex;font-size:24px;color:#2A1A3D">What’s yours? lovelanguagelab.com</div>
     </div>
-    <div style="display:flex;flex-direction:column;justify-content:center;width:512px;border-top:2px solid rgba(255,243,239,0.4);padding:40px 0 0 0">${bars}</div>
+    <div style="display:flex;flex-direction:column;justify-content:center;width:544px;background:#FFFFFF;border-radius:32px;padding:40px">${bars}</div>
   </div>`;
 
   const res = new ImageResponse(html, {
     width: 1200,
     height: 630,
     fonts: [
-      { name: 'Mona Sans', data: serif, weight: 800, style: 'normal' },
-      { name: 'Mona Sans', data: sans, weight: 500, style: 'normal' },
+      { name: 'Dancing Script', data: script, weight: 700, style: 'normal' },
+      { name: 'Figtree', data: sans, weight: 500, style: 'normal' },
     ],
   });
   const out = new Response(res.body, res);
