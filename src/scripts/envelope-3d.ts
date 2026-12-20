@@ -34,11 +34,12 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const eio = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const eout = (t: number) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
 
-// story beats, in screens scrolled since the top of the scene
+// story beats, in screens scrolled since the top of the scene.
+// `end` is where the scene lets go: the next section rises while the letter is sent away.
 const T = {
   lift: [0.05, 0.9], crack: [0.9, 1.3], flap: [1.22, 1.9], slide: [1.85, 2.65],
   drop: [2.4, 3.05], unfoldA: [2.62, 3.15], unfoldC: [2.88, 3.42], centre: [2.6, 3.45],
-  write: 3.45, out: [5.0, 5.6], end: 5.65,
+  write: 3.45, out: [4.95, 5.7], end: 4.95,
 } as const;
 
 // envelope + letter proportions (world units)
@@ -49,7 +50,7 @@ const PW = 0.78, PH = PW * (620 / 512);
 
 const PLUM = '#5a2a82', DEEP = '#3b1c58', PINK = '#f3c4dc';
 // the envelope is plum card so it stands off the lilac page; the wax is rose
-const CARD = '#3a1858', WAX = '#c43a72';
+const CARD = '#3a1858', WAX = '#7a0f36';
 
 function makeCanvas(w: number, h: number) {
   const c = document.createElement('canvas');
@@ -318,7 +319,7 @@ export function startEnvelope(o: Opts) {
   // wax seal at the flap tip, in two halves along a crack
   const bump = sealBump();
   const sealTex = fitUV(bump, sealR * 2.3, sealR * 2.3, 0.5, 0.5);
-  const sealMat = new THREE.MeshPhysicalMaterial({ color: WAX, roughness: 0.32, metalness: 0, clearcoat: 0.9, clearcoatRoughness: 0.3, bumpMap: sealTex, bumpScale: 2.2, transparent: true });
+  const sealMat = new THREE.MeshPhysicalMaterial({ color: WAX, roughness: 0.62, metalness: 0, envMapIntensity: 0.25, specularIntensity: 0.25, clearcoat: 0.08, clearcoatRoughness: 0.35, bumpMap: sealTex, bumpScale: 1.1, transparent: true });
   const [gl, gr] = sealHalves();
   const seal = new THREE.Group();
   seal.position.set(0, H / 2 - FD + 0.07, 0.048);
@@ -414,7 +415,7 @@ export function startEnvelope(o: Opts) {
   const v3 = new THREE.Vector3();
   const corners = [new THREE.Vector3(-LW / 2, LH, 0), new THREE.Vector3(LW / 2, -LH, 0)];
   const lines = [...o.sheet.querySelectorAll<HTMLElement>('[data-line]')];
-  let running = false, raf = 0, firstFrame = true, wasShown = false;
+  let running = false, raf = 0, firstFrame = true, wasShown = false, lastFade = '';
   const size = { w: 0, h: 0 };
 
   // "The languages" links and keyboard focus land where the letter is fully written
@@ -450,7 +451,7 @@ export function startEnvelope(o: Opts) {
 
     // hero pose: fit the slot, address side out, slightly turned
     const cx = slot.left + slot.width / 2 - host.left, cy = slot.top + slot.height / 2 - host.top;
-    const hs = Math.min((slot.width / vw) * Vw / W, (slot.height / vh) * Vh / H) * 1.0;
+    const hs = Math.min((slot.width / vw) * Vw / W, (slot.height / vh) * Vh / H) * (mobile() ? 1 : 1.08);
     const hero = { x: (cx / vw - 0.5) * Vw, y: -(cy / vh - 0.5) * Vh, s: hs, rx: 0.14, ry: Math.PI - 0.3, rz: -0.06 };
     // centre stage: the seal side, facing you
     const cs = Math.min(((mobile() ? 0.84 : 0.62) * Vw) / W, (0.46 * Vh) / H);
@@ -505,7 +506,7 @@ export function startEnvelope(o: Opts) {
     const fs = wide ? Math.min((0.82 * Vh) / (2 * LH), (0.44 * Vw) / LW) : Math.min((0.84 * Vh) / (2 * LH), (0.92 * Vw) / LW);
     // at the end the letter is sent on, up and out of view
     const out = eio(seg(t, T.out[0], T.out[1]));
-    letterRig.position.set(lerp(px, 0, u), lerp(py, (wide ? -0.045 : -0.02) * Vh, u) + out * Vh * 1.15, 0);
+    letterRig.position.set(lerp(px, 0, u), lerp(py, (wide ? -0.045 : -0.02) * Vh, u) + out * Vh * 0.55, 0);
     letterRig.scale.setScalar(lerp(ps, fs, u));
     letterTilt.rotation.set(lerp(rx, 0, u) - out * 0.25, lerp(ry, 0, u), lerp(rz, 0, u) + out * 0.12);
     body.position.set(0, lerp(-0.04 + slide * LH * 1.08, 0, u), lerp(0.016, 0, u));
@@ -538,6 +539,9 @@ export function startEnvelope(o: Opts) {
         g.position.set(lerp(0.04 * (k - 2), x * (1 + out * 0.25), e), lerp(0.06 * (k - 2), y, e), -0.06 + k * 0.006);
         g.rotation.z = lerp(r * 0.4, r, e) + Math.sin(e * Math.PI) * 0.12 * (k % 2 ? -1 : 1);
         g.scale.setScalar(lerp(0.85, cs, e));
+        // a little parallax with the mouse, prints at different depths
+        const depth = 0.03 + (k % 3) * 0.015;
+        g.position.x += tilt.y * depth * e; g.position.y -= tilt.x * depth * e;
       });
     }
 
@@ -549,7 +553,8 @@ export function startEnvelope(o: Opts) {
       const p = corners.map((k) => { v3.copy(k); body.localToWorld(v3).project(camera); return [(v3.x * 0.5 + 0.5) * vw + host.left - pin.left, (-v3.y * 0.5 + 0.5) * vh + host.top - pin.top]; });
       // size changes only on resize; position rides on transform
       const w = p[1]![0] - p[0]![0], h = p[1]![1] - p[0]![1];
-      if (Math.abs(w - size.w) > 0.5 || Math.abs(h - size.h) > 0.5) {
+      // the size is frozen once the letter is sent away, so the text never outgrows a tilting sheet
+      if (out === 0 && (Math.abs(w - size.w) > 0.5 || Math.abs(h - size.h) > 0.5)) {
         size.w = w; size.h = h;
         o.sheet.style.width = `${w}px`; o.sheet.style.height = `${h}px`;
       }
@@ -557,6 +562,9 @@ export function startEnvelope(o: Opts) {
     }
     const shown = u > 0.98 && out < 1;
     if (shown !== wasShown) { wasShown = shown; o.sheet.classList.toggle('is-shown', shown); }
+    // the writing fades as the sheet tilts away, so it never drifts off the paper
+    const fade = out > 0 ? (1 - seg(out, 0.3, 0.75)).toFixed(3) : '';
+    if (fade !== lastFade) { lastFade = fade; o.sheet.style.opacity = fade; }
     lines.forEach((l, i) => {
       const r = eio(seg(t, T.write + i * 0.13, T.write + 0.24 + i * 0.13));
       l.style.clipPath = `inset(-0.4em ${(100 - r * 100).toFixed(2)}% -0.5em -0.3em)`;

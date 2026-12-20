@@ -32,7 +32,7 @@ const faq = [
 >
   <!-- One scene: the hero, then the letter. A sticky canvas behind both holds the 3D envelope. -->
   <div class="scene" data-scene>
-    <div class="scene-gl" data-gl aria-hidden="true"></div>
+    <div class="scene-gl-track" aria-hidden="true"><div class="scene-gl" data-gl></div></div>
     <Hero />
     <section class="letter-sec" id="languages" aria-labelledby="langs-h" data-letter>
       <div class="letter-stage">
@@ -191,7 +191,9 @@ const faq = [
 
   /* the scene: a sticky canvas layer that takes no space, content on top */
   .scene { position: relative; }
-  .scene-gl { position: sticky; top: 0; height: 100svh; margin-bottom: -100svh; pointer-events: none; z-index: 0; }
+  /* the track spans the scene, so the sticky canvas stops (and scrolls away) where the scene ends */
+  .scene-gl-track { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+  .scene-gl { position: sticky; top: 0; height: 100svh; }
   .scene-gl :global(canvas) { display: block; width: 100%; height: 100%; }
 
   /* the letter: a sheet of paper. Static by default; with 3D it is pinned over the 3D letter. */
@@ -228,7 +230,7 @@ const faq = [
     .snaps :global(.snap-3) { grid-area: 2 / 3; }
     .snaps :global(.snap-4) { grid-area: 3 / 1; justify-self: end; }
   }
-  :global(html.gl-on) .letter-stage { display: block; width: auto; padding: 0; }
+  :global(html.gl-on) .letter-stage { display: block; width: auto; height: 100%; padding: 0; }
   :global(html.gl-on) .snaps { display: none; }
 
   :global(html.gl-on) .letter-sec { padding: 0; }
