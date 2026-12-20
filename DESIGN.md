@@ -41,7 +41,7 @@ rounded:
 
 The site reads like a love letter: handwritten plum headlines on lilac paper, and everything practical (questions, answers, scores, buttons) in a plain, round sans on white notes. The client chose each part from visual boards: font 12 (Dancing Script), palette 7 (Lilac & plum), and a mix of layout 2 (centred letter hero, question as a note) and layout 3 (preview of the result).
 
-There are no 3D objects, no photos in the hero and no page loader. The handwriting is the personality; the rest stays quiet.
+There are no 3D objects, no photos in the hero and no page loader. The handwriting and the motion carry the personality; the rest stays quiet.
 
 ## Colors
 
@@ -69,6 +69,15 @@ There are no 3D objects, no photos in the hero and no page loader. The handwriti
 - Question 1 is always above the fold on a laptop and a phone.
 - Content width 77.5rem with `max(5vw, 1rem)` gutters. Sections use 3.5–6.5rem vertical padding.
 
+## Motion
+
+- **Focal moment, the letter arrives** (`Hero.astro`, CSS only): envelope rises, flap opens, the Question 1 note slides out and settles at −1.5°, the envelope drops away; the headline writes in line by line. Under 1.8 s; the note works throughout.
+- **Scroll builds the result** (`scripts/home-motion.ts`, motion's `scroll()`): a pinned board where bars fill, rows re-sort into rank, then the partner's bars join. Steps on the left track the phase.
+- **Languages travel sideways**: a pinned horizontal track of tall arches; each name writes in as its arch arrives.
+- **Supporting**: `.write` headings write in left to right (clip-path on an inner span); a band of handwritten names and taglines slides with scroll; hero lines drift apart on exit; answering lifts the note away; page titles (`h1.poster-title`) write in on load site-wide.
+- Only transform, opacity and clip-path. Ease `cubic-bezier(0.16, 1, 0.3, 1)`. No loops.
+- Reduced motion or no JS: final states in normal flow, no pinning, no envelope.
+
 ## Elevation & Depth
 
 Soft plum-tinted shadows under white notes (`--shadow-card`, `--shadow-lift`). No glass except the sticky header, which blurs content scrolling underneath.
@@ -92,7 +101,8 @@ Soft plum-tinted shadows under white notes (`--shadow-card`, `--shadow-lift`). N
 ### Do:
 - Keep the handwriting big and the rest plain.
 - Show real product (questions, scores) instead of decoration.
-- Respect reduced motion: the only orchestrated motion is the hero entrance.
+- Let motion explain the product (a letter arriving, a result being built), never decorate.
+- Respect reduced motion: every motion has a finished, static state.
 
 ### Don't:
 - Set questions, answers, numbers or small labels in script.

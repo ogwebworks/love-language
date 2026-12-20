@@ -215,6 +215,11 @@
    Motion. One entrance on the hero; sections arrive with native
    scroll-driven animation where supported, and are simply there elsewhere.
    ========================================================================== */
+/* page titles across the site write themselves in, like the home headline */
+@keyframes ink-in { from { clip-path: inset(-0.35em 100% -0.45em -0.2em); } to { clip-path: inset(-0.35em -0.3em -0.45em -0.2em); } }
+@media (prefers-reduced-motion: no-preference) {
+  html.motion-ok h1.poster-title { animation: ink-in 1100ms var(--ease-out-expo) 120ms both; }
+}
 @keyframes word-rise { from { opacity: 0.01; transform: translateY(0.25em); } to { opacity: 1; transform: none; } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(2.5rem); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
