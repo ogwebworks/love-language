@@ -40,8 +40,8 @@
     ]
   },
   "keep-acts": {
-    "width": 1200,
-    "height": 1200,
+    "width": 1400,
+    "height": 1400,
     "ratio": 1,
     "widths": [
       480,
@@ -49,8 +49,8 @@
     ]
   },
   "keep-gifts": {
-    "width": 1200,
-    "height": 1200,
+    "width": 1400,
+    "height": 1400,
     "ratio": 1,
     "widths": [
       480,
@@ -67,8 +67,8 @@
     ]
   },
   "keep-time": {
-    "width": 1200,
-    "height": 1200,
+    "width": 1400,
+    "height": 1400,
     "ratio": 1,
     "widths": [
       480,
@@ -76,8 +76,8 @@
     ]
   },
   "keep-touch": {
-    "width": 1200,
-    "height": 1200,
+    "width": 1400,
+    "height": 1400,
     "ratio": 1,
     "widths": [
       480,
@@ -85,8 +85,8 @@
     ]
   },
   "keep-words": {
-    "width": 1200,
-    "height": 1200,
+    "width": 1400,
+    "height": 1400,
     "ratio": 1,
     "widths": [
       480,

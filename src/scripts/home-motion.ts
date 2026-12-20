@@ -11,6 +11,8 @@
  *   into rank, then a partner's bars join.
  * - Headings marked .write write themselves in when they come into view.
  * - The closing fan of keepsake prints deals out when it comes into view.
+ * - A paper plane (flight.ts, lazy, WebGL only) flies down the whole page
+ *   with the scroll and lands beside the closing heading.
  */
 import Lenis from 'lenis';
 import { inView, scroll } from 'motion';
@@ -122,6 +124,20 @@ function fan() {
   if (el) inView(el, () => { el.classList.add('is-open'); }, { amount: 0.5 });
 }
 
+async function flight() {
+  const land = document.querySelector<HTMLElement>('[data-land]');
+  if (!land || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+  const probe = document.createElement('canvas');
+  if (!(probe.getContext('webgl2') ?? probe.getContext('webgl'))) return;
+  try {
+    await document.fonts.load('600 30px "Dancing Script"');
+    const { startFlight } = await import('./flight');
+    startFlight({ land });
+  } catch (err) {
+    console.warn('paper plane unavailable', err);
+  }
+}
+
 if (root.classList.contains('motion-ok')) {
   const lenis = new Lenis({ autoRaf: true, anchors: true });
   letter(lenis);
@@ -129,4 +145,5 @@ if (root.classList.contains('motion-ok')) {
   story();
   headings();
   fan();
+  flight();
 }

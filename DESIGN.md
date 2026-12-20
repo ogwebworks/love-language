@@ -45,7 +45,9 @@ The site reads like a love letter: handwritten plum headlines on lilac paper, an
 
 One 3D scene: the sealed envelope, its letter and the keepsakes inside it, built in code (three.js), because a letter is what the site is about. The envelope is plum card so it stands off the lilac page; its wax seal is crimson, lit matte so it reads as wax.
 
-**Keepsakes** are the only imagery: five polaroid prints, one per language (handwritten notes for words, a pocket watch for time, a gift box for gifts, tea and a croissant for acts, two cushions for touch), plus a notebook and glasses for the research. They are studio renders of free CC0 scanned 3D models from Poly Haven (gift boxes and notes modelled in code), shot on each language's tinted paper (`public/images/keep-*.jpg`). Never photos posing as users. No page loader.
+**Keepsakes** are the main imagery: five polaroid prints, one real photo per language (a pen writing a letter for words, a couple cycling hand in hand at sunset for time, hands offering a wrapped gift for gifts, a couple cooking together for acts, hands held in the sun for touch). They are stock photos from Unsplash (Unsplash License), square-cropped (`public/images/keep-*.jpg`) and credited in the footer and on About. The research print is a studio render of CC0 Poly Haven models. Never present stock photos as users or testimonials. No page loader.
+
+**The paper plane** (`scripts/flight.ts`) is the one element that crosses the whole page: a dart folded from the letter paper (rules, handwriting, a blush heart) that flies down the page with the scroll, hugging the side margins and crossing quickly, banking into turns and bobbing while you rest. It leaves a faint dotted plum trail behind the content and lands beside the closing "Find your mix". Motion-ok and WebGL only; one small moving canvas, never full screen.
 
 ## Colors
 

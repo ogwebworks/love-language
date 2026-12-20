@@ -136,7 +136,8 @@
     accent-color: var(--color-blush);
     caret-color: var(--color-blush);
   }
-  body { min-height: 100dvh; overflow-x: clip; background: var(--bg); }
+  body { min-height: 100dvh; overflow-x: clip; } /* no body background: html paints it, so the plane's trail (z-index -1) shows behind content */
+  .flight-trail { position: absolute; top: 0; left: 0; z-index: -1; pointer-events: none; }
   /* handwritten headlines; never tracked tight, never uppercase */
   h1, h2, .font-display {
     font-family: var(--font-display);

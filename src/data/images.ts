@@ -24,21 +24,21 @@ export const IMAGES = {
   'couples-phone-compare': {
     alt: 'A couple sitting close on a sofa, comparing something on a phone screen and smiling.',
   },
-  // Keepsakes: studio renders of CC0 scanned 3D models from Poly Haven (gift boxes and notes modelled in code)
+  // Keepsakes: stock photos from Unsplash (Unsplash License), square-cropped; the research print is a studio render of CC0 Poly Haven models.
   'keep-words': {
-    alt: 'Handwritten notes reading “You make the ordinary days feel special” and “Proud of you!” resting on old postcards.',
+    alt: 'A fountain pen mid-word on a handwritten letter.',
   },
   'keep-time': {
-    alt: 'An antique brass pocket watch lying on a pale yellow backdrop.',
+    alt: 'Two people on bicycles reaching across to hold hands, silhouetted against a pink sunset.',
   },
   'keep-gifts': {
-    alt: 'A pink gift box tied with a plum ribbon bow, beside a smaller white one.',
+    alt: 'Hands holding out a small gift wrapped in brown paper and red-and-white string.',
   },
   'keep-acts': {
-    alt: 'A china teapot, sugar bowl and cup of tea, with a croissant set beside them.',
+    alt: 'A couple cooking together at the stove, one reading out the recipe.',
   },
   'keep-touch': {
-    alt: 'Two soft plum and pink chevron cushions leaning together.',
+    alt: 'Two hands reaching for each other in the sun, their shadows holding hands on the grass below.',
   },
   'keep-science': {
     alt: 'An open leather notebook with pencils, and a pair of round reading glasses resting on the page.',
