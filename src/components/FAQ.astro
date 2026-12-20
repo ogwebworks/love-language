@@ -5,6 +5,7 @@
  */
 export interface Props { items: { q: string; a: string }[]; heading?: string; id?: string; schema?: boolean }
 const { items, heading = 'Frequently asked questions', id = 'faq', schema = true } = Astro.props;
+const hasAside = Astro.slots.has('aside');
 const strip = (s: string) => s.replace(/<[^>]+>/g, '');
 const ld = {
   '@context': 'https://schema.org',
@@ -12,9 +13,12 @@ const ld = {
   mainEntity: items.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: strip(i.a) } })),
 };
 ---
-<section id={id} aria-labelledby={`${id}-h`} class="faq">
-  <h2 id={`${id}-h`} class="poster-title text-[clamp(2.2rem,1.2rem+3.4vw,4.6rem)]">{heading}</h2>
-  <div class="mt-8 divide-y divide-[var(--line)] border-y border-[var(--line)]">
+<section id={id} aria-labelledby={`${id}-h`} class:list={['faq', hasAside && 'faq-split']}>
+  <div class="faq-head">
+    <h2 id={`${id}-h`} class="poster-title text-[clamp(2.2rem,1.2rem+3.4vw,4.6rem)]">{heading}</h2>
+    {hasAside && <slot name="aside" />}
+  </div>
+  <div class="faq-list mt-8 divide-y divide-[var(--line)] border-y border-[var(--line)]">
     {items.map((i) => (
       <details class="group py-1">
         <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-lg font-medium [&::-webkit-details-marker]:hidden">
@@ -30,6 +34,12 @@ const ld = {
 </section>
 {schema && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
 <style>
+  /* with an aside: heading and aside stick on the left, questions on the right */
+  @media (min-width: 900px) {
+    .faq-split { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr); gap: 2rem clamp(2.5rem, 6vw, 6rem); align-items: start; }
+    .faq-split .faq-head { position: sticky; top: 6.5rem; }
+    .faq-split .faq-list { margin-top: 0; }
+  }
   @media (prefers-reduced-motion: no-preference) {
     details::details-content {
       block-size: 0;

@@ -39,6 +39,60 @@
       1600
     ]
   },
+  "keep-acts": {
+    "width": 1200,
+    "height": 1200,
+    "ratio": 1,
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "keep-gifts": {
+    "width": 1200,
+    "height": 1200,
+    "ratio": 1,
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "keep-science": {
+    "width": 1200,
+    "height": 1200,
+    "ratio": 1,
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "keep-time": {
+    "width": 1200,
+    "height": 1200,
+    "ratio": 1,
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "keep-touch": {
+    "width": 1200,
+    "height": 1200,
+    "ratio": 1,
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "keep-words": {
+    "width": 1200,
+    "height": 1200,
+    "ratio": 1,
+    "widths": [
+      480,
+      960
+    ]
+  },
   "quality-time-walk": {
     "width": 1600,
     "height": 2000,

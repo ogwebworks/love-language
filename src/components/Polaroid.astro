@@ -1,0 +1,32 @@
+---
+/**
+ * A keepsake print: white frame, square photo, handwritten caption.
+ * The 3D letter reads `data-snap`, `data-label` and `data-ink` to build its own copies.
+ */
+import Picture from './Picture.astro';
+import type { ImageName } from '../data/images';
+
+export interface Props {
+  name: ImageName;
+  label: string;
+  ink?: string;
+  tilt?: number; // degrees
+  sizes?: string;
+  snap?: boolean;
+  class?: string;
+}
+const { name, label, ink = '#5a2a82', tilt = 0, sizes = '(min-width: 960px) 15rem, 40vw', snap = false, class: cls = '' } = Astro.props;
+---
+<figure class:list={['polaroid', cls]} style={`--tilt:${tilt}deg`} data-snap={snap ? '' : undefined} data-label={label} data-ink={ink}>
+  <Picture name={name} sizes={sizes} class="polaroid-photo block" />
+  <figcaption class="polaroid-cap" style={`color:${ink}`}>{label}</figcaption>
+</figure>
+
+<style>
+  .polaroid {
+    margin: 0; padding: 5.5% 5.5% 0; background: #fdfcfa; border-radius: 3px; rotate: var(--tilt);
+    box-shadow: 0 1px 1px rgb(42 26 61 / 0.08), 0 22px 40px -22px rgb(59 28 88 / 0.55);
+  }
+  .polaroid-photo { aspect-ratio: 1; overflow: hidden; }
+  .polaroid-cap { padding: 0.35em 0 0.45em; text-align: center; font-family: var(--font-display); font-weight: 700; font-size: clamp(1.2rem, 0.9rem + 1vw, 1.9rem); line-height: 1.1; }
+</style>

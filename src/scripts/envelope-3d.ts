@@ -8,6 +8,10 @@
  * away; the letter opens its gate fold (two half panels) to face you and the HTML sheet
  * (the real, accessible content) is pinned exactly over it and writes in.
  *
+ * Keepsake polaroids (studio renders of the five love languages) peek
+ * out from behind the envelope in the hero and slide out from behind the
+ * letter, one per language, as its lines write in.
+ *
  * Loaded lazily from home-motion.ts, only with motion allowed and WebGL.
  */
 import * as THREE from 'three';
@@ -21,6 +25,7 @@ type Opts = {
   sheet: HTMLElement; // the HTML letter, positioned over the 3D one
   section: HTMLElement; // letter section (its height sets the scroll length)
   go?: (y: number) => void; // smooth-scroll to a page offset (Lenis), if any
+  photos?: { src: string; label: string; ink: string }[]; // the five keepsakes, in letter order
 };
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -33,14 +38,18 @@ const eout = (t: number) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
 const T = {
   lift: [0.05, 0.9], crack: [0.9, 1.3], flap: [1.22, 1.9], slide: [1.85, 2.65],
   drop: [2.4, 3.05], unfoldA: [2.62, 3.15], unfoldC: [2.88, 3.42], centre: [2.6, 3.45],
-  write: 3.45, out: [4.75, 5.35], end: 5.4,
+  write: 3.45, out: [5.0, 5.6], end: 5.65,
 } as const;
 
 // envelope + letter proportions (world units)
 const W = 2.2, H = 1.4, FD = 0.86;
-const LW = W * 0.9, LH = H * 0.86;
+const LW = W * 0.9, LH = H * 0.93;
+// polaroid (letter units): white frame, square photo, caption strip
+const PW = 0.78, PH = PW * (620 / 512);
 
 const PLUM = '#5a2a82', DEEP = '#3b1c58', PINK = '#f3c4dc';
+// the envelope is plum card so it stands off the lilac page; the wax is rose
+const CARD = '#3a1858', WAX = '#c43a72';
 
 function makeCanvas(w: number, h: number) {
   const c = document.createElement('canvas');
@@ -49,7 +58,7 @@ function makeCanvas(w: number, h: number) {
 }
 
 /** paper: base colour, soft fibres and fine grain */
-function paper(ctx: CanvasRenderingContext2D, w: number, h: number, base: string, seed = 1) {
+function paper(ctx: CanvasRenderingContext2D, w: number, h: number, base: string, seed = 1, dark = false) {
   let s = seed * 9301;
   const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
   ctx.fillStyle = base;
@@ -57,7 +66,7 @@ function paper(ctx: CanvasRenderingContext2D, w: number, h: number, base: string
   ctx.lineCap = 'round';
   for (let i = 0; i < (w * h) / 260; i++) {
     const x = rnd() * w, y = rnd() * h, l = 4 + rnd() * 14, a = rnd() * Math.PI;
-    ctx.strokeStyle = rnd() > 0.5 ? `rgba(90,60,120,${0.03 + rnd() * 0.04})` : `rgba(255,255,255,${0.25 + rnd() * 0.3})`;
+    ctx.strokeStyle = rnd() > 0.5 ? `rgba(40,16,64,${0.05 + rnd() * 0.06})` : `rgba(255,255,255,${dark ? 0.04 + rnd() * 0.06 : 0.25 + rnd() * 0.3})`;
     ctx.lineWidth = 0.6 + rnd() * 0.8;
     ctx.beginPath();
     ctx.moveTo(x, y);
@@ -82,12 +91,12 @@ function tex(c: HTMLCanvasElement, srgb = true) {
 /** the address side: "For you" in script and a postage stamp */
 function addressTexture() {
   const [c, x] = makeCanvas(1024, 652);
-  paper(x, 1024, 652, '#fdfbff', 3);
+  paper(x, 1024, 652, CARD, 3, true);
   // stamp
   const sx = 790, sy = 60, sw = 160, sh = 196;
   x.fillStyle = '#fff';
   x.fillRect(sx - 10, sy - 10, sw + 20, sh + 20);
-  x.fillStyle = '#fdfbff';
+  x.fillStyle = CARD;
   for (let i = 0; i <= 10; i++) {
     for (const [px, py] of [[sx - 10 + i * (sw + 20) / 10, sy - 10], [sx - 10 + i * (sw + 20) / 10, sy + sh + 10], [sx - 10, sy - 10 + i * (sh + 20) / 10], [sx + sw + 10, sy - 10 + i * (sh + 20) / 10]]) {
       x.beginPath(); x.arc(px!, py!, 6, 0, Math.PI * 2); x.fill();
@@ -99,20 +108,20 @@ function addressTexture() {
   x.fillText('love', sx + sw / 2, sy + 118);
   x.font = '600 22px Figtree'; x.fillText('30 questions', sx + sw / 2, sy + 168);
   // postmark: rings and waves over the stamp corner
-  x.strokeStyle = 'rgba(59,28,88,0.42)'; x.lineWidth = 3;
+  x.strokeStyle = 'rgba(243,196,220,0.5)'; x.lineWidth = 3;
   x.beginPath(); x.arc(sx - 6, sy + 150, 62, 0, Math.PI * 2); x.stroke();
   x.beginPath(); x.arc(sx - 6, sy + 150, 50, 0, Math.PI * 2); x.stroke();
-  x.font = '600 16px Figtree'; x.fillStyle = 'rgba(59,28,88,0.5)'; x.fillText('LOVE LANGUAGE LAB', sx - 6, sy + 156);
+  x.font = '600 16px Figtree'; x.fillStyle = 'rgba(243,196,220,0.6)'; x.fillText('LOVE LANGUAGE LAB', sx - 6, sy + 156);
   for (let k = 0; k < 4; k++) {
     x.beginPath();
     for (let i = 0; i <= 40; i++) { const px = sx + 60 + i * 6, py = sy + 120 + k * 16 + Math.sin(i * 0.6) * 5; i ? x.lineTo(px, py) : x.moveTo(px, py); }
     x.stroke();
   }
   // address
-  x.textAlign = 'left'; x.fillStyle = PLUM;
+  x.textAlign = 'left'; x.fillStyle = PINK;
   x.font = '700 150px "Dancing Script"';
   x.fillText('For you', 150, 420);
-  x.strokeStyle = 'rgba(90,42,130,0.25)'; x.lineWidth = 2;
+  x.strokeStyle = 'rgba(243,196,220,0.35)'; x.lineWidth = 2;
   for (let k = 0; k < 2; k++) { x.beginPath(); x.moveTo(160, 480 + k * 56); x.lineTo(700, 480 + k * 56); x.stroke(); }
   return tex(c);
 }
@@ -136,11 +145,11 @@ function linerTexture() {
 /** envelope paper for the pocket and flap, with the side folds drawn in */
 function pocketTexture() {
   const [c, x] = makeCanvas(1024, 652);
-  paper(x, 1024, 652, '#fdfbff', 5);
+  paper(x, 1024, 652, CARD, 5, true);
   // fold seams from the bottom corners to the middle
-  x.strokeStyle = 'rgba(90,60,120,0.12)'; x.lineWidth = 3;
+  x.strokeStyle = 'rgba(20,6,34,0.35)'; x.lineWidth = 3;
   x.beginPath(); x.moveTo(0, 652); x.lineTo(512, 300); x.lineTo(1024, 652); x.stroke();
-  x.strokeStyle = 'rgba(255,255,255,0.8)'; x.lineWidth = 2;
+  x.strokeStyle = 'rgba(255,255,255,0.14)'; x.lineWidth = 2;
   x.beginPath(); x.moveTo(0, 648); x.lineTo(512, 296); x.lineTo(1024, 648); x.stroke();
   return tex(c);
 }
@@ -172,6 +181,29 @@ function sealBump() {
   x.fillStyle = '#fff'; x.font = '700 250px "Dancing Script"'; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillText('L', 248, 270);
   return tex(c, false);
+}
+
+/** a polaroid: white frame with grain, the photo once it loads, a handwritten caption */
+function polaroidTexture(src: string, label: string, ink: string) {
+  const [c, x] = makeCanvas(512, 620);
+  paper(x, 512, 620, '#fdfcfa', label.length + 11);
+  x.fillStyle = '#e9e1f4'; x.fillRect(26, 26, 460, 460);
+  x.fillStyle = ink; x.font = '700 64px "Dancing Script"'; x.textAlign = 'center';
+  x.fillText(label, 256, 574);
+  const t = tex(c);
+  const img = new Image();
+  img.decoding = 'async';
+  img.onload = () => {
+    x.drawImage(img, 26, 26, 460, 460);
+    // a soft sheen across the print
+    const g = x.createLinearGradient(26, 26, 486, 486);
+    g.addColorStop(0, 'rgba(255,255,255,0.12)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,0.05)');
+    x.fillStyle = g; x.fillRect(26, 26, 460, 460);
+    x.strokeStyle = 'rgba(42,26,61,0.12)'; x.lineWidth = 2; x.strokeRect(26, 26, 460, 460);
+    t.needsUpdate = true;
+  };
+  img.src = src;
+  return t;
 }
 
 function softShadow() {
@@ -286,7 +318,7 @@ export function startEnvelope(o: Opts) {
   // wax seal at the flap tip, in two halves along a crack
   const bump = sealBump();
   const sealTex = fitUV(bump, sealR * 2.3, sealR * 2.3, 0.5, 0.5);
-  const sealMat = new THREE.MeshPhysicalMaterial({ color: '#4a1f6e', roughness: 0.3, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.3, bumpMap: sealTex, bumpScale: 2.2, transparent: true });
+  const sealMat = new THREE.MeshPhysicalMaterial({ color: WAX, roughness: 0.32, metalness: 0, clearcoat: 0.9, clearcoatRoughness: 0.3, bumpMap: sealTex, bumpScale: 2.2, transparent: true });
   const [gl, gr] = sealHalves();
   const seal = new THREE.Group();
   seal.position.set(0, H / 2 - FD + 0.07, 0.048);
@@ -294,7 +326,7 @@ export function startEnvelope(o: Opts) {
   seal.add(...halves);
   envTilt.add(seal);
 
-  const envShadow = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.35, H * 1.55), new THREE.MeshBasicMaterial({ map: shadowTex, color: DEEP, transparent: true, opacity: 0.32, depthWrite: false }));
+  const envShadow = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.35, H * 1.55), new THREE.MeshBasicMaterial({ map: shadowTex, color: DEEP, transparent: true, opacity: 0.42, depthWrite: false }));
   envShadow.position.set(0.12, -0.2, -0.45);
   envRig.add(envShadow);
 
@@ -329,6 +361,32 @@ export function startEnvelope(o: Opts) {
   const letterShadow = new THREE.Mesh(new THREE.PlaneGeometry(LW * 1.3, LH * 2.3), new THREE.MeshBasicMaterial({ map: shadowTex, color: DEEP, transparent: true, opacity: 0, depthWrite: false }));
   letterShadow.position.set(0.1, -0.16, -0.4);
   body.add(letterShadow);
+
+  // keepsakes: polaroids with a slight curl and a soft shadow of their own
+  const photos = o.photos ?? [];
+  const polaroidGeo = new THREE.PlaneGeometry(PW, PH, 10, 1);
+  {
+    const pos = polaroidGeo.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) { const k = pos.getX(i) / (PW / 2); pos.setZ(i, 0.022 * k * k); }
+    polaroidGeo.computeVertexNormals();
+  }
+  const polaroidBack = new THREE.MeshStandardMaterial({ color: '#f4f0ec', roughness: 0.85, side: THREE.BackSide });
+  const snapShadowGeo = new THREE.PlaneGeometry(PW * 1.35, PH * 1.3);
+  const makePolaroid = (map: THREE.Texture) => {
+    const g = new THREE.Group();
+    // unlit so the prints keep their true colours
+    g.add(new THREE.Mesh(polaroidGeo, new THREE.MeshBasicMaterial({ map, color: '#f3f1f5', toneMapped: false })), new THREE.Mesh(polaroidGeo, polaroidBack));
+    const sh = new THREE.Mesh(snapShadowGeo, new THREE.MeshBasicMaterial({ map: shadowTex, color: DEEP, transparent: true, opacity: 0.3, depthWrite: false }));
+    sh.position.set(0.06, -0.08, -0.05);
+    g.add(sh);
+    return g;
+  };
+  const maps = photos.map((p) => polaroidTexture(p.src, p.label, p.ink));
+  // on the letter: tucked behind it until their line is written
+  const snaps = maps.map((m) => { const g = makePolaroid(m); body.add(g); return g; });
+  // in the hero: the first three peek out from behind the envelope
+  const peeks = maps.slice(0, 3).map((m) => { const g = makePolaroid(m); g.rotation.y = Math.PI; envTilt.add(g); return g; });
+  const peekAt = [[-0.6, 0.22], [0.04, -0.05], [0.64, -0.2]] as const;
 
   // viewport in world units at z = 0
   let vw = 1, vh = 1, Vh = 1, Vw = 1;
@@ -418,6 +476,17 @@ export function startEnvelope(o: Opts) {
     // the seal cracks: a hairline opens first, then the halves fall away
     const c = seg(t, T.crack[0], T.crack[1]);
     const gap = eout(seg(c, 0, 0.28)), fall = eio(seg(c, 0.3, 1));
+    // keepsakes peeking over the envelope's top edge; they duck back down as you scroll
+    const peek = eout(seg(time, 1.0, 2.4)) * (1 - eio(seg(t, 0.02, 0.4))) * (mobile() ? 0.55 : 1);
+    peeks.forEach((g, i) => {
+      const [x, r] = peekAt[i]!;
+      const s = 0.74;
+      g.visible = peek > 0.002 && L < 0.45;
+      g.scale.setScalar(s);
+      g.position.set(x, H / 2 - (PH * s) / 2 - 0.03 + peek * PH * s * (0.5 - i * 0.04), 0.07 + i * 0.012);
+      g.rotation.z = r * (0.4 + 0.6 * peek);
+    });
+
     halves.forEach((h, i) => {
       const d = i ? 1 : -1;
       h.position.set(d * (gap * 0.018 + fall * 0.42), -fall * fall * 1.5, fall * 0.25);
@@ -432,10 +501,11 @@ export function startEnvelope(o: Opts) {
     // the letter follows the envelope (without its drop), slides out, then comes to you
     const slide = eio(seg(t, T.slide[0], T.slide[1]));
     const u = eio(seg(t, T.centre[0], T.centre[1]));
-    const fs = Math.min((0.82 * Vh) / (2 * LH), (0.9 * Vw) / LW);
+    const wide = Vw / Vh > 0.95;
+    const fs = wide ? Math.min((0.82 * Vh) / (2 * LH), (0.44 * Vw) / LW) : Math.min((0.84 * Vh) / (2 * LH), (0.92 * Vw) / LW);
     // at the end the letter is sent on, up and out of view
     const out = eio(seg(t, T.out[0], T.out[1]));
-    letterRig.position.set(lerp(px, 0, u), lerp(py, -0.015 * Vh, u) + out * Vh * 1.15, 0);
+    letterRig.position.set(lerp(px, 0, u), lerp(py, (wide ? -0.045 : -0.02) * Vh, u) + out * Vh * 1.15, 0);
     letterRig.scale.setScalar(lerp(ps, fs, u));
     letterTilt.rotation.set(lerp(rx, 0, u) - out * 0.25, lerp(ry, 0, u), lerp(rz, 0, u) + out * 0.12);
     body.position.set(0, lerp(-0.04 + slide * LH * 1.08, 0, u), lerp(0.016, 0, u));
@@ -444,6 +514,32 @@ export function startEnvelope(o: Opts) {
     // hidden while its back would show through the envelope's address side
     letterRig.visible = L > 0.55;
     (letterShadow.material as THREE.MeshBasicMaterial).opacity = 0.3 * u;
+
+    // each keepsake slides out from behind the letter as its line is written
+    if (snaps.length) {
+      const side = (Vw / fs - LW) / 2, m = (Vh / fs - 2 * LH) / 2;
+      const cs = wide ? clamp((side - 0.1) / (PW * 0.92), 0.5, 1.05) : clamp((m * 1.25) / PH, 0.42, 0.78);
+      snaps.forEach((g, k) => {
+        let x: number, y: number, r: number;
+        if (wide) {
+          const left = k % 2 === 0;
+          x = (left ? -1 : 1) * (LW / 2 + Math.max(side * 0.4, PW * cs * 0.46)) + [0.02, 0.04, -0.12, 0.02, 0.06][k]!;
+          y = [0.96, 0.52, 0, -0.6, -0.96][k]!;
+          r = [-0.1, 0.08, 0.06, -0.07, -0.05][k]!;
+        } else {
+          const topRow = k < 2;
+          x = topRow ? [-0.5, 0.52][k]! : [-0.62, 0.02, 0.64][k - 2]!;
+          y = (topRow ? 1 : -1) * (LH + m * 0.42);
+          r = [-0.12, 0.1, 0.08, -0.05, -0.1][k]!;
+        }
+        const st = T.write + (2 + k) * 0.13;
+        const e = eio(seg(t, st - 0.1, st + 0.4));
+        g.visible = letterRig.visible && t > T.slide[0] && e > 0;
+        g.position.set(lerp(0.04 * (k - 2), x * (1 + out * 0.25), e), lerp(0.06 * (k - 2), y, e), -0.06 + k * 0.006);
+        g.rotation.z = lerp(r * 0.4, r, e) + Math.sin(e * Math.PI) * 0.12 * (k % 2 ? -1 : 1);
+        g.scale.setScalar(lerp(0.85, cs, e));
+      });
+    }
 
     renderer.render(scene, camera);
 

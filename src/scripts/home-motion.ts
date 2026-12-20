@@ -10,6 +10,7 @@
  * - Story: a pinned board that scrolling builds: bars fill, rows re-sort
  *   into rank, then a partner's bars join.
  * - Headings marked .write write themselves in when they come into view.
+ * - The closing fan of keepsake prints deals out when it comes into view.
  */
 import Lenis from 'lenis';
 import { inView, scroll } from 'motion';
@@ -90,8 +91,14 @@ async function letter(lenis?: Lenis) {
   try {
     // the envelope's handwriting is drawn into textures, so the fonts must be ready
     await Promise.all([document.fonts.load('700 100px "Dancing Script"'), document.fonts.load('600 20px Figtree')]);
+    // the keepsake photos come from the static polaroids (already sized and path-correct)
+    const photos = [...section.querySelectorAll<HTMLElement>('[data-snap]')].map((f) => ({
+      src: f.querySelector('img')?.src ?? '',
+      label: f.dataset.label ?? '',
+      ink: f.dataset.ink ?? '#5a2a82',
+    })).filter((p) => p.src);
     const { startEnvelope } = await import('./envelope-3d');
-    startEnvelope({ scene, host, slot, pin, sheet, section, go: lenis ? (y) => lenis.scrollTo(y, { duration: 1.6 }) : undefined });
+    startEnvelope({ scene, host, slot, pin, sheet, section, photos, go: lenis ? (y) => lenis.scrollTo(y, { duration: 1.6 }) : undefined });
   } catch (err) {
     console.warn('3D letter unavailable', err);
     root.classList.remove('gl-try');
@@ -110,10 +117,16 @@ function headings() {
   });
 }
 
+function fan() {
+  const el = document.querySelector<HTMLElement>('[data-fan]');
+  if (el) inView(el, () => { el.classList.add('is-open'); }, { amount: 0.5 });
+}
+
 if (root.classList.contains('motion-ok')) {
   const lenis = new Lenis({ autoRaf: true, anchors: true });
   letter(lenis);
   hero();
   story();
   headings();
+  fan();
 }
