@@ -1,45 +1,31 @@
 /**
- * Key art for the poster series: one real object per love language (CC0,
- * from Poly Haven and the Khronos sample models; see public/models/CREDITS.md),
- * floating in a golden-hour sky with no floor or shadow, among code-modelled
- * white doves (lib/doves.ts).
+ * The keepsake cabinet: one real object per love language (CC0, from Poly
+ * Haven and the Khronos sample models; see public/models/CREDITS.md), each
+ * standing in its own niche under its own lamp.
  *
- * The canvas is transparent: the sky is CSS behind it, and poster titles sit
- * between the two, so each object passes through its own title.
- *
- * Home mode: the objects hang in one vertical column, top to bottom, in the
- * same order as the page. Scrolling lowers the camera down the column:
- * setProgress(0 → 6) runs from the hero (flowers, at the top) through
- * words … touch, then drops below the last one. Each object turns as the
- * camera passes it, so the scroll visibly drives the scene.
- * Single mode: one object on a slow turntable, for guide pages.
+ * One WebGL canvas draws every object on the page. Each object is tied to a
+ * DOM element (a "slot", usually an arched niche); every frame the object is
+ * rendered into that element's rectangle with its own camera and lights, so
+ * the 3D follows the layout at any size. A slot's lamp can be dimmed or lit
+ * (setLit), objects turn slowly while lit, lean towards the pointer, and turn
+ * as their slot travels up the screen.
  */
 import { isPreview } from './url';
 import {
-  ACESFilmicToneMapping, Box3, Color, DirectionalLight, Group, HemisphereLight, MathUtils,
-  Mesh, PerspectiveCamera, PMREMGenerator, Scene, SpotLight, SRGBColorSpace,
-  Vector3, WebGLRenderer, type Material, type Object3D,
+  ACESFilmicToneMapping, Box3, DirectionalLight, Group, HemisphereLight, MathUtils,
+  Mesh, PerspectiveCamera, PMREMGenerator, Scene, Sphere, SpotLight, SRGBColorSpace, Vector3,
+  WebGLRenderer, type Material, type Object3D, type Texture,
 } from 'three';
-import { createDoves } from './doves';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 export type LangId = 'words' | 'time' | 'gifts' | 'acts' | 'touch';
 export const ORDER: LangId[] = ['words', 'time', 'gifts', 'acts', 'touch'];
 const LAMP: Record<LangId, number> = { words: 0xf2473b, time: 0xf6b800, gifts: 0xec5aa0, acts: 0x16a86e, touch: 0xa98be6 };
-/** largest dimension of each object, in scene units */
-const SIZE: Record<LangId, number> = { words: 1.75, time: 1.15, gifts: 1.35, acts: 1.7, touch: 1.9 };
-/** each object faces the camera a little differently */
-const TURN: Record<LangId, number> = { words: -0.3, time: 0, gifts: 0.4, acts: 0.35, touch: -0.2 };
-/** vertical distance between objects in the column */
-const DROP = 3.4;
-/** wide, low objects come closer so each one fills its poster */
-const ZOOM: Record<LangId, number> = { words: 0.95, time: 1, gifts: 1, acts: 0.6, touch: 0.8 };
-// With no floor, each object is lifted into the lower half of its title
-const LIFT: Record<LangId, number> = { words: 0.22, time: 0.02, gifts: 0.05, acts: 0.4, touch: 0.25 };
-
-interface Shot { pos: Vector3; target: Vector3; ay: number }
-export interface StageOptions { base: string; only?: LangId; reduced?: boolean; onModel?: (loaded: number, total: number) => void }
+/** how each object faces the viewer at rest */
+const TURN: Record<LangId, number> = { words: -0.35, time: 0, gifts: 0.3, acts: 0.5, touch: -0.25 };
+/** framing: >1 brings the camera closer */
+const ZOOM: Record<LangId, number> = { words: 1.3, time: 1.4, gifts: 1.25, acts: 1.45, touch: 1.3 };
 
 /** Transmission needs an opaque scene behind it; on a transparent canvas, glass becomes see-through instead. */
 function clearGlass(root: Object3D) {
@@ -51,7 +37,7 @@ function clearGlass(root: Object3D) {
       if (mm.transmission && mm.transmission > 0) {
         mm.transmission = 0;
         mm.transparent = true;
-        mm.opacity = 0.42;
+        mm.opacity = 0.5;
         mm.depthWrite = false;
         mm.needsUpdate = true;
       }
@@ -86,60 +72,39 @@ async function loadPreview(loader: GLTFLoader, dir: string, id: string) {
   return loader.parseAsync(glb.buffer, dir);
 }
 
-export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
-  const single = Boolean(opts.only);
-  // Home: the hero's flowers sit at the top of the column, then the five posters in page order
-  const slots: LangId[] = opts.only ? [opts.only] : ['gifts', ...ORDER];
-  const mobile = () => canvas.clientWidth / Math.max(1, canvas.clientHeight) < 0.85;
+export interface CabinetOptions { base: string; reduced?: boolean }
+export interface SlotOptions {
+  /** 0 = lamp off (a faint glow), 1 = lamp fully on */
+  lit?: number;
+  /** turn the object as its slot crosses the screen */
+  scrollTurn?: boolean;
+  onReady?: () => void;
+}
 
+interface Slot {
+  el: HTMLElement; id: LangId; scene: Scene; camera: PerspectiveCamera; holder: Group;
+  lamp: SpotLight; rim: SpotLight; fill: HemisphereLight; key: DirectionalLight;
+  lit: number; litTarget: number; appear: number; ready: boolean; scrollTurn: boolean;
+  px: number; py: number; tx: number; ty: number; spin: number; visible: boolean;
+}
+
+export function createCabinet(canvas: HTMLCanvasElement, opts: CabinetOptions) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
+  renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = SRGBColorSpace;
+  renderer.autoClear = false;
 
-  const scene = new Scene();
   const pmrem = new PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.8;
+  const env: Texture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-  const camera = new PerspectiveCamera(28, 1, 0.1, 120);
-
-  // Golden hour: cobalt sky light from above, a low warm sun in front and to
-  // the right, and a hot back light from below where the sun sits in the painting
-  scene.add(new HemisphereLight(0x8fb4ff, 0xffb46b, 1.05));
-  const sun = new DirectionalLight(0xffd6a0, 2.6);
-  const glow = new DirectionalLight(0xffa04a, 2.2);
-  scene.add(sun, sun.target, glow, glow.target);
-  scene.add(camera);
-  const doves = single || opts.reduced ? null : createDoves(camera, mobile() ? 4 : 7);
-
-  const holders: Group[] = [];
-  const slotY = (i: number) => -i * DROP;
-  let dirty = true, active = true;
-
-  slots.forEach((id, i) => {
-    const s = SIZE[id];
-    const holder = new Group();
-    holder.position.set(0, slotY(i) + LIFT[id] * s, 0);
-    holder.rotation.y = TURN[id];
-    scene.add(holder);
-    holders.push(holder);
-    // a soft rim in the language's colour, from behind
-    const rim = new SpotLight(LAMP[id], 32, 9, 0.6, 0.6, 1.3);
-    rim.position.set(1.6, slotY(i) + 2.6, -3);
-    rim.target = holder;
-    scene.add(rim);
-  });
-
-  // Models load top-down; a model used twice (the hero's flowers) is cloned
   const loader = new GLTFLoader();
   // The site's models are meshopt-compressed, which needs WebAssembly. Previews ship
   // them decoded, because artifact hosts block WebAssembly, so they skip the decoder.
   const decoder = isPreview()
     ? Promise.resolve()
     : import('three/examples/jsm/libs/meshopt_decoder.module.js').then(({ MeshoptDecoder }) => { loader.setMeshoptDecoder(MeshoptDecoder); });
-  const appear: { obj: Object3D; t: number }[] = [];
   const cache = new Map<LangId, Promise<Object3D>>();
   const load = (id: LangId) => {
     if (!cache.has(id)) {
@@ -148,12 +113,12 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
         // the journals lie flat on a desk; tip them up so the open pages face the viewer
         if (id === 'words') root.rotation.x = 1.05;
         clearGlass(root);
+        // every object is scaled to the same bounding sphere and centred
         const box = new Box3().setFromObject(root);
-        const size = box.getSize(new Vector3());
-        root.scale.multiplyScalar(SIZE[id] / Math.max(size.x, size.y, size.z));
+        const sphere = box.getBoundingSphere(new Sphere());
+        root.scale.multiplyScalar(1 / (sphere.radius || 1));
         box.setFromObject(root);
-        const c = box.getCenter(new Vector3());
-        root.position.sub(new Vector3(c.x, box.min.y, c.z));
+        root.position.sub(box.getCenter(new Vector3()));
         const wrap = new Group();
         wrap.add(root);
         return wrap;
@@ -161,89 +126,63 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
     }
     return cache.get(id)!;
   };
-  (async () => {
-    let n = 0;
-    const used = new Set<LangId>();
-    for (let i = 0; i < slots.length; i++) {
-      const id = slots[i]!;
-      try {
-        const base = await load(id);
-        const obj = used.has(id) ? base.clone(true) : base;
-        used.add(id);
-        obj.scale.setScalar(opts.reduced ? 1 : 0.001);
-        holders[i]!.add(obj);
-        appear.push({ obj, t: 0 });
-      } catch {
-        /* a missing model leaves its poster without key art */
-      }
-      opts.onModel?.(++n, slots.length);
-      dirty = true;
-    }
-  })();
 
-  // One frontal shot per slot; ay = where the object's centre sits on screen (0 top, 1 bottom)
-  const frame = (i: number, ay: number, far = 1): Shot => {
-    const id = slots[i]!;
-    const s = SIZE[id];
-    const y = slotY(i);
-    const dist = ((mobile() ? 3.9 : 3.3) * s + 0.9) * (single ? Math.max(ZOOM[id], 0.9) : ZOOM[id]) * far;
-    return { pos: new Vector3(-0.25 * s, y + s * 0.55 + dist * 0.2, dist), target: new Vector3(0, y + s * 0.42, 0), ay };
+  const slots: Slot[] = [];
+  const used = new Set<LangId>();
+  let dirty = true;
+
+  const register = (el: HTMLElement, id: LangId, so: SlotOptions = {}) => {
+    const scene = new Scene();
+    scene.environment = env;
+    scene.environmentIntensity = 0.5;
+    const camera = new PerspectiveCamera(30, 1, 0.1, 50);
+    const holder = new Group();
+    holder.rotation.y = TURN[id];
+    scene.add(holder);
+    // the niche lamp: a warm spot from above and in front
+    const lamp = new SpotLight(0xfff6ec, 0, 12, 0.55, 0.85, 1.2);
+    lamp.position.set(0.4, 3.4, 2.2);
+    lamp.target = holder;
+    // a coloured rim from behind, the language's own light
+    const rim = new SpotLight(LAMP[id], 0, 9, 0.7, 0.7, 1.3);
+    rim.position.set(-1.6, 1.6, -2.6);
+    rim.target = holder;
+    // the lavender room bounces soft violet back up; the key gives form
+    const fill = new HemisphereLight(0xffffff, 0xc9c0ff, 0.6);
+    const key = new DirectionalLight(0xffffff, 0.6);
+    key.position.set(2.5, 2, 3);
+    scene.add(lamp, rim, fill, key);
+    const lit = so.lit ?? 1;
+    const s: Slot = { el, id, scene, camera, holder, lamp, rim, fill, key, lit: opts.reduced ? lit : 0, litTarget: lit, appear: 0, ready: false, scrollTurn: Boolean(so.scrollTurn), px: 0, py: 0, tx: 0, ty: 0, spin: 0, visible: false };
+    slots.push(s);
+    load(id).then((base) => {
+      const obj = used.has(id) ? base.clone(true) : base;
+      used.add(id);
+      holder.add(obj);
+      s.ready = true;
+      if (opts.reduced) s.appear = 1;
+      so.onReady?.();
+      dirty = true;
+    }).catch(() => { /* a missing model leaves its niche empty */ });
+    return {
+      setLit(v: number) { s.litTarget = v; dirty = true; },
+      setPointer(nx: number, ny: number) { if (!opts.reduced) { s.tx = nx; s.ty = ny; dirty = true; } },
+    };
   };
-  const shots = (): Shot[] => {
-    const m = mobile();
-    if (single) return [frame(0, 0.55)];
-    const hero = m ? frame(0, 0.47, 1.35) : frame(0, 0.5);
-    const steps = ORDER.map((_, k) => frame(k + 1, m ? 0.42 : 0.5));
-    const last = steps[steps.length - 1]!;
-    // keep falling past the last object, pulling back as the page takes over
-    const down = new Vector3(0, -DROP * 0.8, 0);
-    const exit: Shot = { pos: last.pos.clone().add(down).add(new Vector3(0, 0, 3)), target: last.target.clone().add(down), ay: 0.5 };
-    return [hero, ...steps, exit];
-  };
-  let SHOTS = shots();
 
   let w = 0, h = 0;
   const resize = () => {
     w = canvas.clientWidth; h = canvas.clientHeight;
     if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, mobile() ? 1.5 : 1.75));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, w < 700 ? 1.6 : 1.75));
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.fov = mobile() ? 34 : 28;
-    doves?.resize(camera.fov, camera.aspect);
-    SHOTS = shots();
     dirty = true;
   };
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
   resize();
 
-  let target = 0, cur = 0, raf = 0, last = performance.now();
-  const px = { x: 0, y: 0, tx: 0, ty: 0 };
-  const pos = new Vector3(), look = new Vector3();
-  const ease = (t: number) => t * t * (3 - 2 * t);
-
-  const apply = () => {
-    const n = SHOTS.length - 1;
-    const p = MathUtils.clamp(cur, 0, n);
-    const k = Math.min(Math.max(0, n - 1), Math.floor(p));
-    const t = n === 0 ? 0 : ease(MathUtils.clamp(p - k, 0, 1));
-    const a = SHOTS[k]!, b = SHOTS[Math.min(n, k + 1)]!;
-    pos.lerpVectors(a.pos, b.pos, t);
-    look.lerpVectors(a.target, b.target, t);
-    pos.x += px.x * 0.4; pos.y += px.y * 0.25;
-    camera.position.copy(pos);
-    camera.lookAt(look);
-    // the sun travels with the camera, so every object gets the same daylight
-    sun.position.set(look.x + 5, look.y + 2.5, look.z + 6);
-    sun.target.position.copy(look);
-    glow.position.set(look.x - 2, look.y - 4, look.z - 6);
-    glow.target.position.copy(look);
-    const ay = MathUtils.lerp(a.ay, b.ay, t);
-    camera.setViewOffset(w, h, 0, (0.5 - ay) * h, w, h);
-    camera.updateProjectionMatrix();
-  };
-
+  let raf = 0, last = performance.now(), active = true, drew = false;
   const tick = (now: number) => {
     raf = requestAnimationFrame(tick);
     const dt = Math.min(0.05, (now - last) / 1000);
@@ -251,36 +190,76 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
     if (!active || document.hidden) return;
     if (canvas.clientWidth !== w || canvas.clientHeight !== h) resize();
     if (!w) return;
-    const before = cur;
-    cur = opts.reduced ? target : cur + (target - cur) * (1 - Math.exp(-dt * 4.5));
-    px.x += (px.tx - px.x) * (1 - Math.exp(-dt * 3));
-    px.y += (px.ty - px.y) * (1 - Math.exp(-dt * 3));
-    let moving = Math.abs(cur - before) > 1e-5 || Math.abs(px.tx - px.x) > 1e-4 || Math.abs(px.ty - px.y) > 1e-4;
-    for (const a of appear) {
-      if (a.t < 1) { a.t = Math.min(1, a.t + dt * 1.4); a.obj.scale.setScalar(Math.max(0.001, 1 - Math.pow(1 - a.t, 3))); moving = true; }
+    const cr = canvas.getBoundingClientRect();
+    const t = now / 1000;
+    let any = false;
+    for (const s of slots) {
+      const r = s.el.getBoundingClientRect();
+      const x = r.left - cr.left, y = r.top - cr.top;
+      s.visible = s.ready && r.width > 4 && r.height > 4 && y < h && y + r.height > 0 && x < w && x + r.width > 0;
+      if (!s.visible) continue;
+      any = true;
+      const k = opts.reduced ? 1 : 1 - Math.exp(-dt * 3.2);
+      s.lit += (s.litTarget - s.lit) * k;
+      s.appear = Math.min(1, s.appear + dt * 1.2);
+      s.px += (s.tx - s.px) * (1 - Math.exp(-dt * 4));
+      s.py += (s.ty - s.py) * (1 - Math.exp(-dt * 4));
+      // lit objects turn slowly on their shelf; dark ones barely breathe
+      if (!opts.reduced) s.spin += dt * (0.05 + s.lit * 0.3);
+      const pass = s.scrollTurn ? MathUtils.clamp((y + r.height / 2 - h / 2) / h, -1, 1) : 0;
+      s.holder.rotation.y = TURN[s.id] + s.spin + pass * 0.9 + s.px * 0.6;
+      s.holder.rotation.x = -s.py * 0.25 + pass * 0.12;
+      const e = 1 - Math.pow(1 - s.appear, 3);
+      s.holder.scale.setScalar(Math.max(0.001, opts.reduced ? 1 : 0.6 + 0.4 * e));
+      s.holder.position.y = opts.reduced ? 0 : (1 - e) * -0.4 + Math.sin(t * 0.9 + s.spin) * 0.015;
+      const L = s.lit;
+      s.lamp.intensity = 8 + L * 50;
+      s.rim.intensity = 6 + L * 26;
+      s.fill.intensity = 0.7 + L * 0.5;
+      s.key.intensity = 0.6 + L * 1.1;
+      s.scene.environmentIntensity = 0.45 + L * 0.45;
+      // fit the unit sphere inside the slot, whatever its shape
+      const aspect = r.width / r.height;
+      s.camera.aspect = aspect;
+      const vf = MathUtils.degToRad(s.camera.fov);
+      const hf = 2 * Math.atan(Math.tan(vf / 2) * aspect);
+      const d = (1.08 / Math.sin(Math.min(vf, hf) / 2)) / ZOOM[s.id];
+      // aim above the object so it sits low in the niche, near the shelf
+      const lift = Math.max(0, 1 / aspect - 1) * 0.55 + 0.12;
+      s.camera.position.set(0, d * 0.14 + lift, d);
+      s.camera.lookAt(0, lift, 0);
+      s.camera.updateProjectionMatrix();
     }
-    if (!opts.reduced) {
-      const t = now / 1000;
-      holders.forEach((hd, i) => {
-        const id = slots[i]!;
-        // scroll turns each object as the camera passes it: in from one side, out the other
-        const pass = single ? 0 : MathUtils.clamp(cur - i, -1.2, 1.2);
-        hd.rotation.y = TURN[id] + pass * 1.3 + Math.sin(t * 0.35 + i) * 0.22;
-        hd.rotation.x = pass * 0.25;
-        hd.position.y = slotY(i) + (LIFT[id] + Math.sin(t * 0.8 + i * 1.7) * 0.04) * SIZE[id];
-      });
-      doves?.update(dt, t, (cur - before) * DROP * 0.5);
-      moving = true;
+    // when every slot has left the screen, wipe the last frame once
+    if (!any) {
+      if (drew) { renderer.setScissorTest(false); renderer.clear(); drew = false; }
+      return;
     }
-    if (moving || dirty) { apply(); renderer.render(scene, camera); dirty = false; }
+    drew = true;
+    renderer.setScissorTest(false);
+    renderer.clear();
+    renderer.setScissorTest(true);
+    for (const s of slots) {
+      if (!s.visible) continue;
+      const r = s.el.getBoundingClientRect();
+      const x = r.left - cr.left, y = r.top - cr.top;
+      const yy = h - (y + r.height);
+      renderer.setViewport(x, yy, r.width, r.height);
+      renderer.setScissor(x, yy, r.width, r.height);
+      renderer.render(s.scene, s.camera);
+    }
+    dirty = false;
   };
   raf = requestAnimationFrame(tick);
 
   return {
-    setProgress(p: number) { target = p; },
-    setPointer(nx: number, ny: number) { if (!opts.reduced) { px.tx = nx; px.ty = ny; } },
-    setActive(on: boolean) { if (on && !active) dirty = true; active = on; },
-    dispose() { cancelAnimationFrame(raf); doves?.dispose(); ro.disconnect(); renderer.dispose(); pmrem.dispose(); },
+    register,
+    setActive(on: boolean) {
+      if (on && !active) dirty = true;
+      if (!on && active) { renderer.setScissorTest(false); renderer.clear(); drew = false; }
+      active = on;
+    },
+    dispose() { cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose(); pmrem.dispose(); },
   };
 }
 

@@ -1,10 +1,11 @@
 ---
 /**
- * The poster series: one full screen per love language. Each poster has an
- * enormous title (decorative; the real heading is in the billing block), the
- * 3D object standing in front of it (fixed stage canvas, pages/index.astro),
- * and a billing block of small copy. Without WebGL the text still reads.
+ * The five chapters, one per love language. Each has a tall niche with its
+ * object turning under the lamp as the chapter passes (lib/stage.ts), the
+ * language's name set huge and faint on the wall behind it, and the copy
+ * beside it. Without WebGL the niches stay empty and the text still reads.
  */
+import Niche from './Niche.astro';
 import { LANGUAGE_LIST } from '../data/languages';
 const objects: Record<string, string> = {
   words: 'A worn journal. Notes you can keep and read again on a bad day.',
@@ -13,88 +14,75 @@ const objects: Record<string, string> = {
   acts: 'Tea, already poured. The chore done before you had to ask.',
   touch: 'Two cushions, side by side. Closeness says it without words.',
 };
-const pair: Record<string, [string, string]> = {
-  words: ['Words', 'of affirmation'],
-  time: ['Quality', 'time'],
-  gifts: ['Receiving', 'gifts'],
-  acts: ['Acts', 'of service'],
-  touch: ['Physical', 'touch'],
-};
 ---
 <section class="story" id="languages" aria-labelledby="story-h">
   <div class="container-page story-intro">
-    <h2 id="story-h" class="story-h reveal"><span class="t-serif">Five ways people</span><span class="t-sans">feel loved</span></h2>
+    <h2 id="story-h" class="story-h reveal"><span class="d-roman">Five ways</span><span class="d-italic">people feel loved.</span></h2>
     <p class="reveal">Most people value all five. Your result shows the order they come in for you, and whether you give love the way you like to receive it.</p>
   </div>
-  {LANGUAGE_LIST.map((l) => {
-    const [top, bottom] = pair[l.id]!;
-    const titles = (<><span class="t-serif step-serif">{top}</span><span class="t-sans step-sans" style={`--n:${bottom.length}`}>{bottom}</span></>);
+  {LANGUAGE_LIST.map((l, i) => {
     return (
-    <article class="step" id={`lang-${l.id}`} data-stage-step aria-labelledby={`step-${l.id}`} style={`--lamp:${l.color}`}>
-      <div class="title-pair step-titles" aria-hidden="true">
-        <p class="step-title">{titles}</p>
-        <p class="step-title title-ghost">{titles}</p>
-      </div>
-      <div class="container-page">
-        <div class="glass step-bill">
-          <div>
-            <h3 id={`step-${l.id}`} class="step-name"><i class="lamp"></i>{l.name}</h3>
-            <p class="step-tag">{l.tagline}</p>
+      <article class:list={['chap', i % 2 === 1 && 'chap-flip']} id={`lang-${l.id}`} data-stage-step aria-labelledby={`step-${l.id}`} style={`--lamp:${l.color}`}>
+        <div class="container-page chap-grid">
+          <div class="chap-art">
+            <p class="chap-word" aria-hidden="true">{l.short}</p>
+            <Niche id={l.id} color={l.color} lit={0.2} class="chap-niche" />
           </div>
-          <p class="step-body">{l.summary}</p>
-          <div>
-            <p class="step-object">{objects[l.id]}</p>
-            <a href={`/${l.slug}/`} class="step-link">Read the guide to {l.short.toLowerCase()}</a>
+          <div class="chap-copy">
+            <h3 id={`step-${l.id}`} class="chap-title"><span class="d-roman">{l.name}</span><span class="d-italic">{l.tagline}</span></h3>
+            <p class="chap-body">{l.summary}</p>
+            <p class="chap-tips-h">If this is your partner’s</p>
+            <ul class="chap-tips">
+              {l.tipsForPartner.slice(0, 2).map((t) => <li>{t}</li>)}
+            </ul>
+            <p class="chap-obj">{objects[l.id]}</p>
+            <a href={`/${l.slug}/`} class="btn btn-ghost chap-link">Read the guide to {l.short.toLowerCase()}</a>
           </div>
         </div>
-      </div>
-    </article>
-  );})}
+      </article>
+    );
+  })}
 </section>
 
 <style>
-  .story { position: relative; }
-  .story-intro { position: relative; z-index: 3; min-height: 80svh; display: grid; place-content: center; text-align: center; justify-items: center; }
-  .story-h .t-serif { font-size: clamp(2.2rem, 1rem + 5vw, 5.6rem); }
-  .story-h .t-sans { font-size: clamp(3rem, 1rem + 9vw, 10rem); margin-top: 0.05em; }
-  .story-intro p { margin-top: 1.5rem; max-width: 32rem; font-size: var(--text-lead); color: var(--muted); }
-  .step { position: relative; overflow-x: clip; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding-block: 8svh 5svh; }
-  .step-title { margin: 0; text-align: center; color: var(--title); }
-  .step-serif { font-size: clamp(2.6rem, 1rem + 7vw, min(8rem, 14svh)); }
-  /* each sans line fills the width, however long the words */
-  .step-sans { font-size: min(calc(92vw / (var(--n) * 0.8)), 26svh); white-space: nowrap; margin-top: 0.04em; }
-  @media (max-width: 767px) { .step { padding-top: 4svh; } }
-  .step-bill { position: relative; z-index: 3; display: grid; gap: 0.9rem 2.5rem; padding: clamp(1.1rem, 2.4vw, 1.75rem) clamp(1.1rem, 3vw, 2.25rem); }
-  @media (min-width: 900px) { .step-bill { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; } }
-  .step-name { display: flex; align-items: center; gap: 0.6rem; font-family: var(--font-serif); font-weight: 400; font-size: 1.55rem; line-height: 1.1; }
-  .lamp { flex: none; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 14px 2px var(--lamp); }
-  .step-tag { margin-top: 0.4rem; color: var(--muted); }
-  .step-body { line-height: 1.6; }
-  .step-object { color: var(--muted); font-size: 0.95rem; }
-  .step-link { display: inline-block; margin-top: 0.7rem; color: var(--ink); text-decoration: underline; text-decoration-color: var(--color-gold); text-underline-offset: 0.3em; font-weight: 600; }
-  .step-link:hover { text-decoration-thickness: 2px; }
+  .story { position: relative; margin-top: clamp(5rem, 12vw, 9rem); }
+  .story-intro { display: grid; justify-items: center; text-align: center; padding-bottom: clamp(2rem, 6vw, 5rem); }
+  .story-h { font-size: clamp(2.6rem, 1rem + 6vw, 6.5rem); }
+  .story-h .d-italic { color: var(--color-blush); }
+  .story-intro p { margin-top: 1.4rem; max-width: 32rem; font-size: var(--text-lead); color: var(--muted); }
+
+  .chap { position: relative; padding-block: clamp(3rem, 9vw, 7rem); overflow-x: clip; }
+  .chap-grid { display: grid; gap: 2.5rem 5rem; align-items: center; }
+  @media (min-width: 900px) {
+    .chap-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .chap-flip .chap-art { order: 2; }
+  }
+  .chap-art { position: relative; display: grid; place-items: center; }
+  /* the name, huge and faint on the wall behind the niche */
+  .chap-word { position: absolute; z-index: 0; left: 50%; top: 50%; translate: -50% -50%; margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(7rem, 26vw, 24rem); line-height: 0.8; letter-spacing: -0.06em; white-space: nowrap; color: rgb(255 255 255 / 0.75); pointer-events: none; user-select: none; }
+  .chap-art :global(.chap-niche) { position: relative; z-index: 1; width: min(78%, 26rem); max-height: 78svh; }
+  @media (min-width: 900px) { .chap-art :global(.chap-niche) { width: min(100%, 26rem); } }
+  .chap-copy { position: relative; z-index: 3; }
+  .chap-title { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(2.6rem, 1.2rem + 4vw, 5rem); color: var(--title); }
+  .chap-title .d-roman { position: relative; padding-left: 0; }
+  .chap-title .d-italic { margin-top: 0.08em; font-size: 0.62em; line-height: 1.05; }
+  .chap-title .d-italic { color: var(--color-blush); }
+  .chap-body { margin-top: 1.5rem; max-width: 34rem; font-size: var(--text-lead); line-height: 1.6; }
+  .chap-tips-h { margin-top: 1.75rem; font-size: 0.9rem; font-weight: 600; }
+  .chap-tips { margin-top: 0.75rem; max-width: 34rem; display: grid; gap: 0.75rem; }
+  .chap-tips li { position: relative; padding-left: 1.4rem; color: var(--muted); line-height: 1.55; }
+  .chap-tips li::before { content: ''; position: absolute; left: 0; top: 0.65em; width: 0.6rem; height: 1px; background: var(--color-blush); }
+  .chap-obj { margin-top: 1.5rem; font-size: 1rem; color: var(--muted); max-width: 30rem; }
+  .chap-link { margin-top: 1.75rem; }
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      /* The title pair breathes with the scroll: the serif line comes out of a
-         blur and the sans line widens to full weight while the object is on
-         screen, then both let go on the way out. Both copies share a timeline. */
-      .step-serif { animation: serif-breathe linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
-      .step-sans { animation: sans-breathe linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
-      .step-bill { animation: bill-up linear both; animation-timeline: view(); animation-range: entry 5% cover 40%; }
+      .chap-word { animation: word-drift linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+      .chap-copy > * { animation: rise-in linear both; animation-timeline: view(); animation-range: entry 5% cover 35%; }
+      .chap-copy > :nth-child(2) { animation-range: entry 10% cover 38%; }
+      .chap-copy > :nth-child(3) { animation-range: entry 15% cover 41%; }
+      .chap-copy > :nth-child(n+4) { animation-range: entry 20% cover 44%; }
     }
   }
-  @keyframes serif-breathe {
-    0%   { opacity: 0; letter-spacing: 0.35em; filter: blur(12px); translate: 0 -14svh; }
-    30%, 70% { opacity: 1; letter-spacing: 0.01em; filter: blur(0); translate: 0 0; }
-    100% { opacity: 0; letter-spacing: 0.2em; filter: blur(10px); translate: 0 10svh; }
-  }
-  @keyframes sans-breathe {
-    0%   { opacity: 0; font-stretch: 75%; font-weight: 300; translate: 0 -8svh; }
-    30%, 70% { opacity: 1; font-stretch: 125%; font-weight: 800; translate: 0 0; }
-    100% { opacity: 0; font-stretch: 75%; font-weight: 300; translate: 0 14svh; }
-  }
-  @keyframes bill-up {
-    from { opacity: 0; transform: translateY(3rem) scale(0.97); }
-    to { opacity: 1; transform: none; }
-  }
+  /* the faint name slides slowly across the wall as the chapter passes */
+  @keyframes word-drift { from { translate: -38% -50%; } to { translate: -62% -50%; } }
 </style>

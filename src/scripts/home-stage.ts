@@ -1,22 +1,17 @@
 /**
- * Home page: smooth scrolling (Lenis) and the scroll-driven 3D stage.
- * The stage loads after first paint so the headline and question 1 are
- * never held up by WebGL. Scroll position maps to a camera shot:
- * 0 = hero, 1–5 = each language's step, 6 = pulled back and fading out.
+ * Home page: smooth scrolling (Lenis), the cabinet and the chapter niches.
+ * The 3D loads after first paint, so the headline and question 1 are never
+ * held up by WebGL. On load the five lamps warm up one after another, left
+ * to right. Picking a niche lights it and opens its card; hovering lights it
+ * for a moment. Each chapter's niche lights as the chapter comes into view.
  */
 import Lenis from 'lenis';
 
-
 const root = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const stageEl = document.querySelector<HTMLElement>('[data-stage]');
-const canvas = document.querySelector<HTMLCanvasElement>('[data-stage-canvas]');
-const hero = document.querySelector<HTMLElement>('[data-stage-hero]');
-const steps = [...document.querySelectorAll<HTMLElement>('[data-stage-step]')];
-const exit = document.querySelector<HTMLElement>('[data-stage-exit]');
-const sky = document.querySelector<HTMLElement>('[data-sky]');
-const rail = document.querySelector<HTMLElement>('[data-rail]');
-const railLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-rail-link]')];
+const canvas = document.querySelector<HTMLCanvasElement>('[data-cabinet-canvas]');
+const picks = [...document.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+const cards = [...document.querySelectorAll<HTMLElement>('[data-card]')];
 
 let lenis: Lenis | null = null;
 if (!reduced) {
@@ -32,77 +27,79 @@ if (!reduced) {
   });
 }
 
-/** centre line of each anchor, in document coordinates */
-let centres: number[] = [];
-const measure = () => {
-  const vh = innerHeight;
-  const top = (el: Element) => el.getBoundingClientRect().top + scrollY;
-  centres = [vh / 2];
-  for (const s of steps) centres.push(top(s) + s.offsetHeight / 2);
-  if (exit) centres.push(top(exit) + exit.offsetHeight);
+type Handle = { setLit(v: number): void; setPointer(x: number, y: number): void };
+const DIM = 0.32;
+let picked = picks[0]?.dataset.pick ?? 'words';
+let warm = false; // true once the opening sequence has finished
+const cab = new Map<string, Handle>();
+
+/** lamp level on the niche itself (CSS glow) and on the 3D lights */
+const light = (btn: HTMLElement, v: number) => {
+  btn.querySelector<HTMLElement>('.niche')?.style.setProperty('--lit', String(v));
+  cab.get(btn.dataset.pick!)?.setLit(v);
 };
+const restAll = () => picks.forEach((b) => light(b, b.dataset.pick === picked ? 1 : DIM));
 
-const progress = () => {
-  const c = scrollY + innerHeight / 2;
-  if (c <= centres[0]!) return 0;
-  for (let k = 0; k < centres.length - 1; k++) {
-    const a = centres[k]!, b = centres[k + 1]!;
-    if (c <= b) {
-      const t = (c - a) / Math.max(1, b - a);
-      // hold on each object for a while, then travel
-      const held = Math.min(1, Math.max(0, (t - 0.2) / 0.6));
-      return k + held;
-    }
-  }
-  return centres.length - 1;
+const pick = (id: string) => {
+  picked = id;
+  picks.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pick === id)));
+  cards.forEach((c) => c.toggleAttribute('data-on', c.dataset.card === id));
+  if (warm) restAll();
 };
+picks.forEach((b, i) => {
+  b.addEventListener('click', () => pick(b.dataset.pick!));
+  b.addEventListener('pointerenter', () => { if (warm) light(b, 1); });
+  b.addEventListener('pointerleave', () => { if (warm) light(b, b.dataset.pick === picked ? 1 : DIM); });
+  b.addEventListener('pointermove', (e) => {
+    const r = b.getBoundingClientRect();
+    cab.get(b.dataset.pick!)?.setPointer((e.clientX - r.left) / r.width - 0.5, 0.5 - (e.clientY - r.top) / r.height);
+  });
+  b.addEventListener('pointerleave', () => cab.get(b.dataset.pick!)?.setPointer(0, 0));
+  // arrow keys move along the shelf
+  b.addEventListener('keydown', (e) => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const n = picks[(i + d + picks.length) % picks.length]!;
+    n.focus();
+    pick(n.dataset.pick!);
+  });
+});
 
-type Stage = ReturnType<typeof import('../lib/stage').createStage>;
-let stage: Stage | null = null;
-
-const update = () => {
-  if (!centres.length) return;
-  const p = progress();
-  const last = centres.length - 1;
-  // fade the stage out over the last leg
-  const fade = Math.min(1, Math.max(0, p - (last - 1)));
-  if (stageEl) stageEl.style.opacity = String(1 - fade);
-  stage?.setProgress(p);
-  stage?.setActive(fade < 1);
-  const now = Math.round(p);
-  steps.forEach((s, i) => s.toggleAttribute('data-active', now === i + 1));
-  // one day, top to bottom: the sun and the rail follow the same number
-  const day = Math.min(1, Math.max(0, (p - 1) / 4));
-  // the sky pans from the high cobalt to the low sun over the whole page
-  const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-  sky?.style.setProperty('--day', String(Math.min(1, Math.max(0, scrollY / max))));
-  rail?.style.setProperty('--day', String(day));
-  rail?.classList.toggle('is-off', p < 0.5 || fade > 0.5);
-  railLinks.forEach((a, i) => { if (now === i + 1) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
+/** the lamps come on one by one, then settle on the picked niche */
+const warmUp = () => {
+  if (reduced) { warm = true; restAll(); return; }
+  picks.forEach((b, i) => setTimeout(() => light(b, 1), 250 + i * 260));
+  setTimeout(() => { warm = true; restAll(); }, 250 + picks.length * 260 + 700);
 };
-
-measure();
-update();
-addEventListener('resize', () => { measure(); update(); });
-new ResizeObserver(() => { measure(); update(); }).observe(document.body);
-if (lenis) lenis.on('scroll', update); else addEventListener('scroll', update, { passive: true });
 
 async function boot() {
-  if (!canvas || !stageEl || !hero) return;
-  const { createStage, webglOK } = await import('../lib/stage');
-  if (!webglOK()) return;
-  stage = createStage(canvas, {
-    base: root.dataset.base ?? '/',
-    reduced,
-    onModel: (n) => { if (n === 1) stageEl.classList.add('is-live'); },
-  });
-  update();
-  if (!reduced && matchMedia('(pointer: fine)').matches) {
-    addEventListener('pointermove', (e) => stage?.setPointer(e.clientX / innerWidth - 0.5, 0.5 - e.clientY / innerHeight), { passive: true });
+  if (!canvas) return;
+  const { createCabinet, webglOK } = await import('../lib/stage');
+  if (!webglOK()) { warmUp(); return; }
+  const stage = createCabinet(canvas, { base: root.dataset.base ?? '/', reduced });
+  let shown = false;
+  const ready = () => { if (!shown) { shown = true; canvas.classList.add('is-live'); } };
+  for (const b of picks) {
+    const el = b.querySelector<HTMLElement>('.niche')!;
+    cab.set(b.dataset.pick!, stage.register(el, b.dataset.pick as never, { lit: 0, onReady: ready }));
   }
+  warmUp();
+  // chapter niches: lit while their chapter is on screen, turning as it passes
+  for (const el of document.querySelectorAll<HTMLElement>('.chap-niche')) {
+    const h = stage.register(el, el.dataset.slot as never, { lit: 0.15, scrollTurn: true, onReady: ready });
+    new IntersectionObserver(([e]) => {
+      const on = Boolean(e?.isIntersecting);
+      h.setLit(on ? 1 : 0.15);
+      el.style.setProperty('--lit', on ? '1' : '0.15');
+    }, { threshold: 0.45 }).observe(el);
+  }
+  // nothing to draw once the visitor is well past the last chapter
+  const last = document.querySelector('.chap:last-of-type');
+  if (last) new IntersectionObserver(([e]) => stage.setActive(Boolean(e?.isIntersecting) || scrollY < (last as HTMLElement).offsetTop), { rootMargin: '50% 0px' }).observe(last);
 }
 
-const start = () => ('requestIdleCallback' in window ? requestIdleCallback(() => boot(), { timeout: 1500 }) : setTimeout(boot, 300));
+const start = () => ('requestIdleCallback' in window ? requestIdleCallback(() => boot(), { timeout: 1200 }) : setTimeout(boot, 200));
 if (root.classList.contains('is-loading')) addEventListener('lll:loader-done', start, { once: true });
 else if (document.readyState === 'complete') start();
 else addEventListener('load', start, { once: true });

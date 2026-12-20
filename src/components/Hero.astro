@@ -1,75 +1,133 @@
 ---
 /**
- * Hero: a serif line over a heavy sans line, centred in the evening sky.
- * The 3D flowers (fixed stage canvas, pages/index.astro) float in front of
- * the title; question 1 sits in a glass panel so people start straight away. Answering saves it and
- * opens /test/.
+ * Hero: the headline and question 1 side by side (people can start straight
+ * away), then the cabinet: five arched niches, one real object in each. Pick
+ * a niche to light its lamp and open its card (scripts/home-stage.ts).
+ * Answering question 1 saves it and opens /test/.
  */
 import quiz from '../data/quiz.json';
+import Niche from './Niche.astro';
+import { LANGUAGE_LIST } from '../data/languages';
 
 const first = quiz.items[0] as { id: string; text: string };
 const labels = quiz.scale.labels;
+const objects: Record<string, string> = {
+  words: 'In the niche: a worn journal, kept for notes worth rereading.',
+  time: 'In the niche: a pocket watch, put away for the evening.',
+  gifts: 'In the niche: flowers, picked on the way home.',
+  acts: 'In the niche: tea, already poured.',
+  touch: 'In the niche: two cushions, side by side.',
+};
 ---
 <section class="hero" aria-labelledby="hero-h" data-stage-hero>
-  <div class="title-pair hero-titles">
-    <h1 id="hero-h" class="hero-title">
-      <span class="t-serif hero-serif">Free love language</span>
-      <span class="t-sans hero-sans">Test</span>
-    </h1>
-    <p class="hero-title title-ghost" aria-hidden="true">
-      <span class="t-serif hero-serif">Free love language</span>
-      <span class="t-sans hero-sans">Test</span>
-    </p>
-  </div>
-  <p class="hero-sub">Thirty original questions, about three minutes, no email. See all five scores, and whether you give love the way you like to receive it.</p>
+  <div class="container-page hero-top">
+    <div class="hero-head">
+      <h1 id="hero-h" class="hero-title"><span class="d-roman">Free love language</span><span class="d-italic">test.</span></h1>
+      <p class="hero-sub">Thirty original questions, about three minutes, no email. See all five scores, and whether you give love the way you like to receive it.</p>
+    </div>
 
-  <form class="glass hero-q" action="/test/" method="get" data-quick-start aria-labelledby="qs-q">
-    <div class="qs-top">
-      <span class="qs-badge">Question 1 of 30</span>
-      <span class="qs-bar" aria-hidden="true"><span></span></span>
-    </div>
-    <p id="qs-q" class="qs-question">“{first.text}”</p>
-    <div class="agree" role="radiogroup" aria-labelledby="qs-q" data-agree>
-      <p class="agree-now" aria-hidden="true" data-agree-now>How true is this for you?</p>
-      <div class="agree-row">
-        <span class="agree-track" aria-hidden="true"><span class="agree-fill"></span></span>
-        {labels.map((label, k) => (
-          <button type="submit" name="q1" value={k + 1} class="agree-dot" role="radio" aria-checked="false" aria-label={`${k + 1}: ${label}`} data-value={k + 1} data-label={label}>{k + 1}</button>
-        ))}
+    <form class="glass hero-q" action="/test/" method="get" data-quick-start aria-labelledby="qs-q">
+      <div class="qs-top">
+        <span class="qs-badge">Question 1 of 30</span>
+        <span class="qs-bar" aria-hidden="true"><span></span></span>
       </div>
-      <div class="agree-ends" aria-hidden="true"><span>{labels[0]}</span><span>{labels[4]}</span></div>
+      <p id="qs-q" class="qs-question">“{first.text}”</p>
+      <div class="agree" role="radiogroup" aria-labelledby="qs-q" data-agree>
+        <p class="agree-now" aria-hidden="true" data-agree-now>How true is this for you?</p>
+        <div class="agree-row">
+          <span class="agree-track" aria-hidden="true"><span class="agree-fill"></span></span>
+          {labels.map((label, k) => (
+            <button type="submit" name="q1" value={k + 1} class="agree-dot" role="radio" aria-checked="false" aria-label={`${k + 1}: ${label}`} data-value={k + 1} data-label={label}>{k + 1}</button>
+          ))}
+        </div>
+        <div class="agree-ends" aria-hidden="true"><span>{labels[0]}</span><span>{labels[4]}</span></div>
+      </div>
+      <p class="qs-foot">Pick a number to start. <a href="/test/" class="link">Open the full test</a></p>
+    </form>
+  </div>
+
+  <div class="cabinet-wrap">
+    <div class="container-page cabinet" role="group" aria-label="The five love languages: pick one to light it" data-cabinet>
+      {LANGUAGE_LIST.map((l, i) => (
+        <button type="button" class="cab-item" aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`card-${l.id}`} data-pick={l.id}>
+          <Niche id={l.id} color={l.color} lit={0} class="cab-niche" />
+          <span class="cab-name"><i style={`background:${l.color}`}></i>{l.short}</span>
+        </button>
+      ))}
     </div>
-    <p class="qs-foot">Pick a number to start. <a href="/test/" class="link">Open the full test</a></p>
-  </form>
+  </div>
+
+  <div class="container-page cards" aria-live="polite">
+    {LANGUAGE_LIST.map((l, i) => (
+      <article id={`card-${l.id}`} class="spec" data-card={l.id} data-on={i === 0 ? '' : undefined} style={`--lamp:${l.color}`}>
+        <div>
+          <h2 class="spec-name">{l.name}</h2>
+          <p class="spec-tag">{l.tagline}</p>
+        </div>
+        <p class="spec-body">{l.summary}</p>
+        <div>
+          <p class="spec-obj">{objects[l.id]}</p>
+          <a href={`/${l.slug}/`} class="link spec-link">Read the guide to {l.short.toLowerCase()}</a>
+        </div>
+      </article>
+    ))}
+  </div>
 </section>
 
 <style>
-  .hero { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(1rem, 2.6svh, 1.75rem); min-height: calc(100svh - 7.6rem); padding: 2svh max(5vw, 1rem) clamp(1.5rem, 4svh, 3rem); text-align: center; }
-  @media (min-width: 1024px) { .hero { min-height: calc(100svh - 4.6rem); } }
-  .hero-titles { width: 100%; }
-  .hero-title { margin: 0; color: var(--title); }
-  .hero-serif { font-size: clamp(2.3rem, 1rem + 6.4vw, 7.4rem); letter-spacing: 0.005em; }
-  .hero-sans { margin-top: 0.02em; font-size: clamp(5.4rem, 2rem + 17vw, min(17rem, 26svh)); line-height: 0.82; }
-  .hero-sub { max-width: 34rem; font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem); line-height: 1.55; color: var(--muted); position: relative; z-index: 3; }
+  .hero { position: relative; padding-top: clamp(1rem, 4svh, 3rem); }
+  .hero-top { display: grid; gap: 1.5rem 3rem; align-items: end; }
+  @media (min-width: 1024px) { .hero-top { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+  .hero-title { margin: 0; color: var(--title); font-size: clamp(3rem, 1.2rem + 6.2vw, 7.4rem); }
+  .hero-title .d-italic { color: var(--color-blush); }
+  .hero-sub { margin-top: 1.1rem; max-width: 30rem; font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem); line-height: 1.55; color: var(--muted); }
   @media (prefers-reduced-motion: no-preference) {
-    .hero-serif { animation: serif-in 1600ms var(--ease-out-expo) 200ms both; }
-    .hero-sans { animation: sans-in 1500ms var(--ease-out-expo) 420ms both; }
-    .hero-sub, .hero-q { animation: rise-in 1200ms var(--ease-out-expo) 750ms both; }
+    .hero-title .d-roman { animation: line-in 1300ms var(--ease-out-expo) 100ms both; }
+    .hero-title .d-italic { animation: line-in 1300ms var(--ease-out-expo) 260ms both; }
+    .hero-sub, .hero-q { animation: rise-in 1100ms var(--ease-out-expo) 450ms both; }
   }
-  /* the serif line arrives out of a soft blur, wide-tracked; the sans line squeezes in under it */
-  @keyframes serif-in { from { opacity: 0; letter-spacing: 0.3em; filter: blur(14px); } to { opacity: 1; letter-spacing: 0.005em; filter: blur(0); } }
-  @keyframes sans-in { from { opacity: 0; font-stretch: 75%; font-weight: 300; transform: translateY(0.12em); } to { opacity: 1; font-stretch: 125%; font-weight: 800; transform: none; } }
+  @keyframes line-in { from { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateY(0.3em); } to { opacity: 1; clip-path: inset(-0.2em 0 -0.3em 0); transform: none; } }
 
-  .hero-q { position: relative; z-index: 3; width: min(100%, 40rem); padding: clamp(1.1rem, 2.6vw, 1.6rem) clamp(1.1rem, 3vw, 2rem); text-align: left; }
+  .hero-q { position: relative; z-index: 3; padding: clamp(1.1rem, 2.4vw, 1.5rem) clamp(1.1rem, 2.6vw, 1.75rem); }
   .qs-top { display: flex; align-items: center; gap: 1rem; }
-  .qs-badge { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap; color: var(--muted); }
+  .qs-badge { font-size: 0.85rem; font-weight: 500; white-space: nowrap; color: var(--muted); }
   .qs-bar { position: relative; flex: 1; height: 1px; background: var(--line); overflow: hidden; }
   .qs-bar span { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--color-gold); transition: width 400ms var(--ease-out-expo); }
   .qs-bar.is-on span { width: 3.33%; }
-  .qs-question { margin: 0.7rem 0 0.4rem; font-family: var(--font-serif); font-size: clamp(1.35rem, 1.1rem + 1vw, 1.9rem); line-height: 1.15; text-wrap: balance; overflow-wrap: anywhere; }
+  .qs-question { margin: 0.6rem 0 0.3rem; font-family: var(--font-display); font-weight: 700; letter-spacing: -0.03em; font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.8rem); line-height: 1.12; text-wrap: balance; overflow-wrap: anywhere; }
   .hero-q .agree-now { display: none; }
   @media (min-width: 640px) { .hero-q .agree-now { display: block; text-align: left; font-size: 0.85rem; color: var(--muted); font-weight: 500; } }
-  .qs-foot { margin-top: 0.9rem; font-size: 0.85rem; color: var(--muted); }
+  .qs-foot { margin-top: 0.8rem; font-size: 0.85rem; color: var(--muted); }
+
+  /* the cabinet: five niches on one shelf */
+  .cabinet-wrap { margin-top: clamp(2rem, 6svh, 4rem); }
+  .cabinet { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(0.75rem, 2vw, 1.75rem); }
+  .cab-item { display: grid; gap: 1.1rem; justify-items: center; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; border-radius: 1rem; -webkit-tap-highlight-color: transparent; }
+  .cab-item :global(.cab-niche) { width: 100%; max-height: 46svh; transition: translate 500ms var(--ease-out-expo); }
+  .cab-item:hover :global(.cab-niche) { translate: 0 -0.35rem; }
+  .cab-name { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.8rem; border-radius: 999px; font-size: 0.95rem; font-weight: 500; color: var(--muted); transition: color 200ms, background-color 200ms; }
+  .cab-name i { width: 0.45rem; height: 0.45rem; border-radius: 50%; opacity: 0.6; }
+  .cab-item:hover .cab-name, .cab-item[aria-pressed='true'] .cab-name { color: var(--ink); }
+  .cab-item[aria-pressed='true'] .cab-name { background: var(--ink); color: #fff; }
+  .cab-item[aria-pressed='true'] .cab-name i { opacity: 1; box-shadow: 0 0 10px 1px currentColor; }
+  @media (max-width: 767px) {
+    .cabinet-wrap { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .cabinet-wrap::-webkit-scrollbar { display: none; }
+    .cabinet { grid-template-columns: repeat(5, 42vw); width: max-content; padding-bottom: 0.5rem; }
+    .cab-item { scroll-snap-align: center; }
+  }
+
+  /* the card for the lit niche */
+  .cards { margin-top: 1.75rem; }
+  .spec { display: none; gap: 1rem 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+  .spec[data-on] { display: grid; }
+  @media (min-width: 900px) { .spec { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); } }
+  @media (prefers-reduced-motion: no-preference) { .spec[data-on] > * { animation: rise-in 700ms var(--ease-out-expo) both; } .spec[data-on] > :nth-child(2) { animation-delay: 60ms; } .spec[data-on] > :nth-child(3) { animation-delay: 120ms; } }
+  .spec-name { font-size: 1.9rem; line-height: 1; }
+  .spec-tag { margin-top: 0.35rem; font-family: var(--font-display); font-weight: 500; font-size: 1.15rem; color: var(--color-blush); }
+  .spec-body { line-height: 1.6; }
+  .spec-obj { color: var(--muted); font-size: 0.95rem; }
+  .spec-link { display: inline-block; margin-top: 0.6rem; font-weight: 600; }
 </style>
 
 <script>
